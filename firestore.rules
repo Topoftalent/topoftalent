@@ -157,6 +157,14 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
+    // Marcador publico de "ya firmada" por talento (sin datos personales).
+    // Lectura publica para que /autorizacion sepa si el enlace ya se firmo
+    // desde cualquier dispositivo. Solo lo escribe la Cloud Function onAutorizacion.
+    match /firmas/{artistId} {
+      allow read:  if true;
+      allow write: if false;
+    }
+
     // ── DEFAULT DENY ─────────────────────────────────────────────
     // Any collection not matched above is locked down.
     match /{document=**} {

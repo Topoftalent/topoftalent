@@ -191,7 +191,7 @@ window.descargarPdf=function(){
 
 <script type="module">
 import { db } from './firebase-config.js';
-import { collection, getDocs, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+import { collection, getDocs, addDoc, serverTimestamp, doc, getDoc } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
 var TOKEN='tot-firma-2026';
 var params=new URLSearchParams(location.search);
@@ -229,8 +229,11 @@ async function cargar(){
       og+='</optgroup>'; sel.innerHTML=base+og; preselec(); }
   }catch(e){ console.warn('otros_talentos',e); }
 }
-function yaFirmada(){try{var f=JSON.parse(localStorage.getItem('tot_firma')||'null');if(f&&f.nombre){showState('<div class="big">✓</div><h2>Ya firmada</h2><p>Esta autorización ya fue firmada desde este dispositivo como <b>'+esc(f.nombre)+'</b>.</p><p style="margin-top:14px;font-size:13px;color:#c9c9d2;line-height:1.6"><b>¿No fuiste tú quien firmó?</b> Escríbenos a <a href="mailto:contactoftalent@gmail.com" style="color:#c86cff">contactoftalent@gmail.com</a> y lo resolvemos de inmediato.</p>');return true;}}catch(e){}return false;}
-if(params.get('k')===TOKEN){ if(!yaFirmada()) cargar(); }
+function mostrarYaFirmada(nombre){showState('<div class="big">✓</div><h2>Ya firmada</h2><p>Esta autorización ya fue firmada'+(nombre?' como <b>'+esc(nombre)+'</b>':'')+'.</p><p style="margin-top:14px;font-size:13px;color:#c9c9d2;line-height:1.6"><b>¿No fuiste tú quien firmó?</b> Escríbenos a <a href="mailto:contactoftalent@gmail.com" style="color:#c86cff">contactoftalent@gmail.com</a> y lo resolvemos de inmediato.</p>');}
+async function firmadaServer(id){try{var s=await getDoc(doc(db,'firmas',id));return s.exists()&&s.data().firmada===true;}catch(e){return false;}}
+function yaFirmadaLocal(){try{var f=JSON.parse(localStorage.getItem('tot_firma')||'null');if(f&&f.nombre){mostrarYaFirmada(f.nombre);return true;}}catch(e){}return false;}
+if(params.get('k')===TOKEN){ if(!yaFirmadaLocal()) cargar(); }
+document.getElementById('sel').addEventListener('change', async function(){ var v=this.value; if(!v) return; var art=LISTA[v]; if(art&&art.id&&await firmadaServer(art.id)) mostrarYaFirmada(art.nombre); });
 
 window.firmar=async function(){
   var err=document.getElementById('err'), btn=document.getElementById('btn');
@@ -246,6 +249,7 @@ window.firmar=async function(){
   if(telefono.replace(/\D/g,'').length<7){ err.textContent='Escribe un numero de contacto valido.'; return; }
   if(!ok){ err.textContent='Debes marcar la casilla de autorización.'; return; }
   var art=LISTA[val];
+  if(art&&art.id&&await firmadaServer(art.id)){ mostrarYaFirmada(art.nombre); return; }
   btn.disabled=true; btn.textContent='Firmando…';
   var d=new Date();
   var meses=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];

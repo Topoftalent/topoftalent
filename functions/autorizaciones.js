@@ -6,6 +6,7 @@
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { logger } = require("firebase-functions");
 const noti = require("./notificaciones");
+const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 
 const BREVO_API_KEY = noti.BREVO_API_KEY;
 const AVISAR_A = "contactoftalent@gmail.com";
@@ -15,6 +16,11 @@ exports.onAutorizacion = onDocumentCreated(
   async (event) => {
     const snap = event.data; if (!snap) return;
     const d = snap.data() || {};
+    // Marcador público (cross-device): /autorizacion lo lee para saber que ese talento ya firmo.
+    try {
+      await getFirestore().doc(`firmas/${d.artistaId}`).set(
+        { firmada: true, at: FieldValue.serverTimestamp() }, { merge: true });
+    } catch (e) { logger.error("Fallo marcador firma", { error: e.message, id: d.artistaId }); }
     const tipo = d.tipo === "top" ? "Artista del Top" : "Otro Talento";
     const cuando = new Date().toLocaleString("es-EC", { timeZone: "America/Guayaquil" });
     try {
@@ -24,7 +30,7 @@ exports.onAutorizacion = onDocumentCreated(
         preheader: `${d.nombre} firmó su autorización de uso.`,
         titulo: "Autorización firmada",
         cuerpoHtml: `<b>${d.nombre}</b> (${tipo}) acaba de firmar su autorización de uso en Top of Talent.<br><br>` +
-          `Firma: ${d.firma || d.nombre}<br>ID: ${d.artistaId}<br>Fecha: ${cuando}`,
+          `Firma: ${d.firma || d.nombre}<br>Correo: ${d.correo || "-"}<br>Telefono: ${d.telefono || "-"}<br>ID: ${d.artistaId}<br>Fecha: ${cuando}`,
         textoBoton: "Ver su ficha",
         linkBoton: d.tipo === "top"
           ? `${noti.SITE}/talento`
