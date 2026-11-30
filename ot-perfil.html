@@ -166,9 +166,10 @@ function renderTalent(data) {
     ? '<p class="follow">Síguelo: <span>' + escapeHTML(data.follow) + '</span></p>'
     : '';
 
-  // Photo
+  // Photo (si es Cloudinary, servir optimizada: formato moderno + compresión automática)
+  function cldOptim(u){ return (u && u.indexOf('res.cloudinary.com') >= 0 && u.indexOf('/image/upload/') >= 0 && u.indexOf('q_auto') < 0) ? u.replace('/image/upload/', '/image/upload/f_auto,q_auto/') : u; }
   var photoHTML = data.photo_url
-    ? '<img loading="lazy" decoding="async" src="' + escapeHTML(data.photo_url) + '" alt="' + escapeHTML(fullName) + '">'
+    ? '<img loading="lazy" decoding="async" src="' + escapeHTML(cldOptim(data.photo_url)) + '" alt="' + escapeHTML(fullName) + '">'
     : '<div class="photo-placeholder">Foto · ' + escapeHTML(fullName) + '</div>';
 
   document.getElementById('main-content').innerHTML =
