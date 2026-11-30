@@ -231,8 +231,7 @@ async function cargar(){
 }
 function mostrarYaFirmada(nombre){showState('<div class="big">✓</div><h2>Ya firmada</h2><p>Esta autorización ya fue firmada'+(nombre?' como <b>'+esc(nombre)+'</b>':'')+'.</p><p style="margin-top:14px;font-size:13px;color:#c9c9d2;line-height:1.6"><b>¿No fuiste tú quien firmó?</b> Escríbenos a <a href="mailto:contactoftalent@gmail.com" style="color:#c86cff">contactoftalent@gmail.com</a> y lo resolvemos de inmediato.</p>');}
 async function firmadaServer(id){try{var s=await getDoc(doc(db,'firmas',id));return s.exists()&&s.data().firmada===true;}catch(e){return false;}}
-function yaFirmadaLocal(){try{var f=JSON.parse(localStorage.getItem('tot_firma')||'null');if(f&&f.nombre){mostrarYaFirmada(f.nombre);return true;}}catch(e){}return false;}
-if(params.get('k')===TOKEN){ if(!yaFirmadaLocal()) cargar(); }
+if(params.get('k')===TOKEN) cargar();
 document.getElementById('sel').addEventListener('change', async function(){ var v=this.value; if(!v) return; var art=LISTA[v]; if(art&&art.id&&await firmadaServer(art.id)) mostrarYaFirmada(art.nombre); });
 
 window.firmar=async function(){
@@ -264,7 +263,6 @@ window.firmar=async function(){
         autorizado:true, at:serverTimestamp(), ua:navigator.userAgent.slice(0,180)
       });
     }
-    try{localStorage.setItem('tot_firma',JSON.stringify({id:art.id,nombre:art.nombre}));}catch(e){}
     showState('<div class="big">✓</div><h2>¡Gracias, '+esc(art.nombre)+'!</h2><p>Tu autorización quedó registrada. Descarga tu respaldo en PDF y bienvenido oficialmente a Top of Talent.</p><button onclick="descargarPdf()">Descargar respaldo (PDF)</button><button onclick="location.href=\''+art.ficha+'\'" style="background:rgba(255,255,255,.08);color:#fff;margin-left:10px">Ver mi ficha</button><p style="margin-top:20px;font-size:12.5px;color:#9a9aa2;line-height:1.55">¿No fuiste tú quien firmó? Escríbenos a <a href="mailto:contactoftalent@gmail.com" style="color:#c86cff">contactoftalent@gmail.com</a> y lo resolvemos.</p>');
   }catch(e){
     console.error(e); btn.disabled=false; btn.textContent='Firmar autorización';
