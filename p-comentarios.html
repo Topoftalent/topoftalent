@@ -359,26 +359,25 @@ import { db } from './firebase-config.js';
 import { collection, getDocs, orderBy, query } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
 
 async function loadComentarios() {
+  // Fallback compartido: se usa si Firestore responde vacío O si falla (p. ej. Safari con ITP/App Check).
+  var FALLBACK = [
+    {text:"La plataforma que la escena ecuatoriana necesitaba. Finalmente alguien documenta lo que está pasando con seriedad."},
+    {text:"Descubrí a tres artistas que no conocía y todos se convirtieron en parte de mi playlist diaria. El ranking es real."},
+    {text:"El diseño habla del nivel que tiene. No parece una página hecha en Ecuador, parece algo internacional."},
+    {text:"Me alegra que alguien esté haciendo esto. Los artistas locales se lo merecen y Top of Talent les da el espacio."},
+    {text:"El Top 7 de esta semana estaba increíble. Exactamente el tipo de curaduría que faltaba en el país."},
+    {text:"Comparto cada actualización con mis amigos. Es la referencia cuando queremos saber qué está sonando fuerte en Ecuador."}
+  ];
   try {
     var q = query(collection(db, 'editorial_comments'), orderBy('order', 'asc'));
     var snap = await getDocs(q);
     var data = [];
     snap.forEach(function(d) { data.push(d.data()); });
-    if (data.length) {
-      initStack(data);
-    } else {
-      // Fallback si Firestore está vacío
-      initStack([
-        {text:"La plataforma que la escena ecuatoriana necesitaba. Finalmente alguien documenta lo que está pasando con seriedad."},
-        {text:"Descubrí a tres artistas que no conocía y todos se convirtieron en parte de mi playlist diaria. El ranking es real."},
-        {text:"El diseño habla del nivel que tiene. No parece una página hecha en Ecuador, parece algo internacional."},
-        {text:"Me alegra que alguien esté haciendo esto. Los artistas locales se lo merecen y Top of Talent les da el espacio."},
-        {text:"El Top 7 de esta semana estaba increíble. Exactamente el tipo de curaduría que faltaba en el país."},
-        {text:"Comparto cada actualización con mis amigos. Es la referencia cuando queremos saber qué está sonando fuerte en Ecuador."}
-      ]);
-    }
+    initStack(data.length ? data : FALLBACK);
   } catch(e) {
-    console.error('Error cargando comentarios:', e);
+    // Safari con ITP / App Check u offline: mostrar el fallback en vez de quedar en blanco.
+    console.error('Error cargando comentarios, usando fallback:', e);
+    initStack(FALLBACK);
   }
 }
 
