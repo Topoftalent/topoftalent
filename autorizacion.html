@@ -105,6 +105,18 @@ select option{background:#141018}
       <div class="firma-prev empty" id="firmaPrev"><span id="firma-cursiva"></span></div>
     </div>
 
+    <div class="field">
+      <label class="label">Correo de contacto</label>
+      <input type="email" id="correo" placeholder="tucorreo@ejemplo.com" autocomplete="email" inputmode="email">
+      <div class="hint">Para coordinar contigo cosas de Top of Talent. No se publica.</div>
+    </div>
+
+    <div class="field">
+      <label class="label">Número de contacto</label>
+      <input type="tel" id="telefono" placeholder="+593 99 999 9999" autocomplete="tel" inputmode="tel">
+      <div class="hint">WhatsApp o celular. Solo para contacto interno de TOT. No se publica.</div>
+    </div>
+
     <div class="nota"><span class="i">i</span><div>Este enlace es <b>único para ti y no es público</b>. No lo compartas: cualquiera con el enlace podría firmar en tu nombre. Si tienes algún problema, escríbenos a <b>contactoftalent@gmail.com</b>.</div></div>
 
     <div class="clausulas">
@@ -217,16 +229,21 @@ async function cargar(){
       og+='</optgroup>'; sel.innerHTML=base+og; preselec(); }
   }catch(e){ console.warn('otros_talentos',e); }
 }
-if(params.get('k')===TOKEN) cargar();
+function yaFirmada(){try{var f=JSON.parse(localStorage.getItem('tot_firma')||'null');if(f&&f.nombre){showState('<div class="big">✓</div><h2>Ya firmada</h2><p>Esta autorización ya fue firmada desde este dispositivo como <b>'+esc(f.nombre)+'</b>.</p><p style="margin-top:14px;font-size:13px;color:#c9c9d2;line-height:1.6"><b>¿No fuiste tú quien firmó?</b> Escríbenos a <a href="mailto:contactoftalent@gmail.com" style="color:#c86cff">contactoftalent@gmail.com</a> y lo resolvemos de inmediato.</p>');return true;}}catch(e){}return false;}
+if(params.get('k')===TOKEN){ if(!yaFirmada()) cargar(); }
 
 window.firmar=async function(){
   var err=document.getElementById('err'), btn=document.getElementById('btn');
   err.textContent='';
   var val=document.getElementById('sel').value;
   var firma=document.getElementById('firma').value.trim();
+  var correo=document.getElementById('correo').value.trim();
+  var telefono=document.getElementById('telefono').value.trim();
   var ok=document.getElementById('consent').classList.contains('on');
   if(!val){ err.textContent='Selecciona tu nombre en la lista.'; return; }
   if(firma.length<3){ err.textContent='Escribe tu nombre completo para firmar.'; return; }
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)){ err.textContent='Escribe un correo de contacto valido.'; return; }
+  if(telefono.replace(/\D/g,'').length<7){ err.textContent='Escribe un numero de contacto valido.'; return; }
   if(!ok){ err.textContent='Debes marcar la casilla de autorización.'; return; }
   var art=LISTA[val];
   btn.disabled=true; btn.textContent='Firmando…';
@@ -239,10 +256,12 @@ window.firmar=async function(){
     if(art.tipo!=='demo'){
       await addDoc(collection(db,'autorizaciones'),{
         tipo:art.tipo, artistaId:art.id, nombre:art.nombre, firma:firma,
+        correo:correo, telefono:telefono,
         autorizado:true, at:serverTimestamp(), ua:navigator.userAgent.slice(0,180)
       });
     }
-    showState('<div class="big">✓</div><h2>¡Gracias, '+esc(art.nombre)+'!</h2><p>Tu autorización quedó registrada. Descarga tu respaldo en PDF y bienvenido oficialmente a Top of Talent.</p><button onclick="descargarPdf()">Descargar respaldo (PDF)</button><button onclick="location.href=\''+art.ficha+'\'" style="background:rgba(255,255,255,.08);color:#fff;margin-left:10px">Ver mi ficha</button>');
+    try{localStorage.setItem('tot_firma',JSON.stringify({id:art.id,nombre:art.nombre}));}catch(e){}
+    showState('<div class="big">✓</div><h2>¡Gracias, '+esc(art.nombre)+'!</h2><p>Tu autorización quedó registrada. Descarga tu respaldo en PDF y bienvenido oficialmente a Top of Talent.</p><button onclick="descargarPdf()">Descargar respaldo (PDF)</button><button onclick="location.href=\''+art.ficha+'\'" style="background:rgba(255,255,255,.08);color:#fff;margin-left:10px">Ver mi ficha</button><p style="margin-top:20px;font-size:12.5px;color:#9a9aa2;line-height:1.55">¿No fuiste tú quien firmó? Escríbenos a <a href="mailto:contactoftalent@gmail.com" style="color:#c86cff">contactoftalent@gmail.com</a> y lo resolvemos.</p>');
   }catch(e){
     console.error(e); btn.disabled=false; btn.textContent='Firmar autorización';
     err.textContent='No se pudo registrar. Intenta de nuevo.';
