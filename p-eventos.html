@@ -324,7 +324,10 @@ async function loadEventos() {
     });
 
   } catch(e) {
-    console.error('Error cargando eventos:', e);
+    // Safari con ITP / App Check u offline: mostrar estado seguro en vez de quedar en blanco.
+    console.error('Error cargando eventos, mostrando estado por defecto:', e);
+    var grid = document.getElementById('eventsGrid');
+    if (grid) grid.innerHTML = '<div style="grid-column:1/-1;padding:60px;text-align:center;font-family:\'JetBrains Mono\',monospace;font-size:11px;color:rgba(255,255,255,.6)">Próximamente · nuevos eventos</div>';
   }
 }
 
