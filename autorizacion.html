@@ -126,6 +126,7 @@ select option{background:#141018}
         <li>Autorizo la publicación de mi <b>contenido artístico</b> (fotografías, música, videos y material promocional) en mi ficha dentro de la plataforma.</li>
         <li>Reconozco que conservo la <b>titularidad</b> de mi obra. Esta autorización no transfiere la propiedad de mis derechos, únicamente permite su difusión en la plataforma.</li>
         <li>Puedo <b>revocar</b> esta autorización en cualquier momento mediante solicitud escrita a Top of Talent.</li>
+        <li>Esta autorización aplica <b>mientras mi perfil esté publicado</b> en Top of Talent y sus canales oficiales.</li>
         <li>Declaro que la información entregada es veraz y que firmo este documento de forma consciente y voluntaria.</li>
       </ol>
     </div>
@@ -133,6 +134,11 @@ select option{background:#141018}
     <div class="consent" id="consent" onclick="toggleC()">
       <div class="box"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5" stroke="#0a0710" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
       <div class="txt"><b>Autorizo</b> a Top of Talent a usar mi nombre, imagen e información pública <b>únicamente para mi exposición y difusión</b> dentro de la plataforma, sin ningún costo. Entiendo que puedo pedir el retiro de mi información en cualquier momento escribiendo al correo oficial.</div>
+    </div>
+
+    <div class="consent" id="menorChk" onclick="toggleM()" style="margin-top:14px;background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.18)">
+      <div class="box"><svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.5" stroke="#0a0710" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      <div class="txt">Firmo en calidad de <b>representante legal</b> de un talento menor de edad, y autorizo en su nombre. (Marca solo si el talento es menor de 18 años.)</div>
     </div>
 
     <button class="btn" id="btn" onclick="firmar()">Firmar autorización</button>
@@ -150,6 +156,7 @@ select option{background:#141018}
     <li>Autorizo la publicación de mi <b>contenido artístico</b> (fotografías, música, videos y material promocional) en mi ficha dentro de la plataforma.</li>
     <li>Reconozco que conservo la <b>titularidad</b> de mi obra. Esta autorización no transfiere la propiedad de mis derechos, únicamente permite su difusión en la plataforma.</li>
     <li>Puedo <b>revocar</b> esta autorización en cualquier momento mediante solicitud escrita a Top of Talent.</li>
+        <li>Esta autorización aplica <b>mientras mi perfil esté publicado</b> en Top of Talent y sus canales oficiales.</li>
     <li>Declaro que la información entregada es veraz y que firmo este documento de forma consciente y voluntaria.</li>
   </ol>
   <div class="fz">
@@ -167,6 +174,7 @@ document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;cur.
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
 function showState(h){document.getElementById('form').classList.add('hidden');var s=document.getElementById('state');s.classList.remove('hidden');s.innerHTML=h;}
 function toggleC(){document.getElementById('consent').classList.toggle('on');}
+function toggleM(){document.getElementById('menorChk').classList.toggle('on');}
 (function(){var f=document.getElementById('firma');if(f)f.addEventListener('input',function(){var p=document.getElementById('firmaPrev');document.getElementById('firma-cursiva').textContent=this.value;if(this.value.trim())p.classList.remove('empty');else p.classList.add('empty');});})();
 window.descargarPdf=function(){
   var s=window.SIGN||{};
@@ -242,6 +250,7 @@ window.firmar=async function(){
   var correo=document.getElementById('correo').value.trim();
   var telefono=document.getElementById('telefono').value.trim();
   var ok=document.getElementById('consent').classList.contains('on');
+  var esRep=document.getElementById('menorChk').classList.contains('on');
   if(!val){ err.textContent='Selecciona tu nombre en la lista.'; return; }
   if(firma.length<3){ err.textContent='Escribe tu nombre completo para firmar.'; return; }
   if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(correo)){ err.textContent='Escribe un correo de contacto valido.'; return; }
@@ -260,6 +269,7 @@ window.firmar=async function(){
       await addDoc(collection(db,'autorizaciones'),{
         tipo:art.tipo, artistaId:art.id, nombre:art.nombre, firma:firma,
         correo:correo, telefono:telefono,
+        representanteLegal:esRep, firmante:esRep?'representante_legal':'titular',
         autorizado:true, at:serverTimestamp(), ua:navigator.userAgent.slice(0,180)
       });
     }
