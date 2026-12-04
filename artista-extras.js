@@ -766,7 +766,7 @@ async function buildCommunity() {
       ticker.onclick = function(e) {
         var reportBtn = e.target.closest('.cmt-report');
         if (reportBtn && !reportBtn.disabled) {
-          window.TotArtista.reportComment(reportBtn.dataset.cid, reportBtn.dataset.user);
+          window.TotArtista.reportComment(reportBtn.dataset.cid, reportBtn.dataset.user, reportBtn);
           return;
         }
         var delBtn = e.target.closest('.cmt-delete');
@@ -978,14 +978,26 @@ window.TotArtista = {
     }
   },
 
-  reportComment: async function(commentId, reportedUser) {
+  reportComment: async function(commentId, reportedUser, btnEl) {
+    var btn = btnEl || document.querySelector('.cmt-report[data-cid="' +
+      ((window.CSS && CSS.escape) ? CSS.escape(commentId) : commentId) + '"]');
     var uid = getUid();
-    if (!uid) return;
+    if (!uid) {
+      if (btn) {
+        var orig = btn.textContent;
+        btn.textContent = 'Inicia sesión para reportar';
+        setTimeout(function(){ if (btn) btn.textContent = orig; }, 2400);
+      }
+      return;
+    }
+    if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
     try {
       await fbReportComment(commentId, reportedUser, uid, artistId);
-      var btn = document.getElementById('rep-' + commentId);
       if (btn) { btn.textContent = 'Reportado'; btn.disabled = true; btn.style.color = '#dc2626'; }
-    } catch(e) { console.error('Error al reportar:', e); }
+    } catch(e) {
+      console.error('Error al reportar:', e);
+      if (btn) { btn.disabled = false; btn.textContent = '· Reportar'; }
+    }
   },
 
   deleteComment: async function(commentId) {
