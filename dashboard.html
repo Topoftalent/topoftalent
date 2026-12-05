@@ -20,8 +20,9 @@ header{position:sticky;top:0;z-index:300;display:flex;align-items:center;gap:12p
 header img{width:28px;height:28px}
 header .t{font-weight:700;font-size:10px;letter-spacing:.22em;text-transform:uppercase;line-height:1.3}
 header .pill{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:rgba(200,108,255,.9);border:1px solid rgba(200,108,255,.28);border-radius:20px;padding:5px 12px}
+#navToggle{display:none;background:none;border:1px solid rgba(255,255,255,.14);border-radius:9px;width:36px;height:32px;color:#fff;font-size:15px;line-height:1}
 .wrap{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:34px 22px 90px;position:relative;z-index:2}
-h1{font-size:clamp(30px,5.5vw,46px);font-weight:700;letter-spacing:-.025em;margin-bottom:4px;line-height:1.02}
+h1{font-size:clamp(28px,5vw,40px);font-weight:700;letter-spacing:-.025em;margin-bottom:4px;line-height:1.02}
 h1 .wave{display:inline-block;transform-origin:70% 70%;animation:wave 2.4s ease-in-out 1}
 @keyframes wave{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-8deg)}30%{transform:rotate(14deg)}40%{transform:rotate(-4deg)}50%{transform:rotate(10deg)}}
 .greet-eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:rgba(200,108,255,.92);margin-bottom:14px;display:flex;align-items:center;gap:10px}
@@ -33,8 +34,27 @@ h1 .wave{display:inline-block;transform-origin:70% 70%;animation:wave 2.4s ease-
 .state h2{font-family:Helvetica,Arial,sans-serif;font-size:26px;color:#fff;margin-bottom:12px}
 .state button{margin-top:22px;background:#c86cff;color:#0a0710;border:none;border-radius:11px;padding:14px 28px;font-family:Helvetica,Arial,sans-serif;font-weight:700;font-size:12px;letter-spacing:.1em;text-transform:uppercase}
 .sec-label{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.4);margin:30px 0 14px;display:flex;align-items:center;gap:10px}
+.sec-label:first-child{margin-top:0}
 .sec-label::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.08)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(232px,1fr));gap:16px}
+/* ── Shell: sidebar + main ── */
+.shell{flex:1;width:100%;display:flex;align-items:flex-start;position:relative;z-index:2}
+.side{position:sticky;top:73px;flex:0 0 238px;max-height:calc(100vh - 73px);overflow-y:auto;padding:24px 14px 40px;border-right:1px solid rgba(255,255,255,.07)}
+.nav-h{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.38);padding:6px 12px;margin:18px 0 4px}
+.nav-h:first-child{margin-top:0}
+.nav-i{display:flex;align-items:center;gap:11px;width:100%;text-align:left;background:none;border:none;color:rgba(255,255,255,.64);font-family:Helvetica,Arial,sans-serif;font-size:13.5px;padding:10px 12px;border-radius:12px;margin:2px 0;transition:background .15s,color .15s}
+.nav-i:hover{background:rgba(255,255,255,.05);color:#fff}
+.nav-i.on{background:rgba(200,108,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(200,108,255,.3)}
+.nav-i svg{width:17px;height:17px;flex:0 0 auto;color:rgba(200,108,255,.9);stroke-width:1.7}
+.nav-i .cnt{margin-left:auto;font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,.4)}
+.main{flex:1;min-width:0;padding:30px 26px 90px}
+.view{display:none}
+.view.on{display:block;animation:vfade .3s ease}
+@keyframes vfade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.dept-eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:rgba(200,108,255,.9);margin-bottom:10px}
+.dept-intro{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:rgba(255,255,255,.56);line-height:1.7;max-width:620px;margin:0 0 26px}
+.navov{position:fixed;inset:0;z-index:290;background:rgba(3,3,5,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+.navov.on{opacity:1;pointer-events:auto}
 /* ── Liquid glass cards (morado / blanco / negro) ── */
 .card{position:relative;background:linear-gradient(158deg,rgba(255,255,255,.08),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:22px 22px 18px;overflow:hidden;backdrop-filter:blur(18px) saturate(150%);-webkit-backdrop-filter:blur(18px) saturate(150%);box-shadow:0 16px 36px -24px rgba(0,0,0,.9);transition:border-color .25s,transform .25s,box-shadow .25s}
 .card::before{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 1px rgba(255,255,255,.05);pointer-events:none;z-index:3}
@@ -60,6 +80,16 @@ h1 .wave{display:inline-block;transform-origin:70% 70%;animation:wave 2.4s ease-
 .spark{font-family:'JetBrains Mono',monospace;font-size:20px;color:rgba(255,255,255,.6)}
 .res .card{display:flex;flex-direction:column}
 .res .card .d{flex:1}
+/* Documentos (departamentos) */
+.card.doc{display:flex;flex-direction:column}
+.card.doc .d{flex:1}
+.st{display:inline-flex;align-items:center;gap:6px;font-family:'JetBrains Mono',monospace;font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border-radius:20px;padding:5px 11px}
+.st::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor}
+.st-ok{color:#7be0a4;border:1px solid rgba(123,224,164,.32)}
+.st-live{color:#c86cff;border:1px solid rgba(200,108,255,.34)}
+.st-local{color:#9fb0c9;border:1px solid rgba(159,176,201,.3)}
+.st-pend{color:#ffcf99;border:1px solid rgba(255,180,100,.4)}
+.local-note{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.04em;color:rgba(255,255,255,.34);text-transform:uppercase}
 /* Drawer detalle */
 .ovl{position:fixed;inset:0;z-index:500;background:rgba(3,3,5,.72);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .22s}
 .ovl.on{opacity:1;pointer-events:auto}
@@ -106,44 +136,61 @@ h1 .wave{display:inline-block;transform-origin:70% 70%;animation:wave 2.4s ease-
 .cf-actions{display:flex;flex-direction:column;gap:10px;margin-top:24px}
 .cf-actions .act{width:100%;padding:14px;font-size:12px;border-radius:12px}
 .cf-status{margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.5}
+@media(max-width:860px){
+  #navToggle{display:inline-block}
+  .side{position:fixed;top:0;left:0;height:100vh;max-height:none;z-index:295;width:272px;background:#0b0a0f;transform:translateX(-104%);transition:transform .26s cubic-bezier(.4,0,.2,1);padding-top:80px}
+  .side.open{transform:none}
+  .main{padding:26px 18px 90px}
+}
 </style>
 </head>
 <body>
 <div id="cur"></div><div id="crng"></div><div class="glow"></div>
 <header>
+  <button id="navToggle" aria-label="Menú">&#9776;</button>
   <img src="logo.png" alt="TT"><div class="t">Top of<br>Talent</div>
   <div class="pill">Panel Admin</div>
 </header>
 
-<div class="wrap">
+<div class="wrap" id="stateWrap">
   <div id="state" class="state"><p>Verificando acceso…</p></div>
-  <div id="panel" hidden>
-    <div class="greet-eyebrow" id="greet-eyebrow"></div>
-    <h1 id="greet">Panel de control</h1>
-    <div class="welcome" id="welcome"></div>
-    <div class="sub" id="hola"></div>
-    <div class="sec-label">Cifras en vivo · toca una tarjeta para ver el detalle</div>
-    <div class="grid" id="stats"></div>
-    <div class="sec-label">Acciones · ⚠ envían un correo a todos los usuarios</div>
-    <div class="grid" id="acciones"><div class="card"><div class="d">Cargando acciones…</div></div></div>
-    <div class="sec-label">Pendientes · tareas fuera del panel</div>
-    <div class="grid">
-      <div class="card pend">
-        <div class="k">Respaldo de base de datos</div>
-        <div class="d" style="margin-top:4px;line-height:1.6">Los datos (usuarios, votos, comentarios, firmas, encuestas) todavía <b style="color:#fff">no tienen copia de seguridad</b>. Actívalo en Firebase → Firestore → Backups antes de abrir al público.</div>
-        <div class="pend-badge">Pendiente · urgente</div>
+</div>
+
+<div id="panel" hidden>
+ <div class="navov" id="navov"></div>
+ <div class="shell">
+  <aside class="side" id="side"><nav id="nav"></nav></aside>
+  <main class="main">
+    <!-- Panel en vivo -->
+    <section class="view on" data-view="general">
+      <div class="greet-eyebrow" id="greet-eyebrow"></div>
+      <h1 id="greet">Panel de control</h1>
+      <div class="welcome" id="welcome"></div>
+      <div class="sub" id="hola"></div>
+      <div class="sec-label">Cifras en vivo · toca una tarjeta para ver el detalle</div>
+      <div class="grid" id="stats"></div>
+      <div class="sec-label">Acciones · ⚠ envían un correo a todos los usuarios</div>
+      <div class="grid" id="acciones"><div class="card"><div class="d">Cargando acciones…</div></div></div>
+      <div class="sec-label">Pendientes · tareas fuera del panel</div>
+      <div class="grid">
+        <div class="card pend">
+          <div class="k">Respaldo de base de datos</div>
+          <div class="d" style="margin-top:4px;line-height:1.6">Los datos (usuarios, votos, comentarios, firmas, encuestas) todavía <b style="color:#fff">no tienen copia de seguridad</b>. Actívalo en Firebase → Firestore → Backups antes de abrir al público.</div>
+          <div class="pend-badge">Pendiente · urgente</div>
+        </div>
+        <div class="card pend">
+          <div class="k">Pagos reales</div>
+          <div class="d" style="margin-top:4px;line-height:1.6">En prelanzamiento todo es gratis (código). Para cobrar después del prelanzamiento falta integrar una pasarela (Payphone / Kushki / Datafast).</div>
+          <div class="pend-badge">Para después</div>
+        </div>
       </div>
-      <div class="card pend">
-        <div class="k">Pagos reales</div>
-        <div class="d" style="margin-top:4px;line-height:1.6">En prelanzamiento todo es gratis (código). Para cobrar después del prelanzamiento falta integrar una pasarela (Payphone / Kushki / Datafast).</div>
-        <div class="pend-badge">Para después</div>
-      </div>
-    </div>
-    <div class="sec-label">Analítica · GA4 · últimos 28 días</div>
-    <div id="ga-wrap"><div class="card"><div class="d">Cargando analítica…</div></div></div>
-    <div class="sec-label">Recursos · abre y revisa cuando quieras</div>
-    <div class="grid res" id="recursos"></div>
-  </div>
+      <div class="sec-label">Analítica · GA4 · últimos 28 días</div>
+      <div id="ga-wrap"><div class="card"><div class="d">Cargando analítica…</div></div></div>
+    </section>
+    <!-- Departamentos (se generan por JS) -->
+    <div id="deptViews"></div>
+  </main>
+ </div>
 </div>
 
 <div class="ovl" id="ovl"></div>
@@ -157,7 +204,7 @@ var cur=document.getElementById('cur'),crng=document.getElementById('crng');
 var mx=0,my=0,rx=0,ry=0;
 document.addEventListener('mousemove',function(e){mx=e.clientX;my=e.clientY;cur.style.left=(mx-3.5)+'px';cur.style.top=(my-3.5)+'px';});
 (function loop(){rx+=(mx-rx)*.13;ry+=(my-ry)*.13;crng.style.left=(rx-13)+'px';crng.style.top=(ry-13)+'px';requestAnimationFrame(loop);})();
-function showState(h){document.getElementById('panel').hidden=true;var s=document.getElementById('state');s.hidden=false;s.innerHTML=h;}
+function showState(h){document.getElementById('panel').hidden=true;document.getElementById('stateWrap').style.display='';var s=document.getElementById('state');s.hidden=false;s.innerHTML=h;}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 // Drawer
 var ovl=document.getElementById('ovl'),draw=document.getElementById('draw');
@@ -165,6 +212,121 @@ function closeDraw(){ovl.classList.remove('on');draw.classList.remove('on');}
 document.getElementById('dx').onclick=closeDraw; ovl.onclick=closeDraw;
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeDraw();});
 function openDraw(kk,title,bodyHtml){document.getElementById('dkk').textContent=kk;document.getElementById('dh3').textContent=title;document.getElementById('ddb').innerHTML=bodyHtml;ovl.classList.add('on');draw.classList.add('on');}
+
+// ── Departamentos y menú lateral ─────────────────────────
+// Reglas: los enlaces solo apuntan a recursos PUBLICADOS en el sitio.
+// Lo confidencial (legal/, finanzas/, marca/, scripts/ están en .gitignore,
+// NO se publican) se lista como índice con la etiqueta "Confidencial · local".
+var ICON={
+  general:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 13h8V3H3zM13 21h8V3h-8zM3 21h8v-6H3z"/></svg>',
+  legal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v18M5 7h14M7 7l-3 7h6zM17 7l-3 7h6z"/></svg>',
+  finanzas:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 20h18M6 16v-5M11 16V7M16 16v-8M21 16v-3"/></svg>',
+  marketing:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M3 11v2a1 1 0 001 1h2l5 4V6L6 10H4a1 1 0 00-1 1zM15 8a4 4 0 010 8"/></svg>',
+  contenido:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5M3 17l9 5 9-5"/></svg>',
+  diseno:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3a9 9 0 100 18h2a2 2 0 002-2 2 2 0 012-2 3 3 0 003-3A8 8 0 0012 3zM7.5 12a1 1 0 100-2 1 1 0 000 2zM12 8.5a1 1 0 100-2 1 1 0 000 2zM16 11a1 1 0 100-2 1 1 0 000 2z"/></svg>',
+  ingenieria:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13 6l-2 12"/></svg>'
+};
+var DEPTS={
+  legal:{label:'Legal',intro:'Cumplimiento legal del proyecto: dictámenes, checklist y documentos internos (confidenciales, solo locales), más las páginas legales ya publicadas en el sitio.',
+    docs:[
+      {k:'Dictamen pre-launch',d:'Posición editorial del uso de imagen, análisis de riesgos y decisiones.',s:'local'},
+      {k:'Checklist de lanzamiento',d:'Estado de cumplimiento (LOPDP + RGPD + DSA) y bloqueantes antes del lanzamiento oficial.',s:'local'},
+      {k:'Plan de respuesta a incidentes',d:'Roles, flujo de contención y plazos de notificación (RGPD 72 h / SPDP).',s:'local'},
+      {k:'DPIA simple',d:'Evaluación de impacto en protección de datos. Riesgo bajo-medio, viable con medidas.',s:'local'},
+      {k:'Aviso de privacidad',d:'Responsable, finalidades, base de licitud, transferencia internacional y derechos.',s:'ok',lnk:'privacidad'},
+      {k:'Términos y condiciones',d:'Incluye la política de reclamo y retiro de derechos de autor e imagen (sec 5).',s:'ok',lnk:'terminos'},
+      {k:'Aviso legal',d:'Identidad del responsable y datos de contacto.',s:'ok',lnk:'aviso'},
+      {k:'Política de cookies',d:'Solo almacenamiento esencial/funcional; sin rastreadores.',s:'ok',lnk:'cookies'},
+      {k:'Autorización de imagen (firma)',d:'Herramienta de firma digital. Por artista: agrega &a=ID al enlace.',s:'live',lnk:'autorizacion.html?k=tot-firma-2026'}
+    ]},
+  finanzas:{label:'Finanzas',intro:'Plan de negocio, costos y proyecciones. Los entregables financieros son confidenciales y viven solo en tu equipo; aquí quedan indexados con su estado.',
+    docs:[
+      {k:'Plan de negocio (respaldo)',d:'Provisional hasta el plan oficial. Confidencial.',s:'local'},
+      {k:'Costos, gastos y retornos',d:'Hoja base para armar el plan financiero. Confidencial.',s:'local'},
+      {k:'Plan financiero (Excel editable)',d:'Plantilla con fórmulas. Confidencial.',s:'local'},
+      {k:'Reporte financiero',d:'Respaldo del reporte. Confidencial.',s:'local'},
+      {k:'Comparativo pagos: RUC vs Partita IVA',d:'Costos, comisiones e impuestos del canal de pagos.',s:'ok',lnk:'documentos/Comparativo-Partita-IVA-vs-RUC.pdf'}
+    ]},
+  marketing:{label:'Marketing',intro:'Calendario de notificaciones, mensajes de contacto y recursos de campaña. El calendario y los avisos están publicados; los mensajes y contactos son locales.',
+    docs:[
+      {k:'Calendario de notificaciones (semanal)',d:'Qué preparar/publicar y cuándo sale cada alerta. Recurso oficial.',s:'ok',lnk:'documentos/Calendario-Notificaciones-Semanal.html'},
+      {k:'Notificaciones de prelanzamiento',d:'Reglas, días/horas y límites del sistema de correos (2 meses).',s:'ok',lnk:'documentos/Notificaciones-Prelanzamiento.pdf'},
+      {k:'Mensajes de autorizaciones',d:'Plantillas de DM, correo y WhatsApp para pedir autorización. Confidencial.',s:'local'},
+      {k:'Contactos + links de firma',d:'Datos de contacto de los 20 y sus enlaces de perfil/firma. Confidencial.',s:'local'},
+      {k:'To-do de autorizaciones',d:'Seguimiento del envío de mensajes y firmas. Confidencial.',s:'local'}
+    ]},
+  contenido:{label:'Contenido',intro:'Lo que ve el público: artistas, Otros Talentos, flyers y encuestas. Todo en vivo desde el sitio.',
+    docs:[
+      {k:'Artistas (ranking y perfiles)',d:'Top y fichas dinámicas desde Firestore.',s:'ok',lnk:'talento'},
+      {k:'Otros Talentos',d:'Sección de talentos consolidados (fichas unificadas).',s:'ok',lnk:'p-otros'},
+      {k:'Flyers de bienvenida',d:'Vista del diseño de bienvenida de Otros.',s:'ok',lnk:'bienvenida-otros.html'},
+      {k:'Encuesta 1 (mes 1)',d:'Checkpoint de la experiencia.',s:'ok',lnk:'encuesta?s=mes1-a7f3k9'},
+      {k:'Encuesta 2 (final)',d:'Satisfacción + precio.',s:'ok',lnk:'encuesta?s=final-c2m8p5'},
+      {k:'Estructura Top of Talent',d:'Mapa de secciones y páginas del sitio.',s:'ok',lnk:'documentos/Estructura-Top-of-Talent.html'}
+    ]},
+  diseno:{label:'Diseño',intro:'Identidad de marca y piezas visuales. El manual de marca es local; los diseños aplicados viven en el sitio.',
+    docs:[
+      {k:'Manual de identidad de marca',d:'Colores (morado/negro/blanco), tipografías y logos. Confidencial.',s:'local'},
+      {k:'Flyers de bienvenida',d:'Plantilla de flyer para Otros Talentos.',s:'ok',lnk:'bienvenida-otros.html'},
+      {k:'Páginas públicas del sitio',d:'Inicio y secciones con la estética de marca.',s:'ok',lnk:'inicio'}
+    ]},
+  ingenieria:{label:'Ingeniería',intro:'Infraestructura, analítica y pendientes técnicos. Firestore + Firebase Functions (us-east1) + GitHub Pages.',
+    docs:[
+      {k:'Analítica · GA4',d:'Visitas, países, páginas más vistas y tiempo real.',s:'ok',lnk:'https://analytics.google.com/analytics/web/'},
+      {k:'Consola de Firebase',d:'Firestore, Functions, backups y configuración del proyecto.',s:'ok',lnk:'https://console.firebase.google.com/project/top-of-talent/overview'},
+      {k:'Funciones (us-east1)',d:'Notificaciones, resumen semanal, limpieza de eventos, membresía. Corren solas 24/7.',s:'live'},
+      {k:'Copia de seguridad de Firestore',d:'Activar backups antes de abrir al público (Firebase → Firestore → Backups).',s:'pend'},
+      {k:'Pasarela de pagos',d:'Integrar Payphone / Kushki / Datafast para cobrar tras el prelanzamiento.',s:'pend'}
+    ]}
+};
+var DEPT_ORDER=['legal','finanzas','marketing','contenido','diseno','ingenieria'];
+var ST_LABEL={ok:'Publicado',live:'En vivo',local:'Confidencial · local',pend:'Pendiente'};
+
+function docCard(doc){
+  var action = doc.lnk
+    ? '<a class="lnk" href="'+esc(doc.lnk)+'" target="_blank" rel="noopener">Abrir &rarr;</a>'
+    : '<span class="local-note">Se abre desde tu equipo</span>';
+  return '<div class="card doc'+(doc.s==='pend'?' pend':'')+'">'
+    + '<div class="k">'+esc(doc.k)+'</div>'
+    + '<div class="d">'+esc(doc.d)+'</div>'
+    + '<div class="row"><span class="st st-'+doc.s+'">'+ST_LABEL[doc.s]+'</span>'+action+'</div>'
+    + '</div>';
+}
+function buildDepts(){
+  var nav=document.getElementById('nav');
+  var navHtml='<div class="nav-h">Panel</div>'+
+    '<button class="nav-i on" data-nav="general">'+ICON.general+'<span>Panel general</span></button>'+
+    '<div class="nav-h">Departamentos</div>';
+  var viewsHtml='';
+  DEPT_ORDER.forEach(function(key){
+    var d=DEPTS[key];
+    navHtml+='<button class="nav-i" data-nav="'+key+'">'+ICON[key]+'<span>'+esc(d.label)+'</span><span class="cnt">'+d.docs.length+'</span></button>';
+    viewsHtml+='<section class="view" data-view="'+key+'">'+
+      '<div class="dept-eyebrow">Departamento</div>'+
+      '<h1>'+esc(d.label)+'</h1>'+
+      '<p class="dept-intro">'+esc(d.intro)+'</p>'+
+      '<div class="grid">'+d.docs.map(docCard).join('')+'</div>'+
+    '</section>';
+  });
+  nav.innerHTML=navHtml;
+  document.getElementById('deptViews').innerHTML=viewsHtml;
+  nav.querySelectorAll('.nav-i').forEach(function(b){
+    b.onclick=function(){ showView(b.getAttribute('data-nav')); };
+  });
+}
+function showView(key){
+  document.querySelectorAll('.view').forEach(function(v){ v.classList.toggle('on', v.getAttribute('data-view')===key); });
+  document.querySelectorAll('.nav-i').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-nav')===key); });
+  closeNav();
+  var m=document.querySelector('.main'); if(m) m.scrollTop=0; window.scrollTo(0,0);
+}
+// Menú lateral móvil
+var side=document.getElementById('side'),navov=document.getElementById('navov');
+function openNav(){side.classList.add('open');navov.classList.add('on');}
+function closeNav(){side.classList.remove('open');navov.classList.remove('on');}
+document.getElementById('navToggle').onclick=function(){ side.classList.contains('open')?closeNav():openNav(); };
+navov.onclick=closeNav;
+buildDepts();
 </script>
 
 <script src="legal.js"></script>
@@ -195,6 +357,7 @@ onAuthStateChanged(auth, async function(u){
   try{ var s=await getDoc(doc(db,'users',u.uid)); if(s.exists()){ udata=s.data(); admin=udata.isAdmin===true; } }catch(e){}
   if(!admin){ showState('<h2>Acceso restringido</h2><p>Esta cuenta ('+esc(u.email||'')+') no es de administrador.</p>'); return; }
   document.getElementById('state').hidden=true;
+  document.getElementById('stateWrap').style.display='none';
   document.getElementById('panel').hidden=false;
   // Bienvenida cálida: saludo por hora + nombre si lo tenemos.
   var hh=new Date().getHours();
@@ -349,18 +512,6 @@ function cargar(){
   el.querySelectorAll('.card.clic').forEach(function(c){
     c.onclick=function(ev){ if(ev.target.closest('a.lnk')) return; var i=+c.getAttribute('data-i'); if(stats[i].det) stats[i].det(); };
   });
-  // Recursos
-  var recs=[
-    {k:'Firma de autorización',d:'Link privado. Por artista: agrega &a=ID',lnk:FIRMA},
-    {k:'Encuesta 1 (mes 1)',d:'Checkpoint de la experiencia',lnk:E1},
-    {k:'Encuesta 2 (fin)',d:'Satisfacción + precio',lnk:E2},
-    {k:'Comparativo pagos: RUC vs Partita IVA',d:'Costos, comisiones e impuestos del canal de pagos',lnk:'documentos/Comparativo-Partita-IVA-vs-RUC.pdf'},
-    {k:'Preview flyer Otros',d:'Vista del diseño de bienvenida',lnk:'bienvenida-otros.html'},
-    {k:'Ver artistas',d:'Ranking y perfiles',lnk:'talento'},
-    {k:'Otros Talentos',d:'Sección de talentos consolidados',lnk:'p-otros'},
-    {k:'Analítica · GA4',d:'Visitas, países, páginas más vistas y tiempo real',lnk:'https://analytics.google.com/analytics/web/',lt:'Abrir GA4'},
-  ];
-  document.getElementById('recursos').innerHTML=recs.map(function(r){return '<div class="card"><div class="k">'+r.k+'</div><div class="d">'+r.d+'</div><div class="row"><a class="lnk" href="'+r.lnk+'" target="_blank">Abrir &rarr;</a></div></div>';}).join('');
 }
 
 // ── Detalle: AUTORIZACIONES ─────────────────────────────
