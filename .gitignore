@@ -8,6 +8,17 @@ top-of-talent-firebase-adminsdk-*.json
 # Documentos financieros privados (no publicar)
 finanzas/
 
+# Herramientas de administración locales (no publicar en el repo público)
+scripts/
+marca/
+
+# Material legal interno (dictámenes y skill del departamento legal; confidencial)
+legal/
+.claude/
+
+# Brief interno del proyecto (documentación local, no publicar en el repo público)
+CLAUDE.md
+
 # Plantillas de email privadas (no publicar)
 plantillas-email/
 

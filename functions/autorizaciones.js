@@ -30,7 +30,7 @@ exports.onAutorizacion = onDocumentCreated(
         preheader: `${d.nombre} firmó su autorización de uso.`,
         titulo: "Autorización firmada",
         cuerpoHtml: `<b>${d.nombre}</b> (${tipo}) acaba de firmar su autorización de uso en Top of Talent.<br><br>` +
-          `Firma: ${d.firma || d.nombre}<br>Correo: ${d.correo || "-"}<br>Telefono: ${d.telefono || "-"}<br>ID: ${d.artistaId}<br>Fecha: ${cuando}`,
+          `Firma: ${d.firma || d.nombre}<br>Firmado por: ${d.representanteLegal ? "Representante legal (talento menor de edad)" : "El propio talento"}<br>Correo: ${d.correo || "-"}<br>Telefono: ${d.telefono || "-"}<br>ID: ${d.artistaId}<br>Fecha: ${cuando}`,
         textoBoton: "Ver su ficha",
         linkBoton: d.tipo === "top"
           ? `${noti.SITE}/talento`

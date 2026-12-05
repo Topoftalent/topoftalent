@@ -30,6 +30,10 @@ exports.engagementDiario = engagement.engagementDiario;
 const contenido = require("./contenido");
 exports.resumenSemanal = contenido.resumenSemanal;             // sábado 11:00 · TOP 7 + #1 en un correo
 
+// Mantenimiento autónomo (programado): oculta eventos vencidos cada día 03:00. Sin correos.
+const limpiarEventos = require("./limpiarEventos");
+exports.limpiarEventosVencidos = limpiarEventos.limpiarEventosVencidos;
+
 // Notificaciones de comunidad (triggers): conectan los toggles eventos,
 // novedades y comunidad con eventos reales de Firestore.
 const comunidad = require("./comunidad");
