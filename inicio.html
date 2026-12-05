@@ -21,6 +21,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <noscript><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet"></noscript>
+<!-- Archivo Black: titulo del pop Friends & Family (pre-lanzamiento) -->
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap" rel="stylesheet"></noscript>
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -603,5 +606,260 @@ window.addEventListener('tot-auth-change', updateInicioAuth);
 </div>
 <script src="legal.js"></script>
 <script type="module" src="auth-firebase.js?v=9"></script>
+
+<!-- ░░░░ POP FRIENDS & FAMILY (pre-lanzamiento) ░░░░
+     Carta de bienvenida que aparece UNA vez por sesion al cargar el inicio.
+     Al hacer click fuera (o Esc), el mensaje y las hojas se desintegran en
+     cola de cometa que converge hacia el logo TOP of TALENT del hero.
+     - Para re-probarlo cuando quieras: abre /inicio?ff=1
+     - Para desactivarlo tras el pre-lanzamiento: pon PRELAUNCH=false abajo
+       (o borra este bloque). Todo esta aislado bajo #ffpop, no toca el resto. -->
+<style id="ffpop-style">
+#ffpop{position:fixed;inset:0;z-index:99999;display:none;font-family:Helvetica,'Helvetica Neue',Arial,sans-serif;color:#f0ecf7}
+#ffpop .ffglow{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);width:720px;height:640px;z-index:0;background:radial-gradient(52% 46% at 50% 47%,rgba(200,108,255,.16),transparent 72%);pointer-events:none}
+#ffpop .ffscrim{position:fixed;inset:0;z-index:1;background:rgba(5,5,7,.72);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);transition:opacity .8s ease;cursor:pointer}
+#ffpop .ffstage{position:fixed;inset:0;z-index:2;perspective:1900px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+#ffpop .ffriser{pointer-events:auto;will-change:opacity}
+@keyframes ff-rs1{from{transform:translate(-14px,66px) rotate(-2.2deg);opacity:0}to{transform:translate(-14px,-10px) rotate(-2.2deg);opacity:.5}}
+@keyframes ff-rs2{from{transform:translate(-9px,66px) rotate(-1.3deg);opacity:0}to{transform:translate(-9px,-6px) rotate(-1.3deg);opacity:.65}}
+@keyframes ff-rs3{from{transform:translate(-4px,66px) rotate(-.6deg);opacity:0}to{transform:translate(-4px,-3px) rotate(-.6deg);opacity:.82}}
+@keyframes ff-rcover{from{transform:translateY(72px) scale(.95);opacity:0}60%{opacity:1}to{transform:translateY(0) scale(1);opacity:1}}
+@keyframes ff-rtab{from{transform:translateY(calc(-55% + 72px));opacity:0}to{transform:translateY(-55%);opacity:1}}
+@keyframes ff-rclip{from{transform:translateY(-26px);opacity:0}to{transform:translateY(0);opacity:1}}
+#ffpop .ffdust{position:fixed;inset:0;z-index:4;pointer-events:none}
+#ffpop.ffdismiss .ffriser{opacity:0;transition:opacity .18s ease}
+#ffpop.ffdismiss .ffscrim{opacity:0;pointer-events:none}
+#ffpop .fffolder{position:relative;width:min(58vh,90vw);aspect-ratio:3/4;transform-style:preserve-3d;will-change:transform;transition:transform .12s ease-out}
+#ffpop .ffsheet{position:absolute;inset:0;border-radius:4px 12px 12px 4px;background:linear-gradient(180deg,#e9e6f0,#d7d2e2);box-shadow:0 0 0 1px rgba(20,12,30,.1),0 30px 60px -36px rgba(0,0,0,.8)}
+#ffpop .ffsheet.s1{transform:translate(-14px,-10px) rotate(-2.2deg);opacity:.5;animation:ff-rs1 .62s cubic-bezier(.2,.9,.2,1.05) both;animation-delay:.05s}
+#ffpop .ffsheet.s2{transform:translate(-9px,-6px) rotate(-1.3deg);opacity:.65;animation:ff-rs2 .62s cubic-bezier(.2,.9,.2,1.05) both;animation-delay:.18s}
+#ffpop .ffsheet.s3{transform:translate(-4px,-3px) rotate(-.6deg);opacity:.82;animation:ff-rs3 .62s cubic-bezier(.2,.9,.2,1.05) both;animation-delay:.31s}
+#ffpop .fftab{position:absolute;right:-9px;top:50%;width:14px;height:24%;transform:translateY(-55%);border-radius:0 7px 7px 0;background:linear-gradient(180deg,rgba(200,108,255,.55),rgba(140,70,200,.35));box-shadow:inset -1px 0 0 rgba(230,200,255,.6);animation:ff-rtab .64s cubic-bezier(.2,.9,.2,1.05) both;animation-delay:.44s}
+#ffpop .ffcover{position:absolute;inset:0;border-radius:3px 12px 12px 3px;overflow:hidden;background:linear-gradient(90deg,rgba(236,214,255,.34),transparent 8%,transparent 93%,rgba(236,214,255,.26)),linear-gradient(118deg,rgba(236,214,255,.42) 0%,rgba(168,108,224,.30) 14%,rgba(74,40,112,.18) 30%,rgba(150,96,208,.26) 44%,rgba(42,22,64,.20) 58%,rgba(120,70,180,.24) 72%,rgba(210,170,250,.34) 88%,rgba(150,96,208,.26) 100%),linear-gradient(170deg,#9a5fd0,#5a2d84 22%,#28163f 55%,#4a2570 80%,#8d55c6);-webkit-backdrop-filter:blur(6px) saturate(1.3);backdrop-filter:blur(6px) saturate(1.3);box-shadow:inset 0 0 0 1px rgba(214,170,255,.65),inset 0 1px 0 rgba(245,232,255,.45),inset 0 0 60px rgba(200,108,255,.22),0 44px 90px -34px rgba(0,0,0,.85);animation:ff-rcover .64s cubic-bezier(.2,.9,.2,1.05) both;animation-delay:.44s}
+#ffpop .ffcover .ffbrush{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.5;background:repeating-linear-gradient(118deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),repeating-linear-gradient(118deg,rgba(0,0,0,.05) 0 1px,transparent 1px 5px)}
+#ffpop .ffcover::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:overlay;opacity:.10;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
+#ffpop .ffsheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 22%,rgba(240,225,255,var(--fl,0)) 50%,transparent 78%),radial-gradient(60% 46% at var(--lx,50%) var(--ly,38%),rgba(228,205,255,.26),rgba(228,205,255,.06) 46%,transparent 70%)}
+#ffpop .ffspine{position:absolute;left:0;top:0;bottom:0;width:7%;border-radius:3px 0 0 3px;pointer-events:none;background:linear-gradient(90deg,rgba(248,244,255,.9),rgba(214,190,245,.55) 32%,rgba(240,232,252,.7) 36%,rgba(190,150,235,.4) 64%,rgba(234,222,250,.55) 68%,rgba(160,120,220,.32));box-shadow:inset 1px 0 0 rgba(252,250,255,.8),-10px 0 26px -12px rgba(210,180,250,.4)}
+#ffpop .ffface{position:absolute;inset:0;padding:11% 10% 7%;display:flex;flex-direction:column}
+#ffpop .fftitle{font-family:'Archivo Black','Arial Black',Helvetica,Arial,sans-serif;font-weight:400;font-size:clamp(26px,5.6vh,52px);letter-spacing:-.01em;text-transform:uppercase;color:#f6f1ff;line-height:.94;opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease}
+#ffpop .ffkicker{margin-top:9px;font-family:'JetBrains Mono',monospace;font-size:clamp(8px,1.4vh,10.5px);letter-spacing:.26em;text-transform:uppercase;color:rgba(235,220,255,.5);opacity:0;transition:opacity .6s ease .15s}
+#ffpop.ffready .fftitle{opacity:1;transform:none}
+#ffpop.ffready .ffkicker{opacity:1}
+#ffpop .ffletter{margin-top:clamp(12px,2.6vh,24px);font-size:clamp(9px,1.55vh,12.5px);line-height:1.62;color:rgba(244,238,252,.88);min-height:1px}
+#ffpop .ffletter p{margin:0 0 .72em}
+#ffpop .ffcursor{display:inline-block;width:.42em;height:1.02em;background:rgba(240,230,255,.85);margin-left:1px;vertical-align:-.14em;animation:ff-blink .9s steps(1) infinite}
+@keyframes ff-blink{50%{opacity:0}}
+#ffpop .ffsign{margin-top:.3em;text-align:right;font-size:clamp(9px,1.5vh,12.5px);line-height:1.5;color:rgba(244,238,252,.88);opacity:0;transform:translateY(6px);transition:opacity .7s ease,transform .7s ease}
+#ffpop .ffsign.show{opacity:1;transform:none}
+#ffpop .ffsign .me{font-style:italic;color:#f3ecff}
+#ffpop .ffps{margin-top:auto;padding-top:clamp(12px,2vh,18px);font-family:'JetBrains Mono',monospace;font-size:clamp(9.5px,1.6vh,13px);letter-spacing:.06em;font-weight:500;color:#e9d7ff;opacity:0;transition:opacity .6s ease}
+#ffpop .ffps.show{opacity:1;animation:ff-pdGlow 2.4s ease-in-out infinite}
+@keyframes ff-pdGlow{0%,100%{color:#f2ecff;text-shadow:0 0 8px rgba(200,108,255,.45)}50%{color:#cf9bff;text-shadow:0 0 16px rgba(200,108,255,.95),0 0 30px rgba(255,255,255,.35)}}
+#ffpop .ffclip{position:absolute;z-index:5;top:-6.5%;left:31%;width:3.8%;height:18%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55));animation:ff-rclip .5s ease both;animation-delay:.76s}
+.hero-title.ffhit{filter:brightness(1.1);text-shadow:0 0 42px rgba(200,108,255,.55);transition:filter .9s ease,text-shadow .9s ease}
+@media (prefers-reduced-motion:reduce){
+  #ffpop .fftitle,#ffpop .ffkicker{opacity:1;transform:none;transition:none}
+  #ffpop .ffsign{opacity:1;transform:none;transition:none}
+  #ffpop .ffps{opacity:1;animation:none}
+  #ffpop .ffcursor{display:none}
+  #ffpop .fffolder{transition:none}
+  #ffpop .ffsheet,#ffpop .ffcover,#ffpop .fftab,#ffpop .ffclip{animation:none!important}
+}
+</style>
+
+<div id="ffpop" aria-hidden="true">
+  <div class="ffscrim"></div>
+  <div class="ffglow"></div>
+  <div class="ffstage">
+    <div class="ffriser">
+      <div class="fffolder">
+        <div class="ffsheet s1"></div>
+        <div class="ffsheet s2"></div>
+        <div class="ffsheet s3"></div>
+        <div class="fftab"></div>
+        <div class="ffcover">
+          <div class="ffbrush"></div>
+          <div class="ffsheen"></div>
+          <div class="ffspine"></div>
+          <div class="ffface">
+            <div class="fftitle">Friends<br>&amp; Family</div>
+            <div class="ffkicker">Pre-launch</div>
+            <div class="ffletter"></div>
+            <div class="ffsign">Atentamente,<br><span class="me">Camila Solano Córdova</span><br><span class="me">Sebastián Ortega</span></div>
+            <div class="ffps">P.D. Al registrarte, tienes dos meses con acceso completo.</div>
+          </div>
+        </div>
+        <svg class="ffclip" viewBox="0 0 24 94" aria-hidden="true">
+          <defs><linearGradient id="ffpc" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#9aa6ac"/><stop offset=".3" stop-color="#f6fbfc"/>
+            <stop offset=".5" stop-color="#808d92"/><stop offset=".72" stop-color="#eef6f7"/>
+            <stop offset="1" stop-color="#6d7d82"/></linearGradient></defs>
+          <path d="M9 26V72a4.5 4.5 0 0 0 9 0V12a8 8 0 0 0-16 0V80a10 10 0 0 0 20 0V30" fill="none" stroke="url(#ffpc)" stroke-width="2.1" stroke-linecap="round"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+  <canvas class="ffdust"></canvas>
+</div>
+
+<script>
+(function(){
+  var PRELAUNCH = true;   // pre-lanzamiento activo. Poner false para apagar el pop.
+  var pop = document.getElementById('ffpop');
+  if(!pop) return;
+  // Acceso a sessionStorage a prueba de fallos (modo privado, origenes opacos, etc.)
+  function seen(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+  function mark(k){ try{ sessionStorage.setItem(k,'1'); }catch(e){} }
+  var force = /[?&]ff=1(?:&|$)/.test(location.search);   // /inicio?ff=1 para re-probar
+  if(!force){
+    if(!PRELAUNCH || seen('tot_ff_seen')){ pop.remove(); return; }
+    mark('tot_ff_seen');
+  }
+  pop.style.display='block';
+
+  var reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  var stage=pop.querySelector('.ffstage'),
+      folder=pop.querySelector('.fffolder'),
+      sheen=pop.querySelector('.ffsheen'),
+      scrim=pop.querySelector('.ffscrim'),
+      letterEl=pop.querySelector('.ffletter'),
+      signEl=pop.querySelector('.ffsign'),
+      psEl=pop.querySelector('.ffps'),
+      cv=pop.querySelector('.ffdust');
+
+  /* Tilt 3D de la carpeta siguiendo el puntero */
+  (function(){
+    var tx=0,ty=0,cx=0,cy=0,raf=0,AMP=9,armed=false;
+    function loop(){
+      cx+=(tx-cx)*.12; cy+=(ty-cy)*.12;
+      folder.style.transform='rotateX('+(-cy*AMP).toFixed(2)+'deg) rotateY('+(cx*AMP).toFixed(2)+'deg)';
+      sheen.style.setProperty('--lx',(50+cx*40).toFixed(1)+'%');
+      sheen.style.setProperty('--ly',(38+cy*34).toFixed(1)+'%');
+      sheen.style.setProperty('--fl',(Math.abs(cx)*0.18).toFixed(3));
+      if(Math.abs(tx-cx)>.001||Math.abs(ty-cy)>.001){raf=requestAnimationFrame(loop);}else{raf=0;}
+    }
+    function kick(){ if(!raf) raf=requestAnimationFrame(loop); }
+    window.__ffArm=function(){armed=true;};
+    if(!reduce){
+      window.addEventListener('pointermove',function(e){
+        if(!armed||e.pointerType!=='mouse'||pop.classList.contains('ffdismiss'))return;
+        var r=stage.getBoundingClientRect();
+        tx=Math.max(-1,Math.min(1,((e.clientX-r.left)/r.width)*2-1));
+        ty=Math.max(-1,Math.min(1,((e.clientY-r.top)/r.height)*2-1));
+        kick();
+      });
+      document.addEventListener('mouseleave',function(){ tx=0;ty=0;kick(); });
+    }
+  })();
+
+  /* Secuencia: titulo, carta tipeada, firma y P.D. */
+  (function(){
+    var PARRAFOS=[
+      "Casi un año trabajando en una idea que busca dar otra perspectiva y otra voz al talento nacional. El apoyo nace de nosotros mismos: nadie nos valora si no empezamos a querer lo que hay en nuestro propio país primero.",
+      "Reconozcamos el talento y no lo dejemos desperdiciado; disfrutarlo y apoyarlo es un paso enorme. Esta página es una celebración de ese arte, esa cultura y ese talento que existen, innegablemente, en Ecuador. Poco a poco, vamos a cambiar el juego.",
+      "Hecho con todo el cariño, para que por fin lo tengan ustedes. Estamos para escuchar sus opiniones y comentarios.",
+      "Nos vemos pronto con más sorpresas. Mucho amor y rock n' roll."
+    ];
+    function endSeq(){ signEl.classList.add('show'); setTimeout(function(){ psEl.classList.add('show'); }, 750); }
+    function speed(ch){ if(ch==='.'||ch==='!'||ch==='?') return 150; if(ch===','||ch===';'||ch===':') return 80; return 5+Math.random()*8; }
+    function run(){
+      pop.classList.add('ffready');
+      if(window.__ffArm) window.__ffArm();
+      if(reduce){ letterEl.innerHTML=PARRAFOS.map(function(p){return '<p>'+p+'</p>';}).join(''); signEl.classList.add('show'); psEl.classList.add('show'); return; }
+      var pi=0;
+      function nextPara(){
+        if(pi>=PARRAFOS.length){ endSeq(); return; }
+        var p=document.createElement('p'), span=document.createElement('span'), caret=document.createElement('i'); caret.className='ffcursor';
+        p.appendChild(span); p.appendChild(caret); letterEl.appendChild(p);
+        var txt=PARRAFOS[pi], ci=0;
+        (function ch(){
+          if(ci<txt.length){ var c=txt.charAt(ci++); span.textContent+=c; setTimeout(ch, speed(c)); }
+          else { if(caret.parentNode) caret.parentNode.removeChild(caret); pi++; setTimeout(nextPara, 260); }
+        })();
+      }
+      nextPara();
+    }
+    setTimeout(run, reduce?0:1200);
+  })();
+
+  /* Cierre: el mensaje y las hojas se desintegran en cola de cometa que
+     converge hacia el logo TOP of TALENT del hero (.hero-title). */
+  (function(){
+    var done=false;
+    function dismiss(){
+      if(done)return; done=true;
+      pop.classList.add('ffdismiss');
+      var wm=document.querySelector('.hero-title');
+      setTimeout(function(){ if(wm) wm.classList.add('ffhit'); }, reduce?0:600);
+      function finish(){ try{cv.getContext('2d').clearRect(0,0,cv.width,cv.height);}catch(e){} pop.remove(); }
+      if(reduce || !wm){ setTimeout(finish, reduce?850:400); return; }
+
+      var ctx=cv.getContext('2d');
+      var dpr=Math.min(1.75,window.devicePixelRatio||1);
+      cv.width=innerWidth*dpr; cv.height=innerHeight*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+
+      var pal=['#ffffff','#ffffff','#f3e6ff','#e9d7ff','#d7a6ff','#c86cff','#c86cff','#b45ff0'];
+      function sprite(col){
+        var c=document.createElement('canvas'), R=14; c.width=c.height=R*2;
+        var x=c.getContext('2d');
+        var g=x.createRadialGradient(R,R,0,R,R,R);
+        g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.45,'rgba(255,255,255,.5)'); g.addColorStop(1,'rgba(255,255,255,0)');
+        x.fillStyle=g; x.fillRect(0,0,R*2,R*2);
+        x.globalCompositeOperation='source-in'; x.fillStyle=col; x.fillRect(0,0,R*2,R*2);
+        return c;
+      }
+      var sprites=pal.map(sprite);
+
+      var fr=folder.getBoundingClientRect(), tr=wm.getBoundingClientRect();
+      var fcx=fr.left+fr.width/2, fcy=fr.top+fr.height/2;
+      var parts=[], step=Math.max(9,Math.sqrt(fr.width*fr.height/1300));
+      var tcx=tr.left+tr.width*0.46, tcy=tr.top+tr.height*0.5;
+      for(var y=fr.top;y<fr.bottom;y+=step){
+        for(var x=fr.left;x<fr.right;x+=step){
+          var sx=x+(Math.random()-.5)*step, sy=y+(Math.random()-.5)*step;
+          var tx=tcx+(Math.random()-.5)*tr.width*0.44;
+          var ty=tcy+(Math.random()-.5)*tr.height*0.5;
+          var mx=(sx+tx)/2, my=(sy+ty)/2;
+          var d=Math.hypot(sx-fcx,sy-fcy)/Math.hypot(fr.width/2,fr.height/2);
+          parts.push({
+            sx:sx, sy:sy, tx:tx, ty:ty,
+            cx:mx+(Math.random()-.5)*22, cy:my-28-Math.random()*26,
+            spr:sprites[(Math.random()*sprites.length)|0], r:2.2+Math.random()*2.8,
+            delay:d*120+Math.random()*90, dur:760+Math.random()*420
+          });
+        }
+      }
+      var t0=performance.now();
+      (function frame(now){
+        var t=now-t0, alive=false;
+        ctx.clearRect(0,0,innerWidth,innerHeight);
+        ctx.globalCompositeOperation='lighter';
+        for(var i=0;i<parts.length;i++){
+          var p=parts[i], lt=t-p.delay;
+          if(lt<0){ alive=true; continue; }
+          var u=lt/p.dur; if(u>=1) continue; alive=true;
+          var e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2, mu=1-e;
+          var x=mu*mu*p.sx+2*mu*e*p.cx+e*e*p.tx;
+          var y=mu*mu*p.sy+2*mu*e*p.cy+e*e*p.ty;
+          var a=Math.max(0, u<.55?1:1-(u-.55)/.45);
+          var s=p.r*(1-.3*e);
+          var vx=2*(1-e)*(p.cx-p.sx)+2*e*(p.tx-p.cx);
+          var vy=2*(1-e)*(p.cy-p.sy)+2*e*(p.ty-p.cy);
+          var sp=Math.hypot(vx,vy), ang=Math.atan2(vy,vx);
+          var len=s*2+Math.min(46,sp*0.11);
+          ctx.save(); ctx.translate(x,y); ctx.rotate(ang);
+          ctx.globalAlpha=a*0.45; ctx.drawImage(p.spr, -len, -s*0.62, len, s*1.24);
+          ctx.globalAlpha=a;      ctx.drawImage(p.spr, -s, -s, s*2, s*2);
+          ctx.restore();
+        }
+        ctx.globalCompositeOperation='source-over';
+        if(alive) requestAnimationFrame(frame); else finish();
+      })(t0);
+    }
+    scrim.addEventListener('click', dismiss);
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !done) dismiss(); });
+  })();
+})();
+</script>
 </body>
 </html>
