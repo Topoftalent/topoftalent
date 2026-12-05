@@ -90,6 +90,26 @@ h1 .wave{display:inline-block;transform-origin:70% 70%;animation:wave 2.4s ease-
 .st-local{color:#9fb0c9;border:1px solid rgba(159,176,201,.3)}
 .st-pend{color:#ffcf99;border:1px solid rgba(255,180,100,.4)}
 .local-note{font-family:'JetBrains Mono',monospace;font-size:9.5px;letter-spacing:.04em;color:rgba(255,255,255,.34);text-transform:uppercase}
+button.lnk{cursor:none;font-family:'JetBrains Mono',monospace}
+/* Visor de documento interno (en el drawer) */
+.doc-meta{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-bottom:14px}
+.doc-frame{width:100%;height:60vh;border:1px solid rgba(255,255,255,.1);border-radius:12px;background:#fff;margin-bottom:16px}
+.cf-actions a.act{text-decoration:none;text-align:center}
+.md{font-size:14px;line-height:1.7;color:rgba(255,255,255,.82)}
+.md h1{font-size:22px;margin:18px 0 10px;letter-spacing:-.01em}
+.md h2{font-size:16px;margin:22px 0 8px;color:#fff;border-bottom:1px solid rgba(200,108,255,.22);padding-bottom:6px}
+.md h3{font-size:14px;margin:16px 0 6px;color:rgba(200,108,255,.92);text-transform:uppercase;letter-spacing:.06em;font-family:'JetBrains Mono',monospace}
+.md p{margin:10px 0}
+.md ul,.md ol{margin:10px 0 10px 20px}
+.md li{margin:4px 0}
+.md a{color:#c86cff;text-decoration:none;border-bottom:1px solid rgba(200,108,255,.4)}
+.md code{font-family:'JetBrains Mono',monospace;font-size:12px;background:rgba(255,255,255,.08);padding:2px 6px;border-radius:5px;color:#e6c7ff}
+.md strong{color:#fff;font-weight:600}
+.md hr{border:none;border-top:1px solid rgba(255,255,255,.1);margin:18px 0}
+.md blockquote{border-left:2px solid rgba(200,108,255,.5);padding:2px 0 2px 14px;margin:12px 0;color:rgba(255,255,255,.6)}
+.md table{width:100%;border-collapse:collapse;margin:14px 0;font-size:12.5px}
+.md th,.md td{border:1px solid rgba(255,255,255,.12);padding:8px 10px;text-align:left;vertical-align:top}
+.md th{background:rgba(200,108,255,.12);color:#fff;font-weight:600;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase}
 /* Drawer detalle */
 .ovl{position:fixed;inset:0;z-index:500;background:rgba(3,3,5,.72);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .22s}
 .ovl.on{opacity:1;pointer-events:auto}
@@ -229,10 +249,10 @@ var ICON={
 var DEPTS={
   legal:{label:'Legal',intro:'Cumplimiento legal del proyecto: dictámenes, checklist y documentos internos (confidenciales, solo locales), más las páginas legales ya publicadas en el sitio.',
     docs:[
-      {k:'Dictamen pre-launch',d:'Posición editorial del uso de imagen, análisis de riesgos y decisiones.',s:'local'},
-      {k:'Checklist de lanzamiento',d:'Estado de cumplimiento (LOPDP + RGPD + DSA) y bloqueantes antes del lanzamiento oficial.',s:'local'},
-      {k:'Plan de respuesta a incidentes',d:'Roles, flujo de contención y plazos de notificación (RGPD 72 h / SPDP).',s:'local'},
-      {k:'DPIA simple',d:'Evaluación de impacto en protección de datos. Riesgo bajo-medio, viable con medidas.',s:'local'},
+      {k:'Dictamen pre-launch',d:'Posición editorial del uso de imagen, análisis de riesgos y decisiones.',s:'local',doc:'legal-dictamen'},
+      {k:'Checklist de lanzamiento',d:'Estado de cumplimiento (LOPDP + RGPD + DSA) y bloqueantes antes del lanzamiento oficial.',s:'local',doc:'legal-checklist'},
+      {k:'Plan de respuesta a incidentes',d:'Roles, flujo de contención y plazos de notificación (RGPD 72 h / SPDP).',s:'local',doc:'legal-incidentes'},
+      {k:'DPIA simple',d:'Evaluación de impacto en protección de datos. Riesgo bajo-medio, viable con medidas.',s:'local',doc:'legal-dpia'},
       {k:'Aviso de privacidad',d:'Responsable, finalidades, base de licitud, transferencia internacional y derechos.',s:'ok',lnk:'privacidad'},
       {k:'Términos y condiciones',d:'Incluye la política de reclamo y retiro de derechos de autor e imagen (sec 5).',s:'ok',lnk:'terminos'},
       {k:'Aviso legal',d:'Identidad del responsable y datos de contacto.',s:'ok',lnk:'aviso'},
@@ -241,19 +261,20 @@ var DEPTS={
     ]},
   finanzas:{label:'Finanzas',intro:'Plan de negocio, costos y proyecciones. Los entregables financieros son confidenciales y viven solo en tu equipo; aquí quedan indexados con su estado.',
     docs:[
-      {k:'Plan de negocio (respaldo)',d:'Provisional hasta el plan oficial. Confidencial.',s:'local'},
-      {k:'Costos, gastos y retornos',d:'Hoja base para armar el plan financiero. Confidencial.',s:'local'},
-      {k:'Plan financiero (Excel editable)',d:'Plantilla con fórmulas. Confidencial.',s:'local'},
-      {k:'Reporte financiero',d:'Respaldo del reporte. Confidencial.',s:'local'},
+      {k:'Plan de negocio (respaldo)',d:'Provisional hasta el plan oficial. Confidencial.',s:'local',doc:'fin-plan-negocio'},
+      {k:'Costos, gastos y retornos',d:'Hoja base para armar el plan financiero. Confidencial.',s:'local',doc:'fin-costos'},
+      {k:'Plan financiero (Excel editable)',d:'Plantilla con fórmulas. Confidencial.',s:'local',doc:'fin-excel'},
+      {k:'Reporte financiero',d:'Respaldo del reporte financiero. Confidencial.',s:'local',doc:'fin-reporte'},
       {k:'Comparativo pagos: RUC vs Partita IVA',d:'Costos, comisiones e impuestos del canal de pagos.',s:'ok',lnk:'documentos/Comparativo-Partita-IVA-vs-RUC.pdf'}
     ]},
   marketing:{label:'Marketing',intro:'Calendario de notificaciones, mensajes de contacto y recursos de campaña. El calendario y los avisos están publicados; los mensajes y contactos son locales.',
     docs:[
       {k:'Calendario de notificaciones (semanal)',d:'Qué preparar/publicar y cuándo sale cada alerta. Recurso oficial.',s:'ok',lnk:'documentos/Calendario-Notificaciones-Semanal.html'},
       {k:'Notificaciones de prelanzamiento',d:'Reglas, días/horas y límites del sistema de correos (2 meses).',s:'ok',lnk:'documentos/Notificaciones-Prelanzamiento.pdf'},
-      {k:'Mensajes de autorizaciones',d:'Plantillas de DM, correo y WhatsApp para pedir autorización. Confidencial.',s:'local'},
-      {k:'Contactos + links de firma',d:'Datos de contacto de los 20 y sus enlaces de perfil/firma. Confidencial.',s:'local'},
-      {k:'To-do de autorizaciones',d:'Seguimiento del envío de mensajes y firmas. Confidencial.',s:'local'}
+      {k:'Mensajes de autorizaciones',d:'Plantillas de DM, correo y WhatsApp para pedir autorización. Confidencial.',s:'local',doc:'mkt-mensajes'},
+      {k:'Contactos de autorizaciones',d:'Datos de contacto de los 20 talentos. Confidencial.',s:'local',doc:'mkt-contactos'},
+      {k:'Links de perfil y firma',d:'Enlaces de perfil y firma por artista (los 20). Confidencial.',s:'local',doc:'mkt-links'},
+      {k:'To-do de autorizaciones',d:'Seguimiento del envío de mensajes y firmas. Confidencial.',s:'local',doc:'mkt-todo'}
     ]},
   contenido:{label:'Contenido',intro:'Lo que ve el público: artistas, Otros Talentos, flyers y encuestas. Todo en vivo desde el sitio.',
     docs:[
@@ -283,13 +304,14 @@ var DEPT_ORDER=['legal','finanzas','marketing','contenido','diseno','ingenieria'
 var ST_LABEL={ok:'Publicado',live:'En vivo',local:'Confidencial · local',pend:'Pendiente'};
 
 function docCard(doc){
-  var action = doc.lnk
-    ? '<a class="lnk" href="'+esc(doc.lnk)+'" target="_blank" rel="noopener">Abrir &rarr;</a>'
-    : '<span class="local-note">Se abre desde tu equipo</span>';
+  var action, label=ST_LABEL[doc.s];
+  if(doc.lnk){ action='<a class="lnk" href="'+esc(doc.lnk)+'" target="_blank" rel="noopener">Abrir &rarr;</a>'; }
+  else if(doc.doc){ action='<button class="lnk" data-doc="'+esc(doc.doc)+'">Ver &rarr;</button>'; label='Confidencial · en el panel'; }
+  else { action='<span class="local-note">Se abre desde tu equipo</span>'; }
   return '<div class="card doc'+(doc.s==='pend'?' pend':'')+'">'
     + '<div class="k">'+esc(doc.k)+'</div>'
     + '<div class="d">'+esc(doc.d)+'</div>'
-    + '<div class="row"><span class="st st-'+doc.s+'">'+ST_LABEL[doc.s]+'</span>'+action+'</div>'
+    + '<div class="row"><span class="st st-'+doc.s+'">'+label+'</span>'+action+'</div>'
     + '</div>';
 }
 function buildDepts(){
@@ -309,9 +331,13 @@ function buildDepts(){
     '</section>';
   });
   nav.innerHTML=navHtml;
-  document.getElementById('deptViews').innerHTML=viewsHtml;
+  var dv=document.getElementById('deptViews');
+  dv.innerHTML=viewsHtml;
   nav.querySelectorAll('.nav-i').forEach(function(b){
     b.onclick=function(){ showView(b.getAttribute('data-nav')); };
+  });
+  dv.querySelectorAll('button[data-doc]').forEach(function(b){
+    b.onclick=function(){ if(window.verDocInterno) window.verDocInterno(b.getAttribute('data-doc')); };
   });
 }
 function showView(key){
@@ -350,6 +376,74 @@ var TOP=[
 ];
 var OTROS=[]; // {id,name}
 var ROSTER=[]; // {id,name,tipo}
+
+// ── Visor de documentos internos (coleccion docs_internos, solo admin) ──
+function inlineMd(t){
+  t=esc(t);
+  t=t.replace(/`([^`]+)`/g,function(_,c){return '<code>'+c+'</code>';});
+  t=t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g,function(_,txt,url){ return /^https?:\/\//.test(url)||/^(mailto:|\.|\/|[a-z0-9_-]+\.html)/i.test(url) ? '<a href="'+url+'" target="_blank" rel="noopener">'+txt+'</a>' : txt; });
+  t=t.replace(/\*\*([^*]+)\*\*/g,'<strong>$1</strong>');
+  t=t.replace(/(^|[^*])\*([^*]+)\*/g,'$1<em>$2</em>');
+  return t;
+}
+function mdToHtml(md){
+  var lines=String(md||'').replace(/\r\n/g,'\n').split('\n');
+  var out=[], i=0;
+  function flushList(){}
+  while(i<lines.length){
+    var ln=lines[i];
+    // Tabla
+    if(/^\s*\|.*\|\s*$/.test(ln) && i+1<lines.length && /^\s*\|?[\s:-]*\-[\s:|-]*\|?\s*$/.test(lines[i+1])){
+      var head=ln.trim().replace(/^\||\|$/g,'').split('|').map(function(c){return '<th>'+inlineMd(c.trim())+'</th>';}).join('');
+      i+=2; var rows='';
+      while(i<lines.length && /^\s*\|.*\|\s*$/.test(lines[i])){
+        var cells=lines[i].trim().replace(/^\||\|$/g,'').split('|').map(function(c){return '<td>'+inlineMd(c.trim())+'</td>';}).join('');
+        rows+='<tr>'+cells+'</tr>'; i++;
+      }
+      out.push('<table><thead><tr>'+head+'</tr></thead><tbody>'+rows+'</tbody></table>');
+      continue;
+    }
+    // Encabezados
+    var h=ln.match(/^(#{1,6})\s+(.*)$/);
+    if(h){ var lvl=Math.min(h[1].length,3); out.push('<h'+lvl+'>'+inlineMd(h[2].trim())+'</h'+lvl+'>'); i++; continue; }
+    // HR
+    if(/^\s*(---+|\*\*\*+)\s*$/.test(ln)){ out.push('<hr>'); i++; continue; }
+    // Blockquote
+    if(/^\s*>\s?/.test(ln)){ var bq=[]; while(i<lines.length && /^\s*>\s?/.test(lines[i])){ bq.push(inlineMd(lines[i].replace(/^\s*>\s?/,''))); i++; } out.push('<blockquote>'+bq.join('<br>')+'</blockquote>'); continue; }
+    // Lista desordenada
+    if(/^\s*[-*]\s+/.test(ln)){ var ul=''; while(i<lines.length && /^\s*[-*]\s+/.test(lines[i])){ ul+='<li>'+inlineMd(lines[i].replace(/^\s*[-*]\s+/,''))+'</li>'; i++; } out.push('<ul>'+ul+'</ul>'); continue; }
+    // Lista ordenada
+    if(/^\s*\d+\.\s+/.test(ln)){ var ol=''; while(i<lines.length && /^\s*\d+\.\s+/.test(lines[i])){ ol+='<li>'+inlineMd(lines[i].replace(/^\s*\d+\.\s+/,''))+'</li>'; i++; } out.push('<ol>'+ol+'</ol>'); continue; }
+    // Linea en blanco
+    if(/^\s*$/.test(ln)){ i++; continue; }
+    // Parrafo (agrupa lineas seguidas)
+    var para=[]; while(i<lines.length && !/^\s*$/.test(lines[i]) && !/^(#{1,6})\s/.test(lines[i]) && !/^\s*[-*]\s+/.test(lines[i]) && !/^\s*\d+\.\s+/.test(lines[i]) && !/^\s*\|.*\|\s*$/.test(lines[i]) && !/^\s*>\s?/.test(lines[i]) && !/^\s*(---+|\*\*\*+)\s*$/.test(lines[i])){ para.push(inlineMd(lines[i].trim())); i++; }
+    out.push('<p>'+para.join('<br>')+'</p>');
+  }
+  return out.join('\n');
+}
+function b64toBlob(b64,mime){ var bin=atob(b64), len=bin.length, bytes=new Uint8Array(len); for(var j=0;j<len;j++) bytes[j]=bin.charCodeAt(j); return new Blob([bytes],{type:mime||'application/octet-stream'}); }
+window.verDocInterno=async function(docId){
+  openDraw('Documento interno','Abriendo…','<div class="empty">Cargando…</div>');
+  try{
+    var snap=await getDoc(doc(db,'docs_internos',docId));
+    if(!snap.exists()){ document.getElementById('ddb').innerHTML='<div class="empty">No se encontró el documento.</div>'; return; }
+    var x=snap.data();
+    document.getElementById('dkk').textContent=(x.depto||'documento').toUpperCase();
+    document.getElementById('dh3').textContent=x.titulo||docId;
+    if(x.tipo==='file'){
+      var url=URL.createObjectURL(b64toBlob(x.datos,x.mime));
+      var kb=Math.round((x.bytes||0)/1024);
+      var body='<div class="doc-meta">'+esc(x.nombreArchivo||'')+' · '+kb+' KB</div>';
+      if(String(x.mime||'').indexOf('pdf')>=0) body+='<iframe class="doc-frame" src="'+url+'"></iframe>';
+      body+='<div class="cf-actions"><a class="act neon" href="'+url+'" target="_blank" rel="noopener">Abrir en pestaña</a>'+
+            '<a class="act ghost" href="'+url+'" download="'+esc(x.nombreArchivo||'documento')+'">Descargar</a></div>';
+      document.getElementById('ddb').innerHTML=body;
+    } else {
+      document.getElementById('ddb').innerHTML='<div class="md">'+mdToHtml(x.contenido||'')+'</div>';
+    }
+  }catch(e){ document.getElementById('ddb').innerHTML='<div class="empty">No se pudo abrir: '+esc((e&&e.message)||e)+'</div>'; }
+};
 
 onAuthStateChanged(auth, async function(u){
   if(!u){ showState('<h2>Panel de administración</h2><p>Inicia sesión con tu cuenta de administrador para ver el panel.</p><button onclick="window.TotAuth&&TotAuth.openLogin()">Iniciar sesión</button>'); return; }
