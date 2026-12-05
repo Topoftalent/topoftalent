@@ -626,8 +626,7 @@ window.addEventListener('tot-auth-change', updateInicioAuth);
 @keyframes ff-rcover{from{transform:translateY(72px) scale(.95);opacity:0}60%{opacity:1}to{transform:translateY(0) scale(1);opacity:1}}
 @keyframes ff-rtab{from{transform:translateY(calc(-55% + 72px));opacity:0}to{transform:translateY(-55%);opacity:1}}
 @keyframes ff-rclip{from{transform:translateY(-26px);opacity:0}to{transform:translateY(0);opacity:1}}
-#ffpop .ffdust{position:fixed;inset:0;z-index:4;pointer-events:none}
-#ffpop.ffdismiss .ffriser{opacity:0;transition:opacity .18s ease}
+#ffpop.ffdismiss .ffriser{opacity:0;transform:translateY(-8px) scale(.985);transition:opacity .42s ease,transform .42s ease}
 #ffpop.ffdismiss .ffscrim{opacity:0;pointer-events:none}
 #ffpop .fffolder{position:relative;width:min(58vh,90vw);aspect-ratio:3/4;transform-style:preserve-3d;will-change:transform;transition:transform .12s ease-out}
 #ffpop .ffsheet{position:absolute;inset:0;border-radius:4px 12px 12px 4px;background:linear-gradient(180deg,#e9e6f0,#d7d2e2);box-shadow:0 0 0 1px rgba(20,12,30,.1),0 30px 60px -36px rgba(0,0,0,.8)}
@@ -699,7 +698,6 @@ window.addEventListener('tot-auth-change', updateInicioAuth);
       </div>
     </div>
   </div>
-  <canvas class="ffdust"></canvas>
 </div>
 
 <script>
@@ -724,8 +722,7 @@ window.addEventListener('tot-auth-change', updateInicioAuth);
       scrim=pop.querySelector('.ffscrim'),
       letterEl=pop.querySelector('.ffletter'),
       signEl=pop.querySelector('.ffsign'),
-      psEl=pop.querySelector('.ffps'),
-      cv=pop.querySelector('.ffdust');
+      psEl=pop.querySelector('.ffps');
 
   /* Tilt 3D de la carpeta siguiendo el puntero */
   (function(){
@@ -782,79 +779,16 @@ window.addEventListener('tot-auth-change', updateInicioAuth);
     setTimeout(run, reduce?0:1200);
   })();
 
-  /* Cierre: el mensaje y las hojas se desintegran en cola de cometa que
-     converge hacia el logo TOP of TALENT del hero (.hero-title). */
+  /* Cierre: el pop se desvanece suave y el logo TOP of TALENT del hero se
+     ilumina. Sin particulas (se quitaron porque hacian lento el cierre). */
   (function(){
     var done=false;
     function dismiss(){
       if(done)return; done=true;
       pop.classList.add('ffdismiss');
       var wm=document.querySelector('.hero-title');
-      setTimeout(function(){ if(wm) wm.classList.add('ffhit'); }, reduce?0:600);
-      function finish(){ try{cv.getContext('2d').clearRect(0,0,cv.width,cv.height);}catch(e){} pop.remove(); }
-      if(reduce || !wm){ setTimeout(finish, reduce?850:400); return; }
-
-      var ctx=cv.getContext('2d');
-      var dpr=Math.min(1.75,window.devicePixelRatio||1);
-      cv.width=innerWidth*dpr; cv.height=innerHeight*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-
-      var pal=['#ffffff','#ffffff','#f3e6ff','#e9d7ff','#d7a6ff','#c86cff','#c86cff','#b45ff0'];
-      function sprite(col){
-        var c=document.createElement('canvas'), R=14; c.width=c.height=R*2;
-        var x=c.getContext('2d');
-        var g=x.createRadialGradient(R,R,0,R,R,R);
-        g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(.45,'rgba(255,255,255,.5)'); g.addColorStop(1,'rgba(255,255,255,0)');
-        x.fillStyle=g; x.fillRect(0,0,R*2,R*2);
-        x.globalCompositeOperation='source-in'; x.fillStyle=col; x.fillRect(0,0,R*2,R*2);
-        return c;
-      }
-      var sprites=pal.map(sprite);
-
-      var fr=folder.getBoundingClientRect(), tr=wm.getBoundingClientRect();
-      var fcx=fr.left+fr.width/2, fcy=fr.top+fr.height/2;
-      var parts=[], step=Math.max(9,Math.sqrt(fr.width*fr.height/1300));
-      var tcx=tr.left+tr.width*0.46, tcy=tr.top+tr.height*0.5;
-      for(var y=fr.top;y<fr.bottom;y+=step){
-        for(var x=fr.left;x<fr.right;x+=step){
-          var sx=x+(Math.random()-.5)*step, sy=y+(Math.random()-.5)*step;
-          var tx=tcx+(Math.random()-.5)*tr.width*0.44;
-          var ty=tcy+(Math.random()-.5)*tr.height*0.5;
-          var mx=(sx+tx)/2, my=(sy+ty)/2;
-          var d=Math.hypot(sx-fcx,sy-fcy)/Math.hypot(fr.width/2,fr.height/2);
-          parts.push({
-            sx:sx, sy:sy, tx:tx, ty:ty,
-            cx:mx+(Math.random()-.5)*22, cy:my-28-Math.random()*26,
-            spr:sprites[(Math.random()*sprites.length)|0], r:2.2+Math.random()*2.8,
-            delay:d*120+Math.random()*90, dur:760+Math.random()*420
-          });
-        }
-      }
-      var t0=performance.now();
-      (function frame(now){
-        var t=now-t0, alive=false;
-        ctx.clearRect(0,0,innerWidth,innerHeight);
-        ctx.globalCompositeOperation='lighter';
-        for(var i=0;i<parts.length;i++){
-          var p=parts[i], lt=t-p.delay;
-          if(lt<0){ alive=true; continue; }
-          var u=lt/p.dur; if(u>=1) continue; alive=true;
-          var e=u<.5?2*u*u:1-Math.pow(-2*u+2,2)/2, mu=1-e;
-          var x=mu*mu*p.sx+2*mu*e*p.cx+e*e*p.tx;
-          var y=mu*mu*p.sy+2*mu*e*p.cy+e*e*p.ty;
-          var a=Math.max(0, u<.55?1:1-(u-.55)/.45);
-          var s=p.r*(1-.3*e);
-          var vx=2*(1-e)*(p.cx-p.sx)+2*e*(p.tx-p.cx);
-          var vy=2*(1-e)*(p.cy-p.sy)+2*e*(p.ty-p.cy);
-          var sp=Math.hypot(vx,vy), ang=Math.atan2(vy,vx);
-          var len=s*2+Math.min(46,sp*0.11);
-          ctx.save(); ctx.translate(x,y); ctx.rotate(ang);
-          ctx.globalAlpha=a*0.45; ctx.drawImage(p.spr, -len, -s*0.62, len, s*1.24);
-          ctx.globalAlpha=a;      ctx.drawImage(p.spr, -s, -s, s*2, s*2);
-          ctx.restore();
-        }
-        ctx.globalCompositeOperation='source-over';
-        if(alive) requestAnimationFrame(frame); else finish();
-      })(t0);
+      setTimeout(function(){ if(wm) wm.classList.add('ffhit'); }, reduce?0:200);
+      setTimeout(function(){ pop.remove(); }, reduce?500:560);
     }
     scrim.addEventListener('click', dismiss);
     document.addEventListener('keydown', function(e){ if(e.key==='Escape' && !done) dismiss(); });
