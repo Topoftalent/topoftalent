@@ -6,7 +6,7 @@
 <title>Activa tu acceso · Friends & Family · Top of Talent</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --purple:#c86cff;
@@ -14,179 +14,304 @@
   --bg:#060509;
   --ink:#f1ecf7;
   --mut:rgba(241,236,247,.56);
+  --font:Helvetica,'Helvetica Neue',Arial,sans-serif;
+  --mono:'JetBrains Mono',monospace;
 }
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{height:100%}
 body{
   background:radial-gradient(120% 90% at 72% 8%,#17101f,#0a0810 55%,#060509);
-  color:var(--ink);
-  font-family:Helvetica,'Helvetica Neue',Arial,sans-serif;
-  -webkit-font-smoothing:antialiased;
+  color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased;
   min-height:100vh;overflow-x:hidden;
 }
-/* resplandores de marca */
-.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.5;z-index:0;pointer-events:none}
-.b1{width:460px;height:460px;top:-140px;right:-120px;background:radial-gradient(circle,rgba(200,108,255,.34),transparent 70%)}
-.b2{width:520px;height:520px;bottom:-180px;left:-160px;background:radial-gradient(circle,rgba(120,70,200,.28),transparent 70%)}
+.blob{position:fixed;border-radius:50%;filter:blur(90px);opacity:.42;z-index:0;pointer-events:none}
+.b1{width:460px;height:460px;top:-150px;right:-120px;background:radial-gradient(circle,rgba(200,108,255,.32),transparent 70%)}
+.b2{width:520px;height:520px;bottom:-200px;left:-170px;background:radial-gradient(circle,rgba(120,70,200,.26),transparent 70%)}
 
-/* marco */
 .wrap{position:relative;z-index:2;min-height:100vh;display:flex;flex-direction:column}
-.top{display:flex;align-items:center;justify-content:space-between;padding:22px clamp(18px,5vw,54px)}
-.brand{font-family:'Archivo Black','Arial Black',sans-serif;font-size:15px;letter-spacing:-.01em;text-transform:uppercase;line-height:.92;color:#fff}
-.brand .of{font-family:Georgia,serif;font-style:italic;font-weight:400;text-transform:lowercase;color:var(--mut);font-size:.72em;margin:0 .12em}
-.steps-ind{display:flex;gap:7px;align-items:center}
+.top{display:flex;align-items:center;justify-content:flex-start;padding:22px clamp(18px,5vw,54px)}
+/* Atrás: texto sutil, justo debajo del botón de cada paso (sin caja); JS fija la alineación */
+.backrow{margin-top:14px;display:none}
+.backrow.show{display:block}
+.backrow.show.hasskip{display:flex;align-items:center;gap:24px}
+.backlink{background:none;border:0;color:var(--mut);font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;cursor:pointer;padding:6px 2px;transition:color .2s}
+.backlink:hover{color:#fff}
+.logo{display:flex;align-items:center;gap:11px;text-decoration:none}
+.logo-icon{width:34px;height:34px;flex-shrink:0;object-fit:contain;display:block}
+.logo-text{font-weight:700;font-size:10px;letter-spacing:.2em;color:#fff;text-transform:uppercase;line-height:1.35}
+
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:4px clamp(18px,5vw,54px) 86px}
+.card{width:100%;max-width:780px}
+
+.indbar{position:fixed;left:0;right:0;bottom:22px;display:flex;justify-content:center;z-index:50;pointer-events:none}
+.steps-ind{display:flex;gap:9px;align-items:center}
 .sdot{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.16);transition:background .3s,transform .3s}
-.sdot.on{background:var(--purple);transform:scale(1.25);box-shadow:0 0 12px rgba(200,108,255,.6)}
+.sdot.on{background:var(--purple);transform:scale(1.3);box-shadow:0 0 12px rgba(200,108,255,.6)}
 .sdot.done{background:rgba(200,108,255,.5)}
 
-.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:10px clamp(18px,5vw,54px) 48px}
-.card{width:100%;max-width:560px}
-
-/* pasos */
-.step{display:none;animation:fadeIn .5s ease both}
+/* pasos + barrido */
+.step{display:none}
 .step.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.step.center{text-align:center}
+@keyframes sweepUp{from{opacity:0;transform:translateY(46px)}to{opacity:1;transform:none}}
+/* barrido/desplazamiento entre pasos: el paso entero se desliza, los hijos suben escalonado */
+@keyframes slideFwd{from{opacity:0;transform:translateX(64px)}to{opacity:1;transform:none}}
+@keyframes slideBack{from{opacity:0;transform:translateX(-64px)}to{opacity:1;transform:none}}
+.step.active.fwd{animation:slideFwd .5s cubic-bezier(.2,.8,.2,1) both}
+.step.active.back{animation:slideBack .5s cubic-bezier(.2,.8,.2,1) both}
+.step.active>*{animation:sweepUp .5s cubic-bezier(.2,.8,.2,1) both}
+.step.active>*:nth-child(1){animation-delay:.02s}
+.step.active>*:nth-child(2){animation-delay:.08s}
+.step.active>*:nth-child(3){animation-delay:.14s}
+.step.active>*:nth-child(4){animation-delay:.2s}
+.step.active>*:nth-child(5){animation-delay:.26s}
+.step.active>*:nth-child(6){animation-delay:.32s}
 
-.kick{font-family:'Archivo Black','Arial Black',sans-serif;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:rgba(230,210,255,.7)}
-h1.t{font-family:'Archivo Black','Arial Black',sans-serif;font-weight:400;font-size:clamp(30px,6.4vw,50px);line-height:.96;letter-spacing:-.015em;text-transform:uppercase;margin:10px 0 0}
-.lead{margin-top:14px;font-size:15px;line-height:1.6;color:var(--mut);max-width:44ch}
-.mono{font-family:'JetBrains Mono',monospace}
+/* tipografia */
+.kick{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:rgba(200,150,255,.82)}
+h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line-height:.88;letter-spacing:-.03em;text-transform:uppercase;color:#fff;margin:12px 0 0}
+.subt{font-family:var(--font);font-weight:700;font-size:15px;letter-spacing:.02em;text-transform:uppercase;color:#fff;margin-top:12px}
+.lead{margin-top:16px;font-size:15px;line-height:1.6;color:var(--mut);max-width:46ch}
+.lead b{color:#fff}
+.subhint{margin-top:12px;font-size:12.5px;line-height:1.5;color:var(--mut);max-width:48ch}
+.subhint b{color:rgba(241,236,247,.8);font-weight:500}
+.step.center .lead,.step.center .subhint{margin-left:auto;margin-right:auto}
 
 /* inputs */
-.field{margin-top:22px}
-.field label{display:block;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
+.field{margin-top:22px;max-width:460px}
+.step.center .field{margin-left:auto;margin-right:auto}
+.step.center .field label{text-align:center}
+.field label{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-bottom:8px}
 .input{width:100%;background:rgba(255,255,255,.04);border:1px solid rgba(200,108,255,.28);border-radius:12px;
   padding:15px 16px;color:#fff;font-size:16px;font-family:inherit;outline:none;transition:border .2s,background .2s}
 .input::placeholder{color:rgba(241,236,247,.34)}
 .input:focus{border-color:var(--purple);background:rgba(200,108,255,.08)}
-.code-input{font-family:'JetBrains Mono',monospace;letter-spacing:.22em;text-transform:uppercase;text-align:center;font-size:19px}
+.code-input{font-family:var(--mono);letter-spacing:.22em;text-transform:uppercase;text-align:center;font-size:19px}
 .hint{margin-top:10px;font-size:12.5px;color:var(--mut)}
-.err{color:#ff8da3;min-height:1.1em;font-size:13px;margin-top:10px;font-family:'JetBrains Mono',monospace}
+.err{color:#ff8da3;min-height:1.1em;font-size:13px;margin-top:10px;font-family:var(--mono)}
 
-/* botones */
-.btn{display:inline-flex;align-items:center;gap:10px;margin-top:26px;cursor:pointer;border:none;
-  background:var(--purple);color:#140a1c;font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;
-  padding:15px 28px;border-radius:12px;font-family:'JetBrains Mono',monospace;transition:transform .15s,box-shadow .2s,background .2s}
-.btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px -14px rgba(200,108,255,.8)}
-.btn.ghost{background:transparent;color:var(--ink);border:1px solid rgba(255,255,255,.22)}
-.btn.ghost:hover{border-color:var(--purple);box-shadow:none}
-.btnrow{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+/* === LIQUID GLASS BUTTON === */
+.cta{margin-top:26px}
+.cta.center,.step.center .cta{display:flex;justify-content:center}
+.btn-liquid-wrap{position:relative;display:inline-block;min-width:230px}
+.btn-liquid-wrap::before{content:'';position:absolute;inset:-8px;border-radius:20px;
+  background:radial-gradient(ellipse at center,rgba(200,108,255,.35),transparent 70%);opacity:0;filter:blur(12px);transition:opacity .4s;pointer-events:none;z-index:0}
+.btn-liquid-wrap:hover::before{opacity:1}
+.btn-liquid{position:relative;z-index:1;display:block;width:100%;padding:15px 26px;border-radius:14px;cursor:pointer;
+  text-align:center;text-decoration:none;font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#fff;
+  background:rgba(200,108,255,.07);backdrop-filter:blur(20px) url('#lgf');-webkit-backdrop-filter:blur(20px);
+  box-shadow:inset 2px 2px .5px -2px rgba(255,255,255,.55),inset -2px -2px .5px -2px rgba(255,255,255,.18),
+    inset 1px 1px 1px -.5px rgba(255,255,255,.45),inset -1px -1px 1px -.5px rgba(255,255,255,.22),
+    inset 0 0 8px 4px rgba(200,108,255,.06),inset 0 0 2px 1px rgba(255,255,255,.04),
+    0 8px 32px rgba(0,0,0,.5),0 0 0 1px rgba(200,108,255,.22),0 0 18px rgba(200,108,255,.18);
+  border:none;outline:1px solid rgba(255,255,255,.06);outline-offset:-1px;
+  transition:all .3s cubic-bezier(.34,1.2,.64,1);transform:translateY(0) scale(1);will-change:transform,box-shadow}
+.btn-liquid::before{content:'';position:absolute;top:0;left:10%;right:10%;height:1px;background:linear-gradient(to right,transparent,rgba(255,255,255,.55),transparent);border-radius:50%;pointer-events:none}
+.btn-liquid::after{content:'';position:absolute;bottom:0;left:10%;right:10%;height:1px;background:linear-gradient(to right,transparent,rgba(0,0,0,.6),transparent);border-radius:50%;pointer-events:none}
+.btn-liquid:hover{background:rgba(200,108,255,.14);transform:translateY(-2px) scale(1.01);
+  box-shadow:inset 2px 2px .5px -2px rgba(255,255,255,.65),inset -2px -2px .5px -2px rgba(255,255,255,.25),
+    inset 1px 1px 1px -.5px rgba(255,255,255,.55),inset -1px -1px 1px -.5px rgba(255,255,255,.28),
+    inset 0 0 10px 6px rgba(200,108,255,.1),0 12px 40px rgba(0,0,0,.6),0 0 0 1px rgba(200,108,255,.35),0 0 30px rgba(200,108,255,.3)}
+.btn-liquid:active{transform:translateY(1px) scale(.99)}
+.btnrow{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.skip{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);text-decoration:none;cursor:pointer;background:none;border:none}
+.skip:hover{color:var(--purple)}
 
-/* === PASO 2: tarjeta sin cobros (PLACEHOLDER de animacion) === */
-.ccwrap{margin-top:26px;perspective:1200px;display:flex;justify-content:center}
-.cc{position:relative;width:min(380px,86vw);aspect-ratio:1.586/1;border-radius:18px;transform-style:preserve-3d;
-  animation:ccIn 1s cubic-bezier(.2,.9,.2,1.05) both, ccFloat 5s ease-in-out 1s infinite}
-@keyframes ccIn{from{transform:rotateY(70deg) translateY(10px);opacity:0}to{transform:rotateY(0) translateY(0);opacity:1}}
-@keyframes ccFloat{0%,100%{transform:translateY(0) rotateX(0)}50%{transform:translateY(-8px) rotateX(3deg)}}
-.cc-face{position:absolute;inset:0;border-radius:18px;overflow:hidden;padding:22px 24px;display:flex;flex-direction:column;justify-content:space-between;
-  background:linear-gradient(135deg,#9a5fd0,#5a2d84 48%,#2a1640);
-  box-shadow:inset 0 0 0 1px rgba(214,170,255,.5),0 30px 60px -28px rgba(0,0,0,.9)}
-.cc-shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);
-  transform:translateX(-120%);animation:ccShine 3.4s ease-in-out 1.2s infinite}
-@keyframes ccShine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
-.cc-top{display:flex;justify-content:space-between;align-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.82)}
-.cc-chip{width:38px;height:28px;border-radius:6px;background:linear-gradient(135deg,#f3e6c0,#c9a24a)}
-.cc-amount{font-family:'Archivo Black','Arial Black',sans-serif;font-size:40px;line-height:1;color:#fff}
-.cc-sub{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.78);margin-top:6px}
-.cc-foot{display:flex;justify-content:space-between;align-items:flex-end;font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(255,255,255,.7)}
-.ph-note{margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:11px;color:rgba(200,108,255,.6);text-align:center}
+/* === PASO 2: tarjeta (izq) + texto (der) === */
+.two{display:flex;gap:clamp(24px,5vw,56px);align-items:center}
+.col-card{flex:0 0 auto;width:min(340px,78vw)}
+.col-txt{flex:1;min-width:240px}
+.holder{position:relative;perspective:1400px}
+.sleeve{position:absolute;left:-5px;right:-5px;bottom:-24%;height:48%;z-index:1;border-radius:16px;
+  background:linear-gradient(180deg,#0f0b17,#070510);border:1px dashed rgba(200,108,255,.34);
+  box-shadow:0 22px 42px -22px rgba(0,0,0,.85);display:flex;align-items:flex-end;justify-content:space-between;padding:12px 16px}
+.sleeve .slv-lab{font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut)}
+.sleeve .cc-eye{width:20px;height:20px;color:var(--mut);opacity:.7}
+.memcard{position:relative;z-index:3;aspect-ratio:1.586/1;border-radius:16px;overflow:hidden;padding:18px 20px;
+  display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(135deg,#221830,#0e0a15 55%,#060509);
+  box-shadow:inset 0 0 0 1px rgba(200,108,255,.34),0 34px 60px -26px rgba(0,0,0,.95),0 0 36px rgba(200,108,255,.12);
+  transform:translateY(80px) scale(.96);opacity:0}
+.step.active .memcard{animation:cardRise 1s cubic-bezier(.2,.9,.2,1.04) .18s forwards}
+@keyframes cardRise{to{transform:translateY(0) scale(1);opacity:1}}
+.memcard .lines{position:absolute;inset:0;pointer-events:none;opacity:.6;background:repeating-radial-gradient(circle at 16% 128%,transparent 0 17px,rgba(200,108,255,.08) 17px 18px)}
+.memcard .sheen{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 38%,rgba(214,170,255,.22) 50%,transparent 62%);transform:translateX(-120%);animation:ccSheen 4.2s ease-in-out 1.3s infinite}
+@keyframes ccSheen{0%,72%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.cc-chip{position:absolute;top:18px;right:20px;width:40px;height:30px;border-radius:7px;background:linear-gradient(135deg,#efe6ff,#c86cff 58%,#8d4fd0);box-shadow:inset 0 0 0 1px rgba(255,255,255,.45)}
+.cc-chip::after{content:'';position:absolute;inset:8px 6px;border-top:1px solid rgba(12,8,16,.38);border-bottom:1px solid rgba(12,8,16,.38)}
+.cc-name{position:relative;font-family:var(--mono);font-size:12px;letter-spacing:.24em;text-transform:uppercase;color:rgba(241,236,247,.9)}
+.cc-num{position:relative;margin-top:6px;font-family:var(--mono);font-size:13px;letter-spacing:.14em;color:rgba(241,236,247,.6)}
+.cc-mid{position:relative;display:flex;justify-content:space-between;align-items:flex-end}
+.cc-amount{font-family:var(--font);font-weight:700;font-size:28px;line-height:1;color:#fff}
+.cc-amount small{display:block;margin-top:5px;font-family:var(--mono);font-size:8.5px;font-weight:400;letter-spacing:.16em;color:var(--purple)}
+.cc-wm{text-align:right;line-height:1.1;font-family:var(--font);font-weight:700;font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,255,255,.9)}
+.cc-wm .of{font-family:Georgia,serif;font-style:italic;font-weight:400;text-transform:lowercase;color:var(--mut)}
+.cc-foot{position:relative;display:flex;justify-content:space-between;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.cc-foot b{color:rgba(241,236,247,.78);font-weight:500}
 
-/* === PASO 4: discos (PLACEHOLDER de animacion) === */
-.discwall{margin-top:24px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
-.disctrack{display:flex;gap:20px;width:max-content;animation:roll 18s linear infinite}
-.disc{width:150px;flex:0 0 auto;text-align:center}
-.vinyl{width:150px;height:150px;border-radius:50%;position:relative;margin-bottom:10px;
-  background:radial-gradient(circle at 50% 50%,#1a1320 0 22%,#0c0810 22.5% 27%,#140e1b 27.5% 100%);
-  box-shadow:0 14px 30px -14px rgba(0,0,0,.9),inset 0 0 0 1px rgba(200,108,255,.18);
-  animation:spin 3.4s linear infinite}
-.vinyl::before{content:'';position:absolute;inset:0;border-radius:50%;
-  background:repeating-radial-gradient(circle at 50% 50%,transparent 0 3px,rgba(255,255,255,.03) 3px 4px)}
-.vinyl::after{content:'';position:absolute;top:50%;left:50%;width:46px;height:46px;transform:translate(-50%,-50%);border-radius:50%;
-  background:linear-gradient(135deg,var(--purple),var(--purple-deep));box-shadow:0 0 0 4px #0c0810}
-.disc .c{font-size:13px;font-weight:700;color:#fff;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
-.disc .a{font-size:11.5px;color:var(--mut);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
-@keyframes roll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+/* === PASO 4: rocola de discos === */
+.coverflow{position:relative;height:300px;margin-top:8px;perspective:1500px;overflow:hidden}
+.cf-stage{position:absolute;left:50%;top:50%;width:200px;height:200px;transform:translate(-50%,-50%);transform-style:preserve-3d}
+.cf-item{position:absolute;inset:0;transform-style:preserve-3d;cursor:pointer;
+  transition:transform .7s cubic-bezier(.2,.75,.2,1),opacity .55s ease;will-change:transform,opacity}
+.cf-disc{position:absolute;inset:0;border-radius:50%;overflow:hidden;
+  box-shadow:0 22px 46px -20px rgba(0,0,0,.95),inset 0 0 0 1px rgba(255,255,255,.1),0 0 26px rgba(200,108,255,.16);
+  transition:border-radius .6s cubic-bezier(.65,0,.2,1)}
+.cf-item.rect .cf-disc{border-radius:16px}
+.cf-spin{position:absolute;inset:0}
+.cf-item.on .cf-spin{animation:spin 8s linear infinite}
+.cf-art{position:absolute;inset:0;background:var(--art)}
+.cf-grooves{position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 4px,rgba(0,0,0,.14) 4px 5px)}
+.cf-txt{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+/* texto grabado en el vinilo: capa de luz abajo + recorte oscuro encima */
+.cf-txt .svt{font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.6px}
+.cf-txt .sva{font-family:var(--mono);font-weight:600;font-size:9px;letter-spacing:1.2px}
+.cf-txt .eng{fill:rgba(8,4,14,.62)}
+.cf-txt .eng-h{fill:rgba(255,255,255,.26)}
+/* artista: grabado mas marcado para que se lea bien */
+.cf-txt .sva.eng{fill:rgba(3,1,7,.82)}
+.cf-txt .sva.eng-h{fill:rgba(255,255,255,.55)}
+.cf-hub{position:absolute;top:50%;left:50%;width:30%;height:30%;border-radius:50%;transform:translate(-50%,-50%);
+  background:radial-gradient(circle at 50% 50%,#0c0810 0 38%,var(--purple) 41% 60%,#0c0810 63%);
+  box-shadow:0 0 0 2px rgba(255,255,255,.14),0 0 16px rgba(200,108,255,.45)}
+.cf-tag{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:7.5px;letter-spacing:.14em;text-transform:uppercase;color:#0e0d14;background:var(--purple);padding:3px 8px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.4);z-index:4}
 @keyframes spin{to{transform:rotate(360deg)}}
+.sndwrap{text-align:center;margin-top:10px}
+.sndbtn{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.14);color:var(--mut);font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;padding:7px 14px;border-radius:999px;cursor:pointer;transition:border-color .25s,color .25s,background .25s}
+.sndbtn.on{color:#fff;border-color:rgba(200,108,255,.55);background:rgba(200,108,255,.1)}
+.sndbtn:hover{color:#fff;border-color:rgba(200,108,255,.45)}
+.cf-meta{margin-top:18px;text-align:center}
+.cf-meta .mt{font-family:var(--font);font-weight:700;font-size:clamp(20px,3.4vw,26px);line-height:1;color:#fff;letter-spacing:-.01em}
+.cf-meta .ma{margin-top:7px;font-size:14px;color:var(--mut)}
+.cf-meta dl{max-width:320px;margin:18px auto 0;display:grid;gap:0}
+.cf-meta .row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid rgba(255,255,255,.1)}
+.cf-meta dt{font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.cf-meta dd{font-size:12.5px;color:#fff}
+.cf-play{display:inline-flex;align-items:center;gap:7px;margin-top:16px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--purple);text-decoration:none;border-bottom:1px solid rgba(200,108,255,.4);padding-bottom:3px;transition:color .2s,border-color .2s}
+.cf-play::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--purple);box-shadow:0 0 10px rgba(200,108,255,.6)}
+.cf-play:hover{color:#fff;border-color:#fff}
 
-/* === PASO 5: beneficios === */
-.benes{margin-top:22px;list-style:none;display:grid;gap:11px}
+/* === PASO 5: beneficios (centrado + difuminacion) === */
+.benes{margin:22px auto 0;list-style:none;display:grid;gap:11px;width:fit-content;max-width:52ch;text-align:left}
 .benes li{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.45;color:var(--ink)}
-.benes li .ck{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:rgba(200,108,255,.16);color:var(--purple);
-  display:flex;align-items:center;justify-content:center;font-size:12px;margin-top:1px}
+.benes li .ck{flex:0 0 auto;width:20px;height:20px;border-radius:50%;background:rgba(200,108,255,.16);color:var(--purple);display:flex;align-items:center;justify-content:center;font-size:12px;margin-top:1px}
 .benes li.soon{color:var(--mut)}
 .benes li.soon .ck{background:rgba(255,255,255,.06);color:var(--mut)}
+@keyframes blurIn{from{opacity:0;filter:blur(9px);transform:translateY(10px)}to{opacity:1;filter:blur(0);transform:none}}
+.step.active .benes{animation:none}
+.step.active .benes li{animation:blurIn .5s ease both}
+.step.active .benes li:nth-child(1){animation-delay:.1s}
+.step.active .benes li:nth-child(2){animation-delay:.16s}
+.step.active .benes li:nth-child(3){animation-delay:.22s}
+.step.active .benes li:nth-child(4){animation-delay:.28s}
+.step.active .benes li:nth-child(5){animation-delay:.34s}
+.step.active .benes li:nth-child(6){animation-delay:.4s}
+.step.active .benes li:nth-child(7){animation-delay:.46s}
+.step.active .benes li:nth-child(8){animation-delay:.52s}
+.step.active .benes li:nth-child(9){animation-delay:.58s}
+.step.active .benes li:nth-child(10){animation-delay:.64s}
 
 /* === PASO 6: escuchar === */
-.spotwrap{margin-top:22px;border-radius:14px;overflow:hidden;border:1px solid rgba(200,108,255,.22)}
-.spotwrap iframe{display:block;width:100%;border:0}
-.gobtns{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
-.gobtns a{flex:1;min-width:150px;text-align:center;text-decoration:none}
+.spotwrap{position:relative;margin:22px auto 0;border-radius:14px;overflow:hidden;border:1px solid rgba(200,108,255,.22);max-width:560px;min-height:160px}
+.spotwrap .ph{position:absolute;inset:0;z-index:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--mut);background:radial-gradient(120% 120% at 50% 20%,#140e1d,#0a0810)}
+.spotwrap .ph .pico{width:48px;height:48px;border-radius:50%;background:var(--purple);color:#0e0d14;display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 0 22px rgba(200,108,255,.5)}
+.spotwrap .ph span{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
+.spotwrap iframe{position:relative;z-index:1;display:block;width:100%;border:0}
+.gobtns{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}
 
-/* ok check animado */
-.okmark{display:inline-flex;align-items:center;gap:10px;margin-top:16px;color:#9be6b4;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.06em}
-.reclist{margin-top:16px;display:grid;gap:8px}
+.okmark{display:inline-flex;align-items:center;gap:10px;margin-top:16px;color:#9be6b4;font-family:var(--mono);font-size:13px;letter-spacing:.06em}
+.reclist{margin-top:14px;display:grid;gap:8px;max-width:460px}
 .recchip{display:flex;gap:10px;align-items:center;background:rgba(200,108,255,.08);border:1px solid rgba(200,108,255,.22);border-radius:10px;padding:10px 12px;font-size:13.5px}
 .recchip .mini{width:22px;height:22px;border-radius:50%;flex:0 0 auto;background:radial-gradient(circle at 50% 50%,#140e1b 0 30%,var(--purple) 32% 40%,#140e1b 42%)}
 .recchip b{color:#fff;font-weight:700}
 
-@media (max-width:560px){ h1.t{font-size:34px} .lead{font-size:14px} }
+@media (max-width:720px){
+  .two{flex-direction:column;align-items:stretch}
+  .col-card{width:min(320px,82vw);margin:0 auto}
+  .col-txt{text-align:center}
+  .btnrow{justify-content:center}
+}
 </style>
 </head>
 <body>
 <div class="blob b1"></div>
 <div class="blob b2"></div>
 
+<svg style="position:absolute;width:0;height:0;overflow:hidden" aria-hidden="true">
+  <defs>
+    <filter id="lgf" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04 0.04" numOctaves="1" seed="3" result="noise"/>
+      <feGaussianBlur in="noise" stdDeviation="1.5" result="blurNoise"/>
+      <feDisplacementMap in="SourceGraphic" in2="blurNoise" scale="40" xChannelSelector="R" yChannelSelector="B" result="displaced"/>
+      <feGaussianBlur in="displaced" stdDeviation="2.5" result="final"/>
+      <feComposite in="final" in2="final" operator="over"/>
+    </filter>
+  </defs>
+</svg>
+
 <div class="wrap">
   <div class="top">
-    <div class="brand">TOP <span class="of">of</span> TALENT</div>
-    <div class="steps-ind" id="ind"></div>
+    <a href="../inicio" class="logo" aria-label="Top of Talent, inicio">
+      <img src="../logo.png" class="logo-icon" alt="">
+      <span class="logo-text">Top of<br>Talent</span>
+    </a>
   </div>
 
   <div class="stage">
     <div class="card">
 
-      <!-- PASO 1 · CÓDIGO -->
-      <section class="step active" data-step="1">
+      <!-- PASO 1 · CÓDIGO (centrado) -->
+      <section class="step center active" data-step="1">
         <div class="kick">Friends &amp; Family · Pre-lanzamiento</div>
         <h1 class="t">Activa tu<br>acceso</h1>
-        <p class="lead">Tienes <b style="color:#fff">2 meses de acceso completo, gratis</b>. Ingresa tu código para activarlo.</p>
+        <p class="lead">Tienes <b>2 meses de acceso completo, gratis</b>. Ingresa tu código para activarlo.</p>
         <div class="field">
           <label>Código de acceso</label>
           <input class="input code-input" id="code" maxlength="16" placeholder="TOT2MESES" autocomplete="off" spellcheck="false">
           <div class="err" id="codeErr"></div>
           <div class="hint">¿No tienes código? Lo encuentras en tu correo de bienvenida.</div>
+          <div class="hint">¿Aún sin cuenta? Regístrate primero: es el paso previo para activar con tu código.</div>
         </div>
-        <button class="btn" id="codeBtn">Activar acceso →</button>
+        <div class="cta"><div class="btn-liquid-wrap"><button class="btn-liquid" id="codeBtn">Activar acceso</button></div></div>
       </section>
 
-      <!-- PASO 2 · TARJETA SIN COBROS (placeholder animación) -->
+      <!-- PASO 2 · TARJETA (izq) + TEXTO (der) -->
       <section class="step" data-step="2">
-        <div class="kick">Sin cobros</div>
-        <h1 class="t">Cero pagos<br>por ahora</h1>
-        <p class="lead">Durante el pre-lanzamiento no se te cobra nada. Sin tarjetas, sin sorpresas.</p>
-        <div class="ccwrap">
-          <div class="cc">
-            <div class="cc-face">
-              <div class="cc-shine"></div>
-              <div class="cc-top"><span>Top of Talent</span><span>Friends &amp; Family</span></div>
-              <div>
-                <div class="cc-chip"></div>
-                <div class="cc-amount">$0.00</div>
-                <div class="cc-sub">Acceso completo · 2 meses</div>
+        <div class="two">
+          <div class="col-card">
+            <div class="holder">
+              <div class="sleeve">
+                <span class="slv-lab">Friends &amp; Family</span>
+                <svg class="cc-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
               </div>
-              <div class="cc-foot"><span>MIEMBRO FUNDADOR</span><span>SIN CARGOS</span></div>
+              <div class="memcard">
+                <div class="lines"></div>
+                <div class="sheen"></div>
+                <div class="cc-chip"></div>
+                <div>
+                  <div class="cc-name" id="ccName">TU NOMBRE</div>
+                  <div class="cc-num" id="ccNum">•••• •••• •••• 0806</div>
+                </div>
+                <div class="cc-mid">
+                  <div class="cc-amount">$0.00<small>SIN CARGOS</small></div>
+                  <div class="cc-wm">TOP <span class="of">of</span> TALENT</div>
+                </div>
+                <div class="cc-foot"><span>MIEMBRO DESDE <b id="ccDesde">—</b></span><span>VIGENCIA <b>2 MESES</b></span></div>
+              </div>
             </div>
           </div>
+          <div class="col-txt">
+            <h1 class="t">Sin<br>cobros</h1>
+            <div class="subt">La única tarjeta que necesitas es la de miembro</div>
+            <div class="cta"><div class="btn-liquid-wrap"><button class="btn-liquid" data-next>Continuar</button></div></div>
+          </div>
         </div>
-        <div class="ph-note">◆ Placeholder: aquí va tu animación de tarjeta (referencia en código)</div>
-        <button class="btn" data-next>Continuar →</button>
       </section>
 
       <!-- PASO 3 · RECOMIENDA UNA CANCIÓN -->
       <section class="step" data-step="3">
-        <div class="kick">Tu aporte a la comunidad</div>
-        <h1 class="t">Recomiéndanos<br>una canción</h1>
-        <p class="lead">Sumá una canción a la playlist viva de Top of Talent. Las mejores se vinculan luego a nuestra playlist de Spotify.</p>
+        <h1 class="t">Mejor<br>recomiéndanos<br>una canción</h1>
+        <p class="lead">Aparecerá luego en nuestra playlist de Spotify. Suma la tuya a la playlist viva de Top of Talent.</p>
         <div class="field">
           <label>Canción</label>
           <input class="input" id="recCancion" placeholder="Nombre de la canción" autocomplete="off">
@@ -197,27 +322,34 @@ h1.t{font-family:'Archivo Black','Arial Black',sans-serif;font-weight:400;font-s
         </div>
         <div class="err" id="recErr"></div>
         <div id="recOk"></div>
-        <div class="btnrow">
-          <button class="btn" id="recBtn">Agregar a la playlist →</button>
-          <button class="btn ghost" data-next>Saltar</button>
+        <div class="cta btnrow">
+          <div class="btn-liquid-wrap"><button class="btn-liquid" id="recBtn">Agregar a la playlist</button></div>
+          <button class="skip" data-next>Saltar</button>
         </div>
       </section>
 
-      <!-- PASO 4 · DISCOS (placeholder animación) -->
+      <!-- PASO 4 · ROCOLA DE DISCOS -->
       <section class="step" data-step="4">
-        <div class="kick">La playlist viva</div>
-        <h1 class="t">Girando<br>en TOT</h1>
-        <p class="lead">Algunas recomendaciones de la casa para empezar. Pronto verás las de toda la comunidad.</p>
-        <div class="discwall"><div class="disctrack" id="disctrack"></div></div>
-        <div class="ph-note">◆ Placeholder: aquí va tu animación de discos (referencia en código)</div>
-        <button class="btn" data-next>Continuar →</button>
+        <div class="coverflow"><div class="cf-stage" id="cfStage"></div></div>
+        <div class="sndwrap"><button class="sndbtn on" id="sndBtn" type="button" aria-pressed="true">🔊 Sonido activo</button></div>
+        <div class="cf-meta">
+          <div class="mt" id="mT">—</div>
+          <div class="ma" id="mA">—</div>
+          <dl>
+            <div class="row"><dt>Artista</dt><dd id="mArt">—</dd></div>
+            <div class="row"><dt>Recomendada por</dt><dd id="mBy">—</dd></div>
+            <div class="row"><dt>Pista</dt><dd id="mN">—</dd></div>
+          </dl>
+          <a class="cf-play" id="mPlay" target="_blank" rel="noopener">Escuchar en Spotify</a>
+        </div>
+        <div class="cta center"><div class="btn-liquid-wrap"><button class="btn-liquid" data-next>Continuar</button></div></div>
       </section>
 
-      <!-- PASO 5 · BENEFICIOS -->
-      <section class="step" data-step="5">
+      <!-- PASO 5 · BENEFICIOS (centrado) -->
+      <section class="step center" data-step="5">
         <div class="kick">Tu cuenta de miembro</div>
-        <h1 class="t">Disfruta<br>tus beneficios</h1>
-        <p class="lead">Esto es lo que incluye tu acceso completo durante el pre-lanzamiento:</p>
+        <h1 class="t">Todo a lo que<br>tienes acceso</h1>
+        <p class="lead">Todo lo que incluye ser miembro durante el pre-lanzamiento:</p>
         <ul class="benes">
           <li><span class="ck">✓</span> Todo el acceso gratis: rankings, perfiles, eventos y tu número de fan</li>
           <li><span class="ck">✓</span> Voto cada 8 horas por tu artista</li>
@@ -230,53 +362,86 @@ h1.t{font-family:'Archivo Black','Arial Black',sans-serif;font-weight:400;font-s
           <li class="soon"><span class="ck">◷</span> Próximamente: códigos para eventos internacionales</li>
           <li class="soon"><span class="ck">◷</span> Próximamente: early access a conciertos</li>
         </ul>
-        <button class="btn" data-next>Continuar →</button>
+        <div class="cta"><div class="btn-liquid-wrap"><button class="btn-liquid" data-next>Continuar</button></div></div>
       </section>
 
       <!-- PASO 6 · ESCUCHAR MÚSICA -->
       <section class="step" data-step="6">
-        <div class="kick">Listo</div>
-        <h1 class="t">Escucha<br>y síguenos</h1>
-        <p class="lead">Dale play a la playlist de Top of Talent y síguenos para no perderte nada.</p>
+        <div class="kick">Bienvenido</div>
+        <h1 class="t">Gracias<br>por ser miembro</h1>
+        <p class="lead">Ahora eres parte de Top of Talent. Disfruta la página, descubre talento y ayúdanos a crear comunidad. Te dejamos nuestra playlist para que la vivas con nosotros.</p>
         <div class="spotwrap">
+          <div class="ph"><span class="pico">▶</span><span>Playlist de Top of Talent</span></div>
           <iframe src="https://open.spotify.com/embed/playlist/5PiTKNvHQyMXW4nQwle5An?utm_source=generator&theme=0" height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
         </div>
         <div class="gobtns">
-          <a class="btn" href="https://open.spotify.com/playlist/5PiTKNvHQyMXW4nQwle5An?si=cXjJYmhCRNWaq7zJf09VDg" target="_blank" rel="noopener">Seguir en Spotify</a>
-          <a class="btn ghost" href="/inicio">TOP 7</a>
-          <a class="btn ghost" href="/talento">Talento</a>
+          <div class="btn-liquid-wrap"><a class="btn-liquid" href="https://open.spotify.com/playlist/5PiTKNvHQyMXW4nQwle5An?si=cXjJYmhCRNWaq7zJf09VDg" target="_blank" rel="noopener">Seguir en Spotify</a></div>
+          <div class="btn-liquid-wrap"><a class="btn-liquid" href="../inicio">Top 7</a></div>
+          <div class="btn-liquid-wrap"><a class="btn-liquid" href="../talento">Talento</a></div>
         </div>
       </section>
+
+      <div class="backrow" id="backRow"><button type="button" class="backlink" id="backBtn">Atrás</button></div>
 
     </div>
   </div>
 </div>
 
+<div class="indbar"><div class="steps-ind" id="ind"></div></div>
+
 <script>
 (function(){
-  var CODIGO = "TOT2MESES";                 // codigo simbolico del pre-lanzamiento
+  var CODIGO = "TOT2MESES";
   var TOTAL = 6;
   var cur = 1;
 
-  // --- indicador de pasos ---
   var ind = document.getElementById('ind');
   for(var i=1;i<=TOTAL;i++){ var d=document.createElement('span'); d.className='sdot'; ind.appendChild(d); }
-  function paintInd(){
-    var dots=ind.children;
-    for(var i=0;i<TOTAL;i++){ dots[i].className='sdot'+(i+1===cur?' on':(i+1<cur?' done':'')); }
+  function paintInd(){ var dots=ind.children; for(var i=0;i<TOTAL;i++){ dots[i].className='sdot'+(i+1===cur?' on':(i+1<cur?' done':'')); } }
+  var backBtn=document.getElementById('backBtn'), backRow=document.getElementById('backRow');
+  var skipEl=null, skipHome=null;
+  function placeBack(stepEl){
+    if(skipEl && skipHome){ skipHome.appendChild(skipEl); skipEl=null; skipHome=null; }  // devuelve "Saltar" a su paso
+    backRow.classList.remove('hasskip');
+    if(cur>1 && stepEl){
+      var cta=stepEl.querySelector('.cta, .gobtns');
+      if(cta && cta.parentNode) cta.parentNode.insertBefore(backRow, cta.nextSibling);  // justo debajo del boton
+      var skip=stepEl.querySelector('.skip');   // Saltar y Atras en la misma fila abajo
+      if(skip){ skipHome=skip.parentNode; skipEl=skip; backRow.insertBefore(skip, backRow.firstChild); backRow.classList.add('hasskip'); }
+      var center=stepEl.classList.contains('center') || (cta && cta.classList.contains('center'));
+      backRow.style.textAlign=center?'center':'left';
+      backRow.classList.add('show');
+    } else { backRow.classList.remove('show'); }
   }
   function go(n){
+    var dir = n>=cur ? 'fwd' : 'back';   // barrido: adelante entra desde la derecha, atras desde la izquierda
     cur=n;
-    document.querySelectorAll('.step').forEach(function(s){ s.classList.toggle('active', +s.dataset.step===n); });
+    var activeEl=null;
+    document.querySelectorAll('.step').forEach(function(s){
+      var on = +s.dataset.step===n;
+      s.classList.remove('fwd','back');
+      s.classList.toggle('active', on);
+      if(on){ activeEl=s; void s.offsetWidth; s.classList.add(dir); }   // reinicia la animacion
+    });
+    placeBack(activeEl);
     paintInd();
+    if(n===4){ initCover(); if(window.__rocola) window.__rocola.enter(); }
+    else if(window.__rocola){ window.__rocola.leave(); }
     window.scrollTo({top:0,behavior:'smooth'});
   }
   paintInd();
+  document.querySelectorAll('[data-next]').forEach(function(b){ b.addEventListener('click', function(){ if(cur<TOTAL) go(cur+1); }); });
+  backBtn.addEventListener('click', function(){ if(cur>1) go(cur-1); });
 
-  // avanzar con cualquier boton [data-next]
-  document.querySelectorAll('[data-next]').forEach(function(b){
-    b.addEventListener('click', function(){ if(cur<TOTAL) go(cur+1); });
-  });
+  function esc(s){ return s.replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
+
+  // --- PASO 2: datos de la tarjeta ---
+  var USER = { nombre:"", num:"0806" };
+  var _n = (USER.nombre||"Tu Nombre").trim();
+  document.getElementById('ccName').textContent = _n.toUpperCase();
+  document.getElementById('ccNum').textContent  = "•••• •••• •••• "+(USER.num||"0806");
+  try{ document.getElementById('ccDesde').textContent = new Date().toLocaleDateString('es-EC',{month:'short',year:'numeric'}).replace('.',''); }
+  catch(e){ document.getElementById('ccDesde').textContent=''; }
 
   // --- PASO 1: codigo ---
   var code=document.getElementById('code'), codeErr=document.getElementById('codeErr');
@@ -284,42 +449,154 @@ h1.t{font-family:'Archivo Black','Arial Black',sans-serif;font-weight:400;font-s
     var v=(code.value||'').trim().toUpperCase();
     if(!v){ codeErr.textContent='Escribe tu código para continuar.'; return; }
     if(v!==CODIGO){ codeErr.textContent='Ese código no es válido. Revisa tu correo de bienvenida.'; return; }
-    codeErr.textContent='';
-    // (en la integracion real: aqui se marca codigoActivado + fecha en el usuario)
-    go(2);
+    codeErr.textContent=''; go(2);
   }
   document.getElementById('codeBtn').addEventListener('click', activar);
-  code.addEventListener('keydown', function(e){ if(e.key==='Enter') activar(); });
+  // Enter avanza entre ventanas: dispara el boton principal del paso activo
+  document.addEventListener('keydown', function(e){
+    if(e.key!=='Enter' || e.shiftKey) return;
+    var t=(e.target&&e.target.tagName||'').toLowerCase();
+    if(t==='textarea') return;
+    var step=document.querySelector('.step.active'); if(!step) return;
+    var btn=step.querySelector('button.btn-liquid, button[data-next]');
+    if(btn){ e.preventDefault(); btn.click(); }
+  });
 
   // --- PASO 3: recomendacion ---
   var recBtn=document.getElementById('recBtn'), recErr=document.getElementById('recErr'), recOk=document.getElementById('recOk');
-  var misRec=[];
+  var misRec=[], recAdded=false;
   recBtn.addEventListener('click', function(){
     var c=document.getElementById('recCancion').value.trim();
     var a=document.getElementById('recArtista').value.trim();
-    if(!c||!a){ recErr.textContent='Completa canción y artista.'; return; }
-    recErr.textContent='';
-    misRec.push({c:c,a:a});
-    // (en la integracion real: aqui se guarda en Firestore -> recomendaciones {cancion,artista,uid,fecha,aprobada:false})
-    document.getElementById('recCancion').value='';
-    document.getElementById('recArtista').value='';
-    recOk.innerHTML='<div class="okmark">✓ ¡Guardada! Se sumó a la lista.</div>'+
-      '<div class="reclist">'+misRec.map(function(r){return '<div class="recchip"><span class="mini"></span><span><b>'+esc(r.c)+'</b> — '+esc(r.a)+'</span></div>';}).join('')+'</div>';
+    if(c&&a){
+      recErr.textContent=''; misRec.push({c:c,a:a});
+      document.getElementById('recCancion').value=''; document.getElementById('recArtista').value='';
+      recOk.innerHTML='<div class="okmark">✓ ¡Guardada! Se sumó a la lista.</div>'+
+        '<div class="reclist">'+misRec.map(function(r){return '<div class="recchip"><span class="mini"></span><span><b>'+esc(r.c)+'</b> · '+esc(r.a)+'</span></div>';}).join('')+'</div>';
+      recAdded=true; recBtn.textContent='Siguiente';
+      return;
+    }
+    if(recAdded){ go(4); return; }
+    recErr.textContent='Completa canción y artista.';
   });
-  function esc(s){ return s.replace(/[&<>"']/g,function(m){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];}); }
 
-  // --- PASO 4: discos semilla (placeholder) ---
+  // --- PASO 4: rocola de discos ---
+  var PLAYLIST_URL="https://open.spotify.com/playlist/5PiTKNvHQyMXW4nQwle5An?si=MhNulxJkQeaceeIxXJrGOw";
   var SEMILLAS=[
-    {c:"Chop Me Up",a:"Justin Timberlake, Timbaland"},
-    {c:"Take Turns",a:"ZAYN"},
-    {c:"Take My Breath",a:"The Weeknd"},
-    {c:"Dance With Me",a:"112"},
-    {c:"Wake Me Up",a:"The Weeknd, Justice"}
+    {c:"Find Your Love",a:"Drake",url:"https://open.spotify.com/track/18PSaTJMLkFNWnW0NWdOAW",prev:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/ae/e6/6b/aee66ba7-8984-2e74-76f6-2d096f55ed6a/mzaf_14497607422874173490.plus.aac.p.m4a"},
+    {c:"Heartbeat",a:"Childish Gambino",url:"https://open.spotify.com/track/5AGQSF0ytihJyt96K5vW9d",prev:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/3c/b1/0c/3cb10cb5-2017-884e-f4d1-f41f5af421ae/mzaf_3561904962075461337.plus.aac.p.m4a"},
+    {c:"Live Your Life",a:"T.I., Rihanna",url:"https://open.spotify.com/track/3jlbL2OTD5YmIunYzgQTAN",prev:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/b8/27/96/b8279642-e8e1-7507-d777-5044d56ac998/mzaf_17901772466066068461.plus.aac.p.m4a"},
+    {c:"After The Storm",a:"Kali Uchis, Tyler, The Creator",url:"https://open.spotify.com/track/1otG6j1WHNvl9WgXLWkHTo",prev:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/42/3a/7e/423a7ebc-f952-7032-71f7-faa6356a856b/mzaf_1113637335617379367.plus.aac.p.m4a"},
+    {c:"Neva Play",a:"Megan Thee Stallion, RM",url:"https://open.spotify.com/track/2ZqTbIID9vFPTXaGyzbb4q",prev:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/8f/cb/ad/8fcbad0d-a890-f85c-cccd-fd40dbbd56f6/mzaf_15135084836299008534.plus.aac.p.m4a"},
+    {c:"Shout",a:"Tears For Fears",url:"https://open.spotify.com/track/2gQaQUhDCNGfBVXTvxAmXQ",prev:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/d8/dc/a2/d8dca290-f445-0f78-f9d9-12104cf4ec3e/mzaf_6118928587616054721.plus.aac.p.m4a"},
+    {c:"Let Alone The One You Love",a:"Olivia Dean",url:"https://open.spotify.com/track/3Vd4fHzwS6pBS3muymjiDi",prev:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/76/fd/a7/76fda712-9b17-cb4e-60e1-778722a3699a/mzaf_1878967998753496127.plus.aac.p.m4a"},
+    {c:"Get Naked",a:"Britney Spears",url:"https://open.spotify.com/track/0PGxTaUcMggyJxTyLy0uOx",prev:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2c/3f/80/2c3f8095-f1ef-45c1-af04-b540f0ddd3f8/mzaf_17208408132494819157.plus.aac.p.m4a"}
   ];
-  var track=document.getElementById('disctrack');
-  function disc(r){ return '<div class="disc"><div class="vinyl"></div><div class="c">'+esc(r.c)+'</div><div class="a">'+esc(r.a)+'</div></div>'; }
-  // se duplica la lista para un loop continuo
-  track.innerHTML = SEMILLAS.map(disc).join('') + SEMILLAS.map(disc).join('');
+  var ARTS=[
+    'radial-gradient(circle at 34% 30%,#e0b3ff,#8d4fd0 54%,#2a1640)',
+    'radial-gradient(circle at 56% 38%,#c86cff,#5a2d84 60%,#140a1c)',
+    'linear-gradient(145deg,#b45cf0,#6a2fae 55%,#241433)',
+    'radial-gradient(circle at 62% 34%,#a86cff,#7a3fb0 50%,#1a1226)',
+    'conic-gradient(from 210deg,#8d4fd0,#c86cff,#5a2d84,#8d4fd0)',
+    'radial-gradient(circle at 40% 60%,#d79bff,#8d4fd0 52%,#120a1c)'
+  ];
+  var stage=document.getElementById('cfStage');
+  var mT=document.getElementById('mT'), mA=document.getElementById('mA'),
+      mArt=document.getElementById('mArt'), mBy=document.getElementById('mBy'), mN=document.getElementById('mN'),
+      mPlay=document.getElementById('mPlay');
+  var LIST=[], cfInit=false, cfActive=0, cfTimer=null;
+
+  // --- AUDIO: preview de ~4s con fade al pasar cada disco (iTunes) ---
+  var sndBtn=document.getElementById('sndBtn');
+  var audio=new Audio(); audio.preload='none';
+  var soundOn=true, fadeTimer=null, stopTimer=null, MAXVOL=.85;
+  function stopAudio(){ if(fadeTimer){clearInterval(fadeTimer);fadeTimer=null;} if(stopTimer){clearTimeout(stopTimer);stopTimer=null;} try{audio.pause();}catch(e){} }
+  function playPreview(r){
+    stopAudio();
+    if(!soundOn || !r || !r.prev) return;
+    try{ audio.src=r.prev; audio.currentTime=0; }catch(e){}
+    audio.volume=0;
+    var p=audio.play(); if(p&&p.catch) p.catch(function(){});
+    fadeTimer=setInterval(function(){ var v=Math.min(MAXVOL,audio.volume+.09); audio.volume=v; if(v>=MAXVOL){clearInterval(fadeTimer);fadeTimer=null;} },45);
+    stopTimer=setTimeout(function(){ var fo=setInterval(function(){ var v=Math.max(0,audio.volume-.12); audio.volume=v; if(v<=0){clearInterval(fo); try{audio.pause();}catch(e){}} },45); }, 4000);
+  }
+  sndBtn.addEventListener('click', function(){
+    soundOn=!soundOn;
+    sndBtn.classList.toggle('on', soundOn);
+    sndBtn.setAttribute('aria-pressed', soundOn?'true':'false');
+    sndBtn.textContent = soundOn ? '🔊 Sonido activo' : '🔇 Activar sonido';
+    if(soundOn){ playPreview(LIST[cfActive]); } else { stopAudio(); }
+    restart();   // ajusta el ritmo de la rocola al sonido
+  });
+
+  function buildList(){
+    var mine=misRec.map(function(r){ return {c:r.c,a:r.a,by:'Tú',mine:true,url:null}; });
+    var casa=SEMILLAS.map(function(r){ return {c:r.c,a:r.a,by:'Top of Talent',mine:false,url:r.url,prev:r.prev}; });
+    return mine.concat(casa);   // lo que el usuario sumo va primero
+  }
+  function itemHTML(r,i){
+    var t=esc(r.c.toUpperCase()), a=esc(r.a.toUpperCase());
+    var tl=Math.min(t.length*8.6,196), al=Math.min(a.length*4.8,208);
+    return '<div class="cf-item rect" style="--art:'+ARTS[i%ARTS.length]+'" data-i="'+i+'">'
+      +'<div class="cf-disc">'
+      +'<div class="cf-spin"><div class="cf-art"></div><div class="cf-grooves"></div></div>'
+      +'<svg class="cf-txt" viewBox="0 0 200 200" aria-hidden="true">'
+        +'<defs><path id="arcT'+i+'" d="M32 100a68 68 0 1 1 136 0"/><path id="arcB'+i+'" d="M28 100a72 72 0 0 0 144 0"/></defs>'
+        // grabado: capa de luz (desplazada abajo) + recorte oscuro encima
+        +'<text class="svt eng-h" transform="translate(0 1.4)" text-anchor="middle" textLength="'+tl.toFixed(0)+'" lengthAdjust="spacingAndGlyphs"><textPath href="#arcT'+i+'" startOffset="50%">'+t+'</textPath></text>'
+        +'<text class="svt eng" text-anchor="middle" textLength="'+tl.toFixed(0)+'" lengthAdjust="spacingAndGlyphs"><textPath href="#arcT'+i+'" startOffset="50%">'+t+'</textPath></text>'
+        +'<text class="sva eng-h" transform="translate(0 1)" text-anchor="middle" textLength="'+al.toFixed(0)+'" lengthAdjust="spacingAndGlyphs"><textPath href="#arcB'+i+'" startOffset="50%">'+a+'</textPath></text>'
+        +'<text class="sva eng" text-anchor="middle" textLength="'+al.toFixed(0)+'" lengthAdjust="spacingAndGlyphs"><textPath href="#arcB'+i+'" startOffset="50%">'+a+'</textPath></text>'
+      +'</svg>'
+      +'<div class="cf-hub"></div>'
+      +(r.mine?'<div class="cf-tag">Tu recomendación</div>':'')
+      +'</div></div>';
+  }
+  function pose(i){
+    var it=stage.children[i]; if(!it) return;
+    var n=LIST.length;
+    var o=i-cfActive; o=o-n*Math.round(o/n);   // rocola: distancia mas corta (bucle infinito)
+    var x=o*150, z=-Math.abs(o)*130, ry=o*-30;
+    var sc=Math.max(.5,1-Math.abs(o)*.18);
+    var vis=Math.abs(o)<=2.3;
+    it.style.transform='translateX('+x+'px) translateZ('+z+'px) rotateY('+ry+'deg) scale('+sc.toFixed(3)+')';
+    it.style.opacity=vis?1:0;
+    it.style.visibility=vis?'':'hidden';
+    it.style.zIndex=200-Math.round(Math.abs(o)*10);
+    it.classList.toggle('on', i===cfActive);
+  }
+  function layout(){
+    for(var i=0;i<stage.children.length;i++) pose(i);
+    var r=LIST[cfActive];
+    mT.textContent=r.c; mA.textContent=r.a; mArt.textContent=r.a;
+    mBy.textContent=r.by; mN.textContent=(cfActive+1<10?'0':'')+(cfActive+1)+' / '+LIST.length;
+    mPlay.href=r.url||PLAYLIST_URL; mPlay.textContent=r.url?'Escuchar en Spotify':'Ver la playlist';
+    playPreview(r);
+  }
+  function initCover(){
+    if(cfInit) return; cfInit=true;
+    LIST=buildList();
+    stage.innerHTML = LIST.map(itemHTML).join('');
+    cfActive=0;
+    // estado inicial: colapsados en el centro (la recomendacion se hace disco con movimiento)
+    for(var i=0;i<stage.children.length;i++){ var it=stage.children[i]; it.style.opacity=0; it.style.transform='scale(.35)'; }
+    // bloom escalonado a sus posiciones (rocola, con vecinos a ambos lados)
+    for(var j=0;j<stage.children.length;j++){ (function(k){ setTimeout(function(){ pose(k); },70*k); })(j); }
+    // morph cuadrado -> disco
+    setTimeout(function(){ for(var i=0;i<stage.children.length;i++) stage.children[i].classList.remove('rect'); }, 70*LIST.length+420);
+    var r0=LIST[0]; mT.textContent=r0.c; mA.textContent=r0.a; mArt.textContent=r0.a; mBy.textContent=r0.by; mN.textContent='01 / '+LIST.length;
+    mPlay.href=r0.url||PLAYLIST_URL; mPlay.textContent=r0.url?'Escuchar en Spotify':'Ver la playlist';
+    stage.addEventListener('click', function(e){ var it=e.target.closest('.cf-item'); if(!it) return; var i=+it.dataset.i;
+      if(i===cfActive){ var u=LIST[i].url||PLAYLIST_URL; window.open(u,'_blank','noopener'); return; } // clic en el disco central: abre su cancion
+      cfActive=i; layout(); restart(); });
+    restart();
+  }
+  function restart(){ if(cfTimer) clearInterval(cfTimer); var ms=soundOn?4800:2600; cfTimer=setInterval(function(){ cfActive=(cfActive+1)%LIST.length; layout(); }, ms); }
+  // control desde el wizard: parar/reanudar al salir/entrar del paso 4
+  window.__rocola = {
+    leave:function(){ stopAudio(); if(cfTimer){clearInterval(cfTimer);cfTimer=null;} },
+    enter:function(){ if(cfInit){ restart(); if(soundOn) playPreview(LIST[cfActive]); } }
+  };
 })();
 </script>
 </body>
