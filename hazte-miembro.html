@@ -112,6 +112,7 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
   padding:15px 16px;color:#fff;font-size:16px;font-family:inherit;outline:none;transition:border .2s,background .2s}
 .input::placeholder{color:rgba(241,236,247,.34)}
 .input:focus{border-color:var(--purple);background:rgba(200,108,255,.08)}
+.input.locked{opacity:.5;pointer-events:none}
 .code-input{font-family:var(--mono);letter-spacing:.22em;text-transform:uppercase;text-align:center;font-size:19px}
 .hint{margin-top:10px;font-size:12.5px;color:var(--mut)}
 .err{color:#ff8da3;min-height:1.1em;font-size:13px;margin-top:10px;font-family:var(--mono)}
@@ -504,6 +505,7 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
     }
     placeBack(activeEl);
     paintInd();
+    if(n===3 && recAdded && typeof lockRec==='function'){ lockRec(true); }   // si vuelve y ya tiene una, el boton continua
     if(n===4){ initCover(); if(window.__rocola) window.__rocola.enter(); }
     else if(window.__rocola){ window.__rocola.leave(); }
     window.scrollTo({top:0,behavior:'smooth'});
@@ -544,17 +546,20 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
   // --- PASO 3: recomendacion ---
   var recBtn=document.getElementById('recBtn'), recErr=document.getElementById('recErr'), recOk=document.getElementById('recOk');
   var misRec=[], recAdded=false;
+  var recC=document.getElementById('recCancion'), recA=document.getElementById('recArtista');
+  function lockRec(continuar){   // una sola oportunidad: bloquea campos y deja el boton como continuar
+    recC.readOnly=true; recA.readOnly=true; recC.classList.add('locked'); recA.classList.add('locked');
+    recBtn.disabled=false; recBtn.textContent = continuar ? 'Continuar' : 'Guardada';
+  }
   recBtn.addEventListener('click', function(){
-    if(recAdded) return;   // una sola oportunidad: ya envio su recomendacion
-    var c=document.getElementById('recCancion').value.trim();
-    var a=document.getElementById('recArtista').value.trim();
+    if(recAdded){ go(4); return; }   // ya tiene una recomendacion: el boton continua al siguiente paso
+    var c=recC.value.trim(), a=recA.value.trim();
     if(!(c&&a)){ recErr.textContent='Completa canción y artista.'; return; }
-    recErr.textContent=''; misRec.push({c:c,a:a});
-    recAdded=true;
-    document.getElementById('recCancion').value=''; document.getElementById('recArtista').value='';
+    recErr.textContent=''; misRec.push({c:c,a:a}); recAdded=true;
+    recC.value=''; recA.value='';
     recOk.innerHTML='<div class="okmark">✓ ¡Guardada! Se sumó a la lista.</div>'+
       '<div class="reclist"><div class="recchip"><span class="mini"></span><span><b>'+esc(c)+'</b> · '+esc(a)+'</span></div></div>';
-    recBtn.textContent='Guardada'; recBtn.disabled=true;
+    lockRec(false);
     setTimeout(function(){ go(4); }, 750);   // el fan manda y pasa solo a la galeria
   });
   // Enter en cualquiera de los dos campos: agrega (o continua si ya hay una)
