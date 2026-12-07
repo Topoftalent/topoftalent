@@ -140,6 +140,18 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
     inset 1px 1px 1px -.5px rgba(255,255,255,.55),inset -1px -1px 1px -.5px rgba(255,255,255,.28),
     inset 0 0 10px 6px rgba(200,108,255,.1),0 12px 40px rgba(0,0,0,.6),0 0 0 1px rgba(200,108,255,.35),0 0 30px rgba(200,108,255,.3)}
 .btn-liquid:active{transform:translateY(1px) scale(.99)}
+/* variante liquid glass blanco y negro (pantalla "ya eres miembro") */
+.gate-card .btn-liquid-wrap{display:block;width:100%;max-width:300px;margin:0 auto 10px}
+.btn-liquid-wrap.bw::before{background:radial-gradient(ellipse at center,rgba(255,255,255,.28),transparent 70%)}
+.btn-liquid.bw{background:rgba(255,255,255,.06);color:#fff;
+  box-shadow:inset 2px 2px .5px -2px rgba(255,255,255,.6),inset -2px -2px .5px -2px rgba(255,255,255,.2),
+    inset 1px 1px 1px -.5px rgba(255,255,255,.5),inset -1px -1px 1px -.5px rgba(255,255,255,.25),
+    inset 0 0 8px 4px rgba(255,255,255,.05),inset 0 0 2px 1px rgba(255,255,255,.05),
+    0 8px 32px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.18),0 0 18px rgba(255,255,255,.08)}
+.btn-liquid.bw:hover{background:rgba(255,255,255,.12);
+  box-shadow:inset 2px 2px .5px -2px rgba(255,255,255,.75),inset -2px -2px .5px -2px rgba(255,255,255,.3),
+    inset 1px 1px 1px -.5px rgba(255,255,255,.6),inset -1px -1px 1px -.5px rgba(255,255,255,.3),
+    inset 0 0 10px 6px rgba(255,255,255,.08),0 12px 40px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.32),0 0 26px rgba(255,255,255,.16)}
 .btnrow{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
 .skip{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);text-decoration:none;cursor:pointer;background:none;border:none}
 .skip:hover{color:var(--purple)}
@@ -789,8 +801,8 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
         +'<div class="gate-kick">Ya eres miembro</div>'
         +'<h2 class="gate-title">Tu acceso<br>ya está activo</h2>'
         +'<p class="gate-lead">Tienes 2 meses de acceso completo. Disfruta la plataforma: descubre talento, vota y vive la comunidad.</p>'
-        +'<a class="gate-btn" href="talento">Top Artistas</a>'
-        +'<a class="gate-btn ghost" href="inicio">Ir al inicio</a>'
+        +'<div class="btn-liquid-wrap bw"><a class="btn-liquid bw" href="talento">Top Artistas</a></div>'
+        +'<div class="btn-liquid-wrap bw"><a class="btn-liquid bw" href="inicio">Ir al inicio</a></div>'
         +'<a class="gate-back" href="https://open.spotify.com/playlist/5PiTKNvHQyMXW4nQwle5An?si=cXjJYmhCRNWaq7zJf09VDg" target="_blank" rel="noopener">Escuchar en Spotify</a>'
         +'</div>';
     }
