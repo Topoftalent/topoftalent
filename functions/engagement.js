@@ -79,6 +79,7 @@ async function procesarEngagement({ apiKey, day, dryRun }) {
   async function enviar(tipo, user, correo, marca) {
     report.push({ tipo, email: correo.to });
     if (dryRun) return;
+    if (user && user._ref) correo.unsub = noti.unsubUrl(user._ref.id, user.unsubToken);
     try {
       await sendEmail(correo, apiKey);
       enviados++;

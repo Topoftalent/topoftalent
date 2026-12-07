@@ -21,6 +21,7 @@ exports.onUserCreated = notificaciones.onUserCreated;
 exports.onMemberActivated = notificaciones.onMemberActivated;
 exports.activarMembresia = notificaciones.activarMembresia;
 exports.enviarResetPassword = notificaciones.enviarResetPassword; // reset de contraseña con la marca
+exports.baja = notificaciones.baja;                            // baja de 1 clic desde el pie del correo
 
 // Motor de engagement (programado, requiere Blaze).
 const engagement = require("./engagement");

@@ -60,6 +60,7 @@ async function enviarAMiembros({ apiKey, prefKey, buildCorreo }) {
     if (!u.email || !prefOn(u, prefKey)) continue;
     const correo = buildCorreo(u, doc.id);
     if (!correo) continue;
+    correo.unsub = noti.unsubUrl(doc.id, u.unsubToken);
     try { await sendEmail(correo, apiKey); enviados++; }
     catch (e) { errores.push({ email: u.email, error: e.message }); }
   }
@@ -259,6 +260,7 @@ exports.onComentarioComunidad = onDocumentCreated(
           cuerpoHtml: `La comunidad de <b style="color:#ffffff">${esc(artista)}</b> está comentando y votando ahora mismo. Suma tu voz, deja tu voto y haz que tu favorito pelee por el TOP.`,
           textoBoton: "Unirme a la conversación",
           linkBoton: link,
+          unsub: noti.unsubUrl(uDoc.id, u.unsubToken),
         }, apiKey);
         enviados++;
       } catch (e) { errores.push({ email: u.email, error: e.message }); }

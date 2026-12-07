@@ -14,11 +14,12 @@
 //   firebase functions:secrets:set BREVO_API_KEY
 // ─────────────────────────────────────────────────────────────────
 const { onDocumentCreated, onDocumentUpdated } = require("firebase-functions/v2/firestore");
-const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { onCall, HttpsError, onRequest } = require("firebase-functions/v2/https");
 const { defineSecret } = require("firebase-functions/params");
 const { getFirestore, FieldValue } = require("firebase-admin/firestore");
 const { getAuth } = require("firebase-admin/auth");
 const { logger } = require("firebase-functions");
+const crypto = require("crypto");
 
 const BREVO_API_KEY = defineSecret("BREVO_API_KEY");
 
@@ -27,7 +28,19 @@ const SENDER = { name: "Top of Talent", email: "notificacion@topoftalentoficial.
 const TRIAL_CODE = "TOT2MESES";        // código de descuento 100% del prelanzamiento
 const BREVO_LIST_ID = 3;               // Lista "Prelanzamiento" de Brevo (para broadcasts)
 const SITE = "https://topoftalentoficial.com";
+// URL estable de las funciones gen2 en us-east1 (para el enlace de baja).
+const FN_BASE = "https://us-east1-top-of-talent.cloudfunctions.net";
 // ─────────────────────────────────────────────────────────────────
+
+// Token aleatorio por usuario para la baja de 1 clic (se guarda en su doc).
+function nuevoToken() { return crypto.randomBytes(16).toString("hex"); }
+// Enlace de baja de 1 clic: identifica al usuario por uid + token.
+function unsubUrl(uid, token) {
+  if (!uid || !token) return null;
+  return `${FN_BASE}/baja?u=${encodeURIComponent(uid)}&t=${encodeURIComponent(token)}`;
+}
+module.exports.nuevoToken = nuevoToken;
+module.exports.unsubUrl = unsubUrl;
 
 // Exporta helpers y config para los otros módulos (engagement, contenido).
 module.exports.BREVO_API_KEY = BREVO_API_KEY;
@@ -72,18 +85,29 @@ async function upsertContact(data, apiKey) {
 }
 
 // Envía un correo transaccional con la plantilla oscura de marca.
-async function sendEmail({ to, subject, preheader, titulo, cuerpoHtml, textoBoton, linkBoton, imagen }, apiKey) {
-  await brevo("/v3/smtp/email", "POST", {
+async function sendEmail({ to, subject, preheader, titulo, cuerpoHtml, textoBoton, linkBoton, imagen, unsub }, apiKey) {
+  const body = {
     sender: SENDER,
     to: [{ email: to }],
     subject,
-    htmlContent: plantilla({ preheader, titulo, cuerpoHtml, textoBoton, linkBoton, imagen }),
-  }, apiKey);
+    htmlContent: plantilla({ preheader, titulo, cuerpoHtml, textoBoton, linkBoton, imagen, unsub }),
+  };
+  // Baja de 1 clic para Gmail/Yahoo (y encaja con el régimen EC+UE).
+  if (unsub) {
+    body.headers = {
+      "List-Unsubscribe": `<${unsub}>, <mailto:contactoftalent@gmail.com?subject=Baja>`,
+      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
+    };
+  }
+  await brevo("/v3/smtp/email", "POST", body, apiKey);
 }
 
 // Plantilla oscura oficial (misma que plantillas-email/plantilla-oscura.html).
 // imagen (opcional): URL absoluta de una foto centrada antes del botón.
-function plantilla({ preheader, titulo, cuerpoHtml, textoBoton, linkBoton, imagen }) {
+function plantilla({ preheader, titulo, cuerpoHtml, textoBoton, linkBoton, imagen, unsub }) {
+  const bajaLink = unsub
+    ? ` Si ya no quieres recibir ningún aviso, <a href="${unsub}" style="color:#8a8598;text-decoration:underline;">date de baja con un clic</a>.`
+    : "";
   return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="x-apple-disable-message-reformatting">
@@ -101,7 +125,7 @@ function plantilla({ preheader, titulo, cuerpoHtml, textoBoton, linkBoton, image
 ${imagen ? `<tr><td align="center" style="padding:24px 36px 0;"><img src="${imagen}" alt="${titulo}" width="320" style="display:block;width:100%;max-width:320px;height:auto;border-radius:14px;border:1px solid #1c1a26;outline:none;text-decoration:none;"></td></tr>` : ``}
 <tr><td style="padding:28px 36px 0;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="background:#c86cff;border-radius:10px;"><a href="${linkBoton}" target="_blank" style="display:inline-block;padding:14px 30px;font-family:Helvetica,Arial,sans-serif;font-size:13px;font-weight:bold;letter-spacing:1.5px;text-transform:uppercase;color:#0e0d14;text-decoration:none;">${textoBoton}</a></td></tr></table></td></tr>
 <tr><td style="padding:32px 36px 0;"><div style="height:1px;background:#1c1a26;line-height:1px;font-size:0;">&nbsp;</div></td></tr>
-<tr><td style="padding:18px 36px 30px;"><p style="margin:0 0 12px;font-size:11px;line-height:1.7;color:#4d4959;"><a href="${SITE}" style="color:#c86cff;text-decoration:none;">topoftalentoficial.com</a> &nbsp;·&nbsp; <a href="${SITE}/talento" style="color:#8a8598;text-decoration:none;">Ver artistas</a> &nbsp;·&nbsp; <a href="${SITE}/privacidad" style="color:#8a8598;text-decoration:none;">Privacidad</a></p><p style="margin:0 0 10px;font-size:10px;line-height:1.7;color:#4d4959;">Recibes este correo porque tienes una cuenta en Top of Talent. Si no quieres recibir estos avisos, responde a este correo o escríbenos a <a href="mailto:contactoftalent@gmail.com" style="color:#8a8598;text-decoration:none;">contactoftalent@gmail.com</a> y te damos de baja.</p><p style="margin:0;font-size:10px;color:#3a3644;letter-spacing:0.5px;">Top of Talent &nbsp;·&nbsp; &copy; 2026 &nbsp;·&nbsp; contactoftalent@gmail.com</p></td></tr>
+<tr><td style="padding:18px 36px 30px;"><p style="margin:0 0 12px;font-size:11px;line-height:1.7;color:#4d4959;"><a href="${SITE}" style="color:#c86cff;text-decoration:none;">topoftalentoficial.com</a> &nbsp;·&nbsp; <a href="${SITE}/talento" style="color:#8a8598;text-decoration:none;">Ver artistas</a> &nbsp;·&nbsp; <a href="${SITE}/privacidad" style="color:#8a8598;text-decoration:none;">Privacidad</a></p><p style="margin:0 0 10px;font-size:10px;line-height:1.7;color:#4d4959;">Recibes este correo porque tienes una cuenta en Top of Talent. Puedes elegir qué avisos recibir en la sección <strong style="color:#8a8598;">Avisos</strong> de tu perfil.${bajaLink}</p><p style="margin:0;font-size:10px;color:#3a3644;letter-spacing:0.5px;">Top of Talent &nbsp;·&nbsp; &copy; 2026 &nbsp;·&nbsp; contactoftalent@gmail.com</p></td></tr>
 </table></td></tr></table></body></html>`;
 }
 
@@ -118,10 +142,16 @@ exports.onUserCreated = onDocumentCreated(
     const apiKey = BREVO_API_KEY.value();
     const nombre = data.nombre || data.username || "";
 
+    // Asegura un token de baja para este usuario (baja de 1 clic desde el correo).
+    let token = data.unsubToken;
+    if (!token) { token = nuevoToken(); await snap.ref.update({ unsubToken: token }); }
+    const unsub = unsubUrl(event.params.uid, token);
+
     try {
       await upsertContact(data, apiKey);
       await sendEmail({
         to: data.email,
+        unsub,
         subject: "Bienvenido a Top of Talent. Tienes un regalo",
         preheader: "2 meses gratis para vivir la plataforma completa.",
         titulo: "Algo grande empieza contigo",
@@ -220,9 +250,14 @@ exports.onMemberActivated = onDocumentUpdated(
     const apiKey = BREVO_API_KEY.value();
     const nombre = after.nombre || after.username || "";
 
+    let token = after.unsubToken;
+    if (!token) { token = nuevoToken(); await event.data.after.ref.update({ unsubToken: token }); }
+    const unsub = unsubUrl(event.params.uid, token);
+
     try {
       await sendEmail({
         to: after.email,
+        unsub,
         subject: "Ya eres Miembro. Esto es lo que desbloqueas",
         preheader: "Tu voto ahora mueve la escena.",
         titulo: "Bienvenido al club",
@@ -238,6 +273,49 @@ exports.onMemberActivated = onDocumentUpdated(
     }
   }
 );
+
+// ── Baja de 1 clic (desde el pie de cualquier correo) ────────────
+// El enlace identifica al usuario por uid + token (sin pedir login) y
+// apaga TODOS sus avisos. Puede volver a activarlos por categoría desde
+// la sección "Avisos" de su perfil. Atiende GET (página de marca) y
+// POST (List-Unsubscribe One-Click de Gmail/Yahoo).
+const PREFS_OFF = { voto: false, posicion: false, hitos: false, novedades: false, semanal: false, eventos: false, comunidad: false };
+
+function paginaBaja(ok) {
+  const titulo = ok ? "Listo, te diste de baja" : "No pudimos procesar la baja";
+  const texto = ok
+    ? "Ya no recibirás avisos de Top of Talent. Si cambias de opinión, puedes volver a activarlos por tipo desde la sección Avisos de tu perfil."
+    : "El enlace no es válido o expiró. Puedes gestionar tus avisos iniciando sesión, en la sección Avisos de tu perfil.";
+  return `<!DOCTYPE html><html lang="es"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0"><title>${titulo} · Top of Talent</title>
+<style>body{margin:0;background:#08080c;color:#b7b3c4;font-family:Helvetica,Arial,sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;padding:24px;}
+.card{width:100%;max-width:440px;background:#0e0d14;border:1px solid #1c1a26;border-radius:18px;padding:36px 32px;text-align:center;}
+.bar{height:3px;width:60px;background:#c86cff;border-radius:3px;margin:0 auto 20px;}
+h1{color:#fff;font-size:22px;margin:0 0 12px;letter-spacing:-0.5px;}p{font-size:14px;line-height:1.7;margin:0 0 24px;}
+a.btn{display:inline-block;background:#c86cff;color:#0e0d14;text-decoration:none;font-weight:bold;font-size:13px;letter-spacing:1px;text-transform:uppercase;padding:13px 26px;border-radius:10px;}</style></head>
+<body><div class="card"><div class="bar"></div><h1>${titulo}</h1><p>${texto}</p>
+<a class="btn" href="${SITE}/inicio">Ir a Top of Talent</a></div></body></html>`;
+}
+
+exports.baja = onRequest({ region: "us-east1", invoker: "public" }, async (req, res) => {
+  const uid = String((req.query && req.query.u) || (req.body && req.body.u) || "").trim();
+  const token = String((req.query && req.query.t) || (req.body && req.body.t) || "").trim();
+  let ok = false;
+  // uid de Firebase: alfanumérico; valida antes de armar la ruta del doc.
+  if (/^[A-Za-z0-9]{6,128}$/.test(uid) && token) {
+    try {
+      const ref = db.doc(`users/${uid}`);
+      const snap = await ref.get();
+      if (snap.exists && snap.data().unsubToken && snap.data().unsubToken === token) {
+        await ref.set({ prefs: PREFS_OFF, bajaAt: FieldValue.serverTimestamp() }, { merge: true });
+        ok = true;
+      }
+    } catch (e) { logger.error("baja", { error: e.message }); }
+  }
+  if (req.method === "POST") { res.status(ok ? 200 : 400).send(ok ? "ok" : "invalid"); return; }
+  res.set("Content-Type", "text/html; charset=utf-8");
+  res.status(ok ? 200 : 400).send(paginaBaja(ok));
+});
 
 // ── Helpers reutilizables para otros módulos (engagement, contenido) ──
 // Las funciones están declaradas arriba (hoisting), aquí solo se exponen.

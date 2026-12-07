@@ -42,6 +42,7 @@ async function enviarAMiembros({ apiKey, prefKey, buildCorreo, dryRun }) {
     if (prefKey && !prefOn(u, prefKey)) continue;
     const correo = buildCorreo(u);
     if (!correo) continue;
+    correo.unsub = noti.unsubUrl(doc.id, u.unsubToken);
     report.push(correo.to);
     if (dryRun) continue;
     try { await sendEmail(correo, apiKey); enviados++; }

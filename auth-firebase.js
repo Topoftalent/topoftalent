@@ -834,11 +834,20 @@ window.TotAuth = {
       }
       var userData = Object.assign({ uid: fbUser.uid }, _pendingUser);
       delete userData.age; // calculated on the fly
+      // Consentimiento de avisos (checkbox opcional del registro). Si lo acepta,
+      // activa los avisos por categoría (comunidad queda opt-in aparte); si no,
+      // nace sin avisos. Siempre puede cambiarlo en la sección "Avisos" del perfil.
+      var tc3El = document.getElementById('tc3');
+      var aceptaAvisos = !!(tc3El && tc3El.checked);
+      var prefs = aceptaAvisos
+        ? { voto:true, posicion:true, hitos:true, novedades:true, semanal:true, eventos:true, comunidad:false }
+        : { voto:false, posicion:false, hitos:false, novedades:false, semanal:false, eventos:false, comunidad:false };
       // Timestamps reales (para lógica de notificaciones: inactividad, 8h, etc.)
       var writeData = Object.assign({}, userData, {
         createdAtTS: serverTimestamp(),
         lastActivityAt: serverTimestamp(),
-        hasVoted: false
+        hasVoted: false,
+        prefs: prefs
       });
       await saveUserDoc(fbUser.uid, writeData);
       window._totCurrentUser = userData;
