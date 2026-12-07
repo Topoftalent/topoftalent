@@ -785,21 +785,6 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
   setTimeout(function(){ if(!decided) lockOut(); }, 9000);
 })();
 </script>
-<script>
-/* "Continuar descubriendo" vuelve a donde el fan empezo (ej. ficha de artista); si no, a Talento */
-(function(){
-  var b=document.getElementById('btnDescubrir'); if(!b) return;
-  try{
-    var r=document.referrer;
-    if(r){ var u=new URL(r);
-      if(u.host===location.host && !/hazte-miembro|membresia/i.test(u.pathname)){
-        var dest=(u.pathname+u.search).replace(/^\//,'');
-        if(dest) b.setAttribute('href', dest);
-      }
-    }
-  }catch(e){}
-})();
-</script>
 <script src="legal.js"></script>
 <script type="module" src="auth-firebase.js?v=10"></script>
 </body>
