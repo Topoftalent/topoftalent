@@ -671,7 +671,7 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
     var r=LIST[cfActive];
     mT.textContent=r.c; mA.textContent=r.a; mArt.textContent=r.a;
     mBy.textContent=r.by; mN.textContent=(cfActive+1<10?'0':'')+(cfActive+1)+' / '+LIST.length;
-    mPlay.href=r.url||PLAYLIST_URL; mPlay.textContent=r.url?'Escuchar en Spotify':'Ver la playlist';
+    mPlay.href=PLAYLIST_URL; mPlay.textContent='Escuchar en Spotify';   // siempre a la playlist de recomendaciones TOT
     playPreview(r);
   }
   function nextPlayable(from){ var n=LIST.length; for(var k=1;k<=n;k++){ var idx=(from+k)%n; if(LIST[idx]&&LIST[idx].prev) return idx; } return (from+1)%n; }
@@ -690,7 +690,7 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
     cfLbDisc.style.setProperty('--art', ARTS[i%ARTS.length]);
     cfLbTitle.textContent=r.c; cfLbArtist.textContent=r.a;
     cfLbTag.textContent=r.fan?'Recomendación de fans':'Top of Talent';
-    cfLbPlay.href=r.url||PLAYLIST_URL; cfLbPlay.textContent=r.url?'Escuchar en Spotify':'Ver la playlist';
+    cfLbPlay.href=PLAYLIST_URL; cfLbPlay.textContent='Escuchar en Spotify';
     cfLb.classList.add('open'); cfLb.setAttribute('aria-hidden','false');
     if(cfTimer){ clearInterval(cfTimer); cfTimer=null; }
   }
@@ -730,7 +730,7 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
     for(var j=0;j<stage.children.length;j++){ (function(k){ setTimeout(function(){ pose(k); },70*k); })(j); }
     setTimeout(function(){ for(var i=0;i<stage.children.length;i++) stage.children[i].classList.remove('rect'); }, 70*LIST.length+420);
     var r0=LIST[0]; mT.textContent=r0.c; mA.textContent=r0.a; mArt.textContent=r0.a; mBy.textContent=r0.by; mN.textContent='01 / '+LIST.length;
-    mPlay.href=r0.url||PLAYLIST_URL; mPlay.textContent=r0.url?'Escuchar en Spotify':'Ver la playlist';
+    mPlay.href=PLAYLIST_URL; mPlay.textContent='Escuchar en Spotify';
     bindGallery();
   }
   // ---- caida del disco del fan "a la lista" y salto a la 1a recomendacion ----
