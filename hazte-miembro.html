@@ -210,6 +210,29 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
 .cf-play{display:inline-flex;align-items:center;gap:7px;margin-top:16px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--purple);text-decoration:none;border-bottom:1px solid rgba(200,108,255,.4);padding-bottom:3px;transition:color .2s,border-color .2s}
 .cf-play::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--purple);box-shadow:0 0 10px rgba(200,108,255,.6)}
 .cf-play:hover{color:#fff;border-color:#fff}
+/* galeria interactiva: arrastre, modos y lightbox */
+.coverflow{cursor:grab;touch-action:pan-y}
+.coverflow:active{cursor:grabbing}
+.cf-modes{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.cf-mode{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);padding:6px 12px;border-radius:999px;cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+.cf-mode:hover{color:#fff;border-color:rgba(200,108,255,.45)}
+.cf-mode.on{color:#fff;background:rgba(200,108,255,.14);border-color:rgba(200,108,255,.6)}
+.cflb{position:fixed;inset:0;z-index:12000;display:flex;align-items:center;justify-content:center;padding:44px;opacity:0;pointer-events:none;background:rgba(6,5,9,.88);backdrop-filter:blur(9px);transition:opacity .3s}
+.cflb.open{opacity:1;pointer-events:auto}
+.cflb-inner{display:flex;align-items:center;gap:46px;flex-wrap:wrap;justify-content:center;max-width:820px;transform:scale(.92);transition:transform .42s cubic-bezier(.2,.8,.2,1)}
+.cflb.open .cflb-inner{transform:scale(1)}
+.cflb-disc{width:min(44vw,300px);height:min(44vw,300px);border-radius:50%;position:relative;background:var(--art);box-shadow:0 30px 80px -24px #000,inset 0 0 0 1px rgba(255,255,255,.1),0 0 42px rgba(200,108,255,.25);animation:spin 11s linear infinite;flex-shrink:0}
+.cflb-disc::before{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle at 50% 50%,transparent 0 5px,rgba(0,0,0,.14) 5px 6px)}
+.cflb-disc::after{content:"";position:absolute;top:50%;left:50%;width:28%;height:28%;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 50% 50%,#0c0810 0 38%,var(--purple) 41% 60%,#0c0810 63%);box-shadow:0 0 0 2px rgba(255,255,255,.14),0 0 16px rgba(200,108,255,.45)}
+.cflb-info{max-width:360px;text-align:left}
+.cflb-tag{display:inline-block;font-family:var(--mono);font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:#0e0d14;background:var(--purple);padding:4px 10px;border-radius:999px;margin-bottom:14px}
+.cflb-title{font-family:var(--font);font-weight:700;font-size:clamp(28px,5vw,46px);line-height:1;color:#fff;letter-spacing:-.02em}
+.cflb-artist{margin-top:10px;font-size:16px;color:var(--mut)}
+.cflb-play{display:inline-flex;align-items:center;gap:8px;margin-top:22px;font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--purple);text-decoration:none;border-bottom:1px solid rgba(200,108,255,.4);padding-bottom:4px}
+.cflb-play::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--purple);box-shadow:0 0 10px rgba(200,108,255,.6)}
+.cflb-play:hover{color:#fff;border-color:#fff}
+.cflb-close{position:fixed;top:20px;right:20px;z-index:4;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.15);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.cflb-hint{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
 
 /* === PASO 5: beneficios (centrado + difuminacion) === */
 .benes{margin:22px auto 0;list-style:none;display:grid;gap:11px;width:fit-content;max-width:52ch;text-align:left}
@@ -238,6 +261,8 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
 .spotwrap .ph span{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase}
 .spotwrap iframe{position:relative;z-index:1;display:block;width:100%;border:0}
 .gobtns{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px}
+@keyframes cfFall{0%{transform:translateY(0) rotateX(0) scale(1);opacity:1;filter:blur(0)}60%{filter:blur(1px)}100%{transform:translateY(270px) rotateX(62deg) scale(.5);opacity:0;filter:blur(7px)}}
+.cf-item.cf-fall{animation:cfFall .48s cubic-bezier(.4,.1,.7,1) forwards;z-index:400!important}
 
 .okmark{display:inline-flex;align-items:center;gap:10px;margin-top:16px;color:#9be6b4;font-family:var(--mono);font-size:13px;letter-spacing:.06em}
 .reclist{margin-top:14px;display:grid;gap:8px;max-width:460px}
@@ -352,6 +377,12 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
       <!-- PASO 4 · ROCOLA DE DISCOS -->
       <section class="step" data-step="4">
         <div class="coverflow"><div class="cf-stage" id="cfStage"></div></div>
+        <div class="cf-modes" id="cfModes">
+          <button class="cf-mode on" data-mode="tilt" type="button">Portada</button>
+          <button class="cf-mode" data-mode="ring" type="button">Anillo</button>
+          <button class="cf-mode" data-mode="fan" type="button">Abanico</button>
+          <button class="cf-mode" data-mode="wall" type="button">Muro</button>
+        </div>
         <div class="sndwrap"><button class="sndbtn on" id="sndBtn" type="button" aria-pressed="true">🔊 Sonido activo</button></div>
         <div class="cf-meta">
           <div class="mt" id="mT">—</div>
@@ -362,6 +393,19 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
             <div class="row"><dt>Pista</dt><dd id="mN">—</dd></div>
           </dl>
           <a class="cf-play" id="mPlay" target="_blank" rel="noopener">Escuchar en Spotify</a>
+        </div>
+        <div class="cflb" id="cfLb" aria-hidden="true">
+          <button class="cflb-close" id="cfLbClose" type="button" aria-label="Cerrar">✕</button>
+          <div class="cflb-inner">
+            <div class="cflb-disc" id="cfLbDisc"></div>
+            <div class="cflb-info">
+              <div class="cflb-tag" id="cfLbTag"></div>
+              <div class="cflb-title" id="cfLbTitle">—</div>
+              <div class="cflb-artist" id="cfLbArtist">—</div>
+              <a class="cflb-play" id="cfLbPlay" target="_blank" rel="noopener">Escuchar en Spotify</a>
+            </div>
+          </div>
+          <div class="cflb-hint">Toca fuera o ✕ para volver</div>
         </div>
         <div class="cta center"><div class="btn-liquid-wrap"><button class="btn-liquid" data-next>Continuar</button></div></div>
       </section>
@@ -514,6 +558,15 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
     {c:"Let Alone The One You Love",a:"Olivia Dean",url:"https://open.spotify.com/track/3Vd4fHzwS6pBS3muymjiDi",prev:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/76/fd/a7/76fda712-9b17-cb4e-60e1-778722a3699a/mzaf_1878967998753496127.plus.aac.p.m4a"},
     {c:"Get Naked",a:"Britney Spears",url:"https://open.spotify.com/track/0PGxTaUcMggyJxTyLy0uOx",prev:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/2c/3f/80/2c3f8095-f1ef-45c1-af04-b540f0ddd3f8/mzaf_17208408132494819157.plus.aac.p.m4a"}
   ];
+  // Recomendadas por fans de la comunidad
+  var FANS=[
+    {c:"That's All",a:"Genesis",url:"https://open.spotify.com/track/00pGaOhIq27ToaysOlbIGW",prev:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ef/33/5a/ef335a7a-04f3-0a5b-ca67-ac7b0093a725/mzaf_7590681876915504737.plus.aac.p.m4a"},
+    {c:"Rich Baby Daddy",a:"Drake, Sexyy Red, SZA",url:"https://open.spotify.com/track/1yeB8MUNeLo9Ek1UEpsyz6",prev:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/bf/b6/a1/bfb6a113-03f1-2832-0ee1-de3515ba56d7/mzaf_11510467876982376346.plus.aac.p.m4a"},
+    {c:"Scar Tissue",a:"Red Hot Chili Peppers",url:"https://open.spotify.com/track/1G391cbiT3v3Cywg8T7DM1",prev:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/97/33/df/9733df1f-2726-c5be-bc9f-5ebac09cc0a2/mzaf_17322781035119617458.plus.aac.p.m4a"},
+    {c:"Water Under the Bridge",a:"Adele",url:"https://open.spotify.com/track/2DRMuw0U0QbkVQxWxdJV3M",prev:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview211/v4/ae/71/36/ae7136f1-3ca0-135c-cff1-1356d1fd1403/mzaf_15524745611386956421.plus.aac.p.m4a"},
+    {c:"Ficción",a:"Les Petits Bâtards",url:"https://open.spotify.com/track/6Xs6x49QKCRD3lNNATIvR1",prev:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/9d/e6/ae/9de6aeae-1342-b518-5abc-fd442f7fc75d/mzaf_2873748232844081871.plus.aac.p.m4a"},
+    {c:"Párteme La Cara",a:"C. Tangana, Ed Maverick",url:"https://open.spotify.com/track/5gEUDNQvoQjdjklrwPdGwD",prev:"https://audio-ssl.itunes.apple.com/itunes-assets/AudioPreview221/v4/24/b0/7d/24b07d78-ad33-3197-4ee0-4e16cd68ed91/mzaf_18314863769798848655.plus.aac.p.m4a"}
+  ];
   var ARTS=[
     'radial-gradient(circle at 34% 30%,#e0b3ff,#8d4fd0 54%,#2a1640)',
     'radial-gradient(circle at 56% 38%,#c86cff,#5a2d84 60%,#140a1c)',
@@ -539,8 +592,8 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
     try{ audio.src=r.prev; audio.currentTime=0; }catch(e){}
     audio.volume=0;
     var p=audio.play(); if(p&&p.catch) p.catch(function(){});
-    fadeTimer=setInterval(function(){ var v=Math.min(MAXVOL,audio.volume+.09); audio.volume=v; if(v>=MAXVOL){clearInterval(fadeTimer);fadeTimer=null;} },45);
-    stopTimer=setTimeout(function(){ var fo=setInterval(function(){ var v=Math.max(0,audio.volume-.12); audio.volume=v; if(v<=0){clearInterval(fo); try{audio.pause();}catch(e){}} },45); }, 4000);
+    fadeTimer=setInterval(function(){ var v=Math.min(MAXVOL,audio.volume+.17); audio.volume=v; if(v>=MAXVOL){clearInterval(fadeTimer);fadeTimer=null;} },38);
+    stopTimer=setTimeout(function(){ var fo=setInterval(function(){ var v=Math.max(0,audio.volume-.28); audio.volume=v; if(v<=0){clearInterval(fo); try{audio.pause();}catch(e){}} },32); }, 5000);
   }
   sndBtn.addEventListener('click', function(){
     soundOn=!soundOn;
@@ -553,8 +606,9 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
 
   function buildList(){
     var mine=misRec.map(function(r){ return {c:r.c,a:r.a,by:'Tú',mine:true,url:null}; });
+    var fans=FANS.map(function(r){ return {c:r.c,a:r.a,by:'Recomendación de fans',fan:true,mine:false,url:r.url,prev:r.prev}; });
     var casa=SEMILLAS.map(function(r){ return {c:r.c,a:r.a,by:'Top of Talent',mine:false,url:r.url,prev:r.prev}; });
-    return mine.concat(casa);   // lo que el usuario sumo va primero
+    return mine.concat(fans).concat(casa);   // tu cancion, luego recomendaciones de fans, luego de la casa
   }
   function itemHTML(r,i){
     var t=esc(r.c.toUpperCase()), a=esc(r.a.toUpperCase());
@@ -571,20 +625,28 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
         +'<text class="sva eng" text-anchor="middle" textLength="'+al.toFixed(0)+'" lengthAdjust="spacingAndGlyphs"><textPath href="#arcB'+i+'" startOffset="50%">'+a+'</textPath></text>'
       +'</svg>'
       +'<div class="cf-hub"></div>'
-      +(r.mine?'<div class="cf-tag">Tu recomendación</div>':'')
+      +(r.mine?'<div class="cf-tag">Tu recomendación</div>':(r.fan?'<div class="cf-tag">Recomendación de fans</div>':''))
       +'</div></div>';
   }
+  // ---- galeria interactiva: arrastre, rueda, parallax, modos, lightbox ----
+  var mode='tilt', dragX=0, dragging=false, dragStartX=0, dragMoved=false, wheelAcc=0;
+  var tgtRX=0, tgtRY=0, curRX=0, curRY=0, pxRAF=0, step4on=false, lbOpen=false;
+  var coverflow=document.querySelector('.coverflow');
+  function applyStage(){ stage.style.transform='translate(-50%,-50%) rotateX('+curRX.toFixed(2)+'deg) rotateY('+curRY.toFixed(2)+'deg) translateX('+dragX.toFixed(1)+'px)'; }
+  function pxLoop(){ curRX+=(tgtRX-curRX)*.08; curRY+=(tgtRY-curRY)*.08; applyStage(); if(step4on) pxRAF=requestAnimationFrame(pxLoop); }
+  function wrapO(i){ var n=LIST.length; var o=i-cfActive; o=o-n*Math.round(o/n); return o; }
   function pose(i){
     var it=stage.children[i]; if(!it) return;
-    var n=LIST.length;
-    var o=i-cfActive; o=o-n*Math.round(o/n);   // rocola: distancia mas corta (bucle infinito)
-    var x=o*150, z=-Math.abs(o)*130, ry=o*-30;
-    var sc=Math.max(.5,1-Math.abs(o)*.18);
-    var vis=Math.abs(o)<=2.3;
-    it.style.transform='translateX('+x+'px) translateZ('+z+'px) rotateY('+ry+'deg) scale('+sc.toFixed(3)+')';
-    it.style.opacity=vis?1:0;
-    it.style.visibility=vis?'':'hidden';
-    it.style.zIndex=200-Math.round(Math.abs(o)*10);
+    if(LIST[i] && LIST[i].dropped){ it.style.opacity=0; it.style.visibility='hidden'; it.style.pointerEvents='none'; return; }
+    it.style.pointerEvents='';
+    var o=wrapO(i), ax=0,ay=0,az=0,ry=0,rx=0,rz=0,sc=1,vis=true;
+    if(mode==='ring'){ var a=o*0.42; ax=Math.sin(a)*300; az=(Math.cos(a)-1)*230; ry=-a*180/Math.PI; sc=Math.max(.45,Math.cos(a)); vis=Math.abs(o)<=4.6; }
+    else if(mode==='fan'){ ax=o*118; ay=Math.abs(o)*15; az=-Math.abs(o)*70; ry=o*-6; rz=o*4; sc=Math.max(.52,1-Math.abs(o)*.12); vis=Math.abs(o)<=3.6; }
+    else if(mode==='wall'){ ax=o*122; ay=(Math.abs(o)%2?74:-6); az=-Math.abs(o)*20; sc=.68; vis=Math.abs(o)<=5.4; }
+    else { ax=o*150; az=-Math.abs(o)*130; ry=o*-30; sc=Math.max(.5,1-Math.abs(o)*.18); vis=Math.abs(o)<=2.3; }
+    it.style.transform='translateX('+ax+'px) translateY('+ay+'px) translateZ('+az+'px) rotateX('+rx+'deg) rotateY('+ry+'deg) rotateZ('+rz+'deg) scale('+sc.toFixed(3)+')';
+    it.style.opacity=vis?1:0; it.style.visibility=vis?'':'hidden';
+    it.style.zIndex=300-Math.round(Math.abs(o)*10);
     it.classList.toggle('on', i===cfActive);
   }
   function layout(){
@@ -595,29 +657,82 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
     mPlay.href=r.url||PLAYLIST_URL; mPlay.textContent=r.url?'Escuchar en Spotify':'Ver la playlist';
     playPreview(r);
   }
+  function nextPlayable(from){ var n=LIST.length; for(var k=1;k<=n;k++){ var idx=(from+k)%n; if(LIST[idx]&&LIST[idx].prev) return idx; } return (from+1)%n; }
+  function validIdx(i){ var n=LIST.length; i=((i%n)+n)%n; var g=0; while(LIST[i]&&LIST[i].dropped&&g<n){ i=(i+1)%n; g++; } return i; }
+  function go2(i){ cfActive=validIdx(i); layout(); restart(); }
+  function restart(){ if(cfTimer){ clearInterval(cfTimer); cfTimer=null; } if(lbOpen||!step4on) return; var ms=soundOn?5250:2600; cfTimer=setInterval(function(){ cfActive=nextPlayable(cfActive); layout(); }, ms); }
+
+  // ---- lightbox ----
+  var cfLb=document.getElementById('cfLb'), cfLbDisc=document.getElementById('cfLbDisc'),
+      cfLbTag=document.getElementById('cfLbTag'), cfLbTitle=document.getElementById('cfLbTitle'),
+      cfLbArtist=document.getElementById('cfLbArtist'), cfLbPlay=document.getElementById('cfLbPlay'),
+      cfLbClose=document.getElementById('cfLbClose');
+  if(cfLb && cfLb.parentElement!==document.body) document.body.appendChild(cfLb);  // fuera del .step animado para que opacity:0 aplique
+  function openLb(i){
+    var r=LIST[i]; if(!r) return; lbOpen=true;
+    cfLbDisc.style.setProperty('--art', ARTS[i%ARTS.length]);
+    cfLbTitle.textContent=r.c; cfLbArtist.textContent=r.a;
+    cfLbTag.textContent=r.mine?'Tu recomendación':(r.fan?'Recomendación de fans':'Top of Talent');
+    cfLbPlay.href=r.url||PLAYLIST_URL; cfLbPlay.textContent=r.url?'Escuchar en Spotify':'Ver la playlist';
+    cfLb.classList.add('open'); cfLb.setAttribute('aria-hidden','false');
+    if(cfTimer){ clearInterval(cfTimer); cfTimer=null; }
+  }
+  function closeLb(){ if(!lbOpen) return; lbOpen=false; cfLb.classList.remove('open'); cfLb.setAttribute('aria-hidden','true'); restart(); }
+  if(cfLbClose) cfLbClose.addEventListener('click', closeLb);
+  if(cfLb) cfLb.addEventListener('click', function(e){ if(e.target===cfLb) closeLb(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape' && lbOpen) closeLb(); });
+
+  // ---- modos ----
+  var modeBar=document.getElementById('cfModes');
+  if(modeBar) modeBar.addEventListener('click', function(e){ var b=e.target.closest('[data-mode]'); if(!b) return;
+    mode=b.dataset.mode;
+    Array.prototype.forEach.call(modeBar.children, function(c){ c.classList.toggle('on', c===b); });
+    for(var i=0;i<stage.children.length;i++) pose(i);
+  });
+
+  // ---- arrastre + rueda + parallax ----
+  function bindGallery(){
+    coverflow.addEventListener('pointerdown', function(e){ if(lbOpen) return; dragging=true; dragMoved=false; dragStartX=e.clientX; dragX=0; if(cfTimer){clearInterval(cfTimer);cfTimer=null;} try{coverflow.setPointerCapture(e.pointerId);}catch(_){ } });
+    coverflow.addEventListener('pointermove', function(e){
+      if(!lbOpen){ var rc=coverflow.getBoundingClientRect(); tgtRY=((e.clientX-rc.left)/rc.width-.5)*8; tgtRX=-((e.clientY-rc.top)/rc.height-.5)*6; }
+      if(dragging){ dragX=e.clientX-dragStartX; if(Math.abs(dragX)>6) dragMoved=true; applyStage(); }
+    });
+    function endDrag(){ if(!dragging) return; dragging=false; var steps=Math.round(-dragX/130); dragX=0; if(steps!==0){ go2(cfActive+steps); } else { applyStage(); restart(); } }
+    coverflow.addEventListener('pointerup', endDrag);
+    coverflow.addEventListener('pointercancel', endDrag);
+    coverflow.addEventListener('pointerleave', function(){ tgtRX=0; tgtRY=0; });
+    coverflow.addEventListener('wheel', function(e){ if(lbOpen) return; e.preventDefault(); wheelAcc+=e.deltaY; if(Math.abs(wheelAcc)>60){ var d=wheelAcc>0?1:-1; wheelAcc=0; go2(cfActive+d); } }, {passive:false});
+    coverflow.addEventListener('click', function(e){ if(dragMoved) return; var it=e.target.closest('.cf-item'); if(!it) return; var i=+it.dataset.i; if(i===cfActive){ openLb(i); } else { go2(i); } });
+  }
   function initCover(){
     if(cfInit) return; cfInit=true;
     LIST=buildList();
     stage.innerHTML = LIST.map(itemHTML).join('');
     cfActive=0;
-    // estado inicial: colapsados en el centro (la recomendacion se hace disco con movimiento)
     for(var i=0;i<stage.children.length;i++){ var it=stage.children[i]; it.style.opacity=0; it.style.transform='scale(.35)'; }
-    // bloom escalonado a sus posiciones (rocola, con vecinos a ambos lados)
     for(var j=0;j<stage.children.length;j++){ (function(k){ setTimeout(function(){ pose(k); },70*k); })(j); }
-    // morph cuadrado -> disco
     setTimeout(function(){ for(var i=0;i<stage.children.length;i++) stage.children[i].classList.remove('rect'); }, 70*LIST.length+420);
     var r0=LIST[0]; mT.textContent=r0.c; mA.textContent=r0.a; mArt.textContent=r0.a; mBy.textContent=r0.by; mN.textContent='01 / '+LIST.length;
     mPlay.href=r0.url||PLAYLIST_URL; mPlay.textContent=r0.url?'Escuchar en Spotify':'Ver la playlist';
-    stage.addEventListener('click', function(e){ var it=e.target.closest('.cf-item'); if(!it) return; var i=+it.dataset.i;
-      if(i===cfActive){ var u=LIST[i].url||PLAYLIST_URL; window.open(u,'_blank','noopener'); return; } // clic en el disco central: abre su cancion
-      cfActive=i; layout(); restart(); });
-    restart();
+    bindGallery();
   }
-  function restart(){ if(cfTimer) clearInterval(cfTimer); var ms=soundOn?4800:2600; cfTimer=setInterval(function(){ cfActive=(cfActive+1)%LIST.length; layout(); }, ms); }
-  // control desde el wizard: parar/reanudar al salir/entrar del paso 4
+  // ---- caida del disco del fan "a la lista" y salto a la 1a recomendacion ----
+  var firstPlay=true;
+  function introDrop(){
+    var el=stage.children[cfActive];
+    setTimeout(function(){
+      if(el && LIST[cfActive] && !LIST[cfActive].prev){ el.classList.remove('rect'); el.classList.add('cf-fall'); LIST[cfActive].dropped=true; }
+      setTimeout(function(){ cfActive=nextPlayable(0); layout(); restart(); }, 520);
+    }, 650);
+  }
   window.__rocola = {
-    leave:function(){ stopAudio(); if(cfTimer){clearInterval(cfTimer);cfTimer=null;} },
-    enter:function(){ if(cfInit){ restart(); if(soundOn) playPreview(LIST[cfActive]); } }
+    leave:function(){ step4on=false; if(pxRAF){cancelAnimationFrame(pxRAF);pxRAF=0;} stopAudio(); if(cfTimer){clearInterval(cfTimer);cfTimer=null;} closeLb(); },
+    enter:function(){
+      if(!cfInit) return;
+      step4on=true; if(!pxRAF) pxRAF=requestAnimationFrame(pxLoop);
+      if(firstPlay){ firstPlay=false; if(LIST[0] && !LIST[0].prev){ introDrop(); return; } }
+      restart(); if(soundOn) playPreview(LIST[cfActive]);
+    }
   };
 })();
 </script>
