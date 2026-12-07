@@ -91,6 +91,8 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
 .subt{font-family:var(--font);font-weight:700;font-size:15px;letter-spacing:.02em;text-transform:uppercase;color:#fff;margin-top:12px}
 .lead{margin-top:16px;font-size:15px;line-height:1.6;color:var(--mut);max-width:46ch}
 .lead b{color:#fff}
+.step[data-step="6"] .lead{max-width:none}
+.seguir-tit{margin-top:28px;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:rgba(200,150,255,.82)}
 .subhint{margin-top:12px;font-size:12.5px;line-height:1.5;color:var(--mut);max-width:48ch}
 .subhint b{color:rgba(241,236,247,.8);font-weight:500}
 .step.center .lead,.step.center .subhint{margin-left:auto;margin-right:auto}
@@ -386,17 +388,18 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
 
       <!-- PASO 6 · ESCUCHAR MÚSICA -->
       <section class="step" data-step="6">
-        <div class="kick">Bienvenido</div>
+        <div class="kick">Oficialmente eres parte!!</div>
         <h1 class="t">Gracias<br>por ser miembro</h1>
         <p class="lead">Ahora eres parte de Top of Talent. Disfruta la página, descubre talento y ayúdanos a crear comunidad. Te dejamos nuestra playlist para que la vivas con nosotros.</p>
         <div class="spotwrap">
           <div class="ph"><span class="pico">▶</span><span>Playlist de Top of Talent</span></div>
           <iframe src="https://open.spotify.com/embed/playlist/5PiTKNvHQyMXW4nQwle5An?utm_source=generator&theme=0" height="352" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>
         </div>
+        <div class="seguir-tit">Sigue disfrutando</div>
         <div class="gobtns">
           <div class="btn-liquid-wrap"><a class="btn-liquid" href="https://open.spotify.com/playlist/5PiTKNvHQyMXW4nQwle5An?si=cXjJYmhCRNWaq7zJf09VDg" target="_blank" rel="noopener">Seguir en Spotify</a></div>
-          <div class="btn-liquid-wrap"><a class="btn-liquid" href="inicio">Top 7</a></div>
-          <div class="btn-liquid-wrap"><a class="btn-liquid" href="talento">Talento</a></div>
+          <div class="btn-liquid-wrap"><a class="btn-liquid" id="btnDescubrir" href="talento">Continuar descubriendo</a></div>
+          <div class="btn-liquid-wrap"><a class="btn-liquid" href="inicio">Top Artistas</a></div>
         </div>
       </section>
 
@@ -427,7 +430,7 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
       if(cta && cta.parentNode) cta.parentNode.insertBefore(backRow, cta.nextSibling);  // justo debajo del boton
       var skip=stepEl.querySelector('.skip');   // Saltar y Atras en la misma fila abajo
       if(skip){ skipHome=skip.parentNode; skipEl=skip; backRow.insertBefore(skip, backRow.firstChild); backRow.classList.add('hasskip'); }
-      var center=stepEl.classList.contains('center') || (cta && cta.classList.contains('center'));
+      var center=stepEl.classList.contains('center') || (cta && cta.classList.contains('center')) || stepEl.dataset.step==='6';
       backRow.style.textAlign=center?'center':'left';
       backRow.classList.add('show');
     } else { backRow.classList.remove('show'); }
@@ -648,6 +651,21 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
     } else { lockOut(); }
   });
   setTimeout(function(){ if(!decided) lockOut(); }, 9000);
+})();
+</script>
+<script>
+/* "Continuar descubriendo" vuelve a donde el fan empezo (ej. ficha de artista); si no, a Talento */
+(function(){
+  var b=document.getElementById('btnDescubrir'); if(!b) return;
+  try{
+    var r=document.referrer;
+    if(r){ var u=new URL(r);
+      if(u.host===location.host && !/hazte-miembro|membresia/i.test(u.pathname)){
+        var dest=(u.pathname+u.search).replace(/^\//,'');
+        if(dest) b.setAttribute('href', dest);
+      }
+    }
+  }catch(e){}
 })();
 </script>
 <script src="legal.js"></script>
