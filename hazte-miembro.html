@@ -526,11 +526,29 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
 
   // --- PASO 1: codigo ---
   var code=document.getElementById('code'), codeErr=document.getElementById('codeErr');
-  function activar(){
+  async function activar(){
     var v=(code.value||'').trim().toUpperCase();
     if(!v){ codeErr.textContent='Escribe tu código para continuar.'; return; }
     if(v!==CODIGO){ codeErr.textContent='Ese código no es válido. Revisa tu correo de bienvenida.'; return; }
-    codeErr.textContent=''; go(2);
+    codeErr.textContent='';
+    var btn=document.getElementById('codeBtn'), orig=btn?btn.textContent:'';
+    // Persistir la membresia en la cuenta (Firestore) para que quede activa al volver
+    if(window.__totActivarMembresia){
+      if(btn){ btn.disabled=true; btn.textContent='Activando…'; }
+      try{
+        await window.__totActivarMembresia(v);
+      }catch(e){
+        var raw=(e&&e.message)||'';
+        if(/unauthenticated|sesi[oó]n|sign|auth/i.test(raw)){
+          codeErr.textContent='Tu sesión expiró. Vuelve a iniciar sesión.';
+          if(btn){ btn.disabled=false; btn.textContent=orig; }
+          return;
+        }
+        // otros errores (red): continuamos la experiencia de todos modos
+      }
+      if(btn){ btn.disabled=false; btn.textContent=orig; }
+    }
+    go(2);
   }
   document.getElementById('codeBtn').addEventListener('click', activar);
   // Enter avanza entre ventanas: dispara el boton principal del paso activo
@@ -763,6 +781,20 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
 (function(){
   var g=document.getElementById('authgate');
   function showFlow(){ document.body.classList.add('authed'); }
+  function showMember(){   // ya activo su membresia antes: no lo mandamos a activar de nuevo
+    document.body.classList.remove('authed');
+    if(g){
+      g.innerHTML='<div class="gate-card">'
+        +'<img src="logo.png" class="gate-logo" alt="">'
+        +'<div class="gate-kick">Ya eres miembro</div>'
+        +'<h2 class="gate-title">Tu acceso<br>ya está activo</h2>'
+        +'<p class="gate-lead">Tienes 2 meses de acceso completo. Disfruta la plataforma: descubre talento, vota y vive la comunidad.</p>'
+        +'<a class="gate-btn" href="talento">Explorar talento</a>'
+        +'<a class="gate-btn ghost" href="inicio">Top Artistas</a>'
+        +'<a class="gate-back" href="https://open.spotify.com/playlist/5PiTKNvHQyMXW4nQwle5An?si=cXjJYmhCRNWaq7zJf09VDg" target="_blank" rel="noopener">Escuchar en Spotify</a>'
+        +'</div>';
+    }
+  }
   function lockOut(){
     document.body.classList.remove('authed');
     if(g){
@@ -785,7 +817,8 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
     decided=true;
     if(window._totCurrentUser){
       if(window.TotAuth){ try{TotAuth.closeLogin&&TotAuth.closeLogin();}catch(e){} try{TotAuth.closeRegister&&TotAuth.closeRegister();}catch(e){} }
-      showFlow();
+      if(window._totCurrentUser.isMember){ showMember(); }   // ya es miembro: no re-activar
+      else { showFlow(); }
     } else { lockOut(); }
   });
   setTimeout(function(){ if(!decided) lockOut(); }, 9000);
@@ -793,5 +826,17 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
 </script>
 <script src="legal.js"></script>
 <script type="module" src="auth-firebase.js?v=10"></script>
+<script type="module">
+  // Persistir la membresia en Firestore al activar el codigo (misma funcion que usa el registro)
+  import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js";
+  import { getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  window.__totActivarMembresia = async function(codigo){
+    var call = httpsCallable(getFunctions(getApp(), 'us-east1'), 'activarMembresia');
+    var res = await call({ codigo: codigo });
+    if(window._totCurrentUser) window._totCurrentUser.isMember = true;
+    if(window.TotAuth && TotAuth._updateBtn){ try{ TotAuth._updateBtn(); }catch(e){} }
+    return res.data || {};
+  };
+</script>
 </body>
 </html>
