@@ -545,18 +545,17 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
   var recBtn=document.getElementById('recBtn'), recErr=document.getElementById('recErr'), recOk=document.getElementById('recOk');
   var misRec=[], recAdded=false;
   recBtn.addEventListener('click', function(){
+    if(recAdded) return;   // una sola oportunidad: ya envio su recomendacion
     var c=document.getElementById('recCancion').value.trim();
     var a=document.getElementById('recArtista').value.trim();
-    if(c&&a){
-      recErr.textContent=''; misRec.push({c:c,a:a});
-      document.getElementById('recCancion').value=''; document.getElementById('recArtista').value='';
-      recOk.innerHTML='<div class="okmark">✓ ¡Guardada! Se sumó a la lista.</div>'+
-        '<div class="reclist">'+misRec.map(function(r){return '<div class="recchip"><span class="mini"></span><span><b>'+esc(r.c)+'</b> · '+esc(r.a)+'</span></div>';}).join('')+'</div>';
-      recAdded=true; recBtn.textContent='Siguiente';
-      return;
-    }
-    if(recAdded){ go(4); return; }
-    recErr.textContent='Completa canción y artista.';
+    if(!(c&&a)){ recErr.textContent='Completa canción y artista.'; return; }
+    recErr.textContent=''; misRec.push({c:c,a:a});
+    recAdded=true;
+    document.getElementById('recCancion').value=''; document.getElementById('recArtista').value='';
+    recOk.innerHTML='<div class="okmark">✓ ¡Guardada! Se sumó a la lista.</div>'+
+      '<div class="reclist"><div class="recchip"><span class="mini"></span><span><b>'+esc(c)+'</b> · '+esc(a)+'</span></div></div>';
+    recBtn.textContent='Guardada'; recBtn.disabled=true;
+    setTimeout(function(){ go(4); }, 750);   // el fan manda y pasa solo a la galeria
   });
   // Enter en cualquiera de los dos campos: agrega (o continua si ya hay una)
   ['recCancion','recArtista'].forEach(function(id){
@@ -643,7 +642,6 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
         +'<text class="sva eng" text-anchor="middle" textLength="'+al.toFixed(0)+'" lengthAdjust="spacingAndGlyphs"><textPath href="#arcB'+i+'" startOffset="50%">'+a+'</textPath></text>'
       +'</svg>'
       +'<div class="cf-hub"></div>'
-      +(r.fan?'<div class="cf-tag">Recomendación de fans</div>':'')
       +'</div></div>';
   }
   // ---- galeria interactiva: arrastre, rueda, parallax, modos, lightbox ----
