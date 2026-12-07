@@ -175,6 +175,23 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // ── RECOMENDACIONES DE FANS (canciones para la playlist) ─────
+    // Solo un MIEMBRO crea su recomendación, como él mismo, textos cortos.
+    // Nadie lee las de otros: el equipo las revisa a diario desde el
+    // Admin SDK y suma las aprobadas a la playlist y a los discos.
+    match /recomendaciones/{recId} {
+      allow read:   if isAdmin();
+      allow create: if isMemberOrAdmin()
+                    && request.resource.data.uid == request.auth.uid
+                    && request.resource.data.cancion is string
+                    && request.resource.data.cancion.size() > 0
+                    && request.resource.data.cancion.size() <= 120
+                    && request.resource.data.artista is string
+                    && request.resource.data.artista.size() > 0
+                    && request.resource.data.artista.size() <= 120;
+      allow update, delete: if isAdmin();
+    }
+
     // ── DEFAULT DENY ─────────────────────────────────────────────
     // Any collection not matched above is locked down.
     match /{document=**} {
