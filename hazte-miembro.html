@@ -41,7 +41,7 @@ body{
 .logo-text{font-weight:700;font-size:10px;letter-spacing:.2em;color:#fff;text-transform:uppercase;line-height:1.35}
 
 .stage{flex:1;display:flex;align-items:center;justify-content:center;padding:4px clamp(18px,5vw,54px) 86px}
-.card{width:100%;max-width:780px}
+.card{width:100%;max-width:780px;position:relative}
 /* ── gate de autenticación (login/registro primero) ── */
 .stage{visibility:hidden}
 body.authed .stage{visibility:visible}
@@ -77,6 +77,12 @@ body.authed #authgate{display:none}
 @keyframes slideBack{from{opacity:0;transform:translateX(-64px)}to{opacity:1;transform:none}}
 .step.active.fwd{animation:slideFwd .5s cubic-bezier(.2,.8,.2,1) both}
 .step.active.back{animation:slideBack .5s cubic-bezier(.2,.8,.2,1) both}
+/* la ventana que sale tambien se va animada (cross-slide ventana a ventana) */
+@keyframes leaveFwd{from{opacity:1;transform:none}to{opacity:0;transform:translateX(-56px)}}
+@keyframes leaveBack{from{opacity:1;transform:none}to{opacity:0;transform:translateX(56px)}}
+.step.leaving{display:block;position:absolute;left:0;right:0;top:0;z-index:2;pointer-events:none}
+.step.leaving.lv-fwd{animation:leaveFwd .36s cubic-bezier(.4,0,.2,1) both}
+.step.leaving.lv-back{animation:leaveBack .36s cubic-bezier(.4,0,.2,1) both}
 .step.active>*{animation:sweepUp .5s cubic-bezier(.2,.8,.2,1) both}
 .step.active>*:nth-child(1){animation-delay:.02s}
 .step.active>*:nth-child(2){animation-delay:.08s}
@@ -473,16 +479,29 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
       backRow.classList.add('show');
     } else { backRow.classList.remove('show'); }
   }
+  var cardEl=document.querySelector('.card');
   function go(n){
     var dir = n>=cur ? 'fwd' : 'back';   // barrido: adelante entra desde la derecha, atras desde la izquierda
+    var prevEl = document.querySelector('.step.active');
+    var nextEl = document.querySelector('.step[data-step="'+n+'"]');
+    if(prevEl===nextEl && nextEl){ return; }
+    var prevH = prevEl ? prevEl.offsetHeight : 0;
     cur=n;
-    var activeEl=null;
-    document.querySelectorAll('.step').forEach(function(s){
-      var on = +s.dataset.step===n;
-      s.classList.remove('fwd','back');
-      s.classList.toggle('active', on);
-      if(on){ activeEl=s; void s.offsetWidth; s.classList.add(dir); }   // reinicia la animacion
-    });
+    var activeEl=nextEl;
+    if(nextEl){
+      nextEl.classList.remove('fwd','back','leaving','lv-fwd','lv-back');
+      nextEl.classList.add('active');
+      void nextEl.offsetWidth; nextEl.classList.add(dir);   // reinicia la animacion de entrada
+    }
+    // la ventana anterior se va animada por encima, mientras entra la nueva
+    if(prevEl && prevEl!==nextEl){
+      var nextH = nextEl ? nextEl.offsetHeight : 0;
+      if(cardEl) cardEl.style.minHeight = Math.max(prevH,nextH)+'px';   // evita salto vertical durante el cruce
+      var pe=prevEl;
+      pe.classList.remove('active','fwd','back');
+      pe.classList.add('leaving', dir==='fwd'?'lv-fwd':'lv-back');
+      setTimeout(function(){ pe.classList.remove('leaving','lv-fwd','lv-back'); if(cardEl) cardEl.style.minHeight=''; }, 400);
+    }
     placeBack(activeEl);
     paintInd();
     if(n===4){ initCover(); if(window.__rocola) window.__rocola.enter(); }
