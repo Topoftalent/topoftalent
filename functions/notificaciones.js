@@ -127,7 +127,7 @@ exports.onUserCreated = onDocumentCreated(
         titulo: "Algo grande empieza contigo",
         cuerpoHtml: `${nombre ? "Hola " + nombre + ", b" : "B"}ienvenido a Top of Talent, la casa del talento musical emergente del Ecuador. Para que la disfrutes sin límites, te regalamos <b>2 meses de membresía gratis</b>. Actívalos con este código al hacerte miembro:<br><br><span style="display:inline-block;background:#1c1a26;color:#c86cff;font-weight:bold;letter-spacing:2px;padding:10px 18px;border-radius:8px;">${TRIAL_CODE}</span><br><br>Con la membresía tu voto pesa, apareces en los rankings y accedes a todo.`,
         textoBoton: "Activar mi membresía",
-        linkBoton: `${SITE}/membresia`,
+        linkBoton: `${SITE}/hazte-miembro`,
       }, apiKey);
       await snap.ref.update({ welcomeEmailSent: true });
       logger.info("Bienvenida enviada", { email: data.email });
