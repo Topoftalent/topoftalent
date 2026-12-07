@@ -357,7 +357,7 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
       <!-- PASO 3 · RECOMIENDA UNA CANCIÓN -->
       <section class="step" data-step="3">
         <h1 class="t">Mejor<br>recomiéndanos<br>una canción</h1>
-        <p class="lead">Aparecerá luego en nuestra playlist de Spotify. Suma la tuya a la playlist viva de Top of Talent.</p>
+        <p class="lead">La sumamos a la playlist viva de Top of Talent en Spotify.</p>
         <div class="field">
           <label>Canción</label>
           <input class="input" id="recCancion" placeholder="Nombre de la canción" autocomplete="off">
@@ -377,12 +377,6 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
       <!-- PASO 4 · ROCOLA DE DISCOS -->
       <section class="step" data-step="4">
         <div class="coverflow"><div class="cf-stage" id="cfStage"></div></div>
-        <div class="cf-modes" id="cfModes">
-          <button class="cf-mode on" data-mode="tilt" type="button">Portada</button>
-          <button class="cf-mode" data-mode="ring" type="button">Anillo</button>
-          <button class="cf-mode" data-mode="fan" type="button">Abanico</button>
-          <button class="cf-mode" data-mode="wall" type="button">Muro</button>
-        </div>
         <div class="sndwrap"><button class="sndbtn on" id="sndBtn" type="button" aria-pressed="true">🔊 Sonido activo</button></div>
         <div class="cf-meta">
           <div class="mt" id="mT">—</div>
@@ -432,8 +426,8 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
 
       <!-- PASO 6 · ESCUCHAR MÚSICA -->
       <section class="step" data-step="6">
-        <div class="kick">Oficialmente eres parte!!</div>
-        <h1 class="t">Gracias<br>por ser miembro</h1>
+        <div class="kick">Gracias por ser miembro</div>
+        <h1 class="t">Oficialmente<br>eres parte</h1>
         <p class="lead">Ahora eres parte de Top of Talent. Disfruta la página, descubre talento y ayúdanos a crear comunidad. Te dejamos nuestra playlist para que la vivas con nosotros.</p>
         <div class="spotwrap">
           <div class="ph"><span class="pico">▶</span><span>Playlist de Top of Talent</span></div>
@@ -545,6 +539,11 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
     if(recAdded){ go(4); return; }
     recErr.textContent='Completa canción y artista.';
   });
+  // Enter en cualquiera de los dos campos: agrega (o continua si ya hay una)
+  ['recCancion','recArtista'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el) el.addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); recBtn.click(); } });
+  });
 
   // --- PASO 4: rocola de discos ---
   var PLAYLIST_URL="https://open.spotify.com/playlist/5PiTKNvHQyMXW4nQwle5An?si=MhNulxJkQeaceeIxXJrGOw";
@@ -605,7 +604,7 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
   });
 
   function buildList(){
-    var mine=misRec.map(function(r){ return {c:r.c,a:r.a,by:'Tú',mine:true,url:null}; });
+    var mine=misRec.map(function(r){ return {c:r.c,a:r.a,by:'Recomendación de fans',fan:true,mine:true,url:null}; });
     var fans=FANS.map(function(r){ return {c:r.c,a:r.a,by:'Recomendación de fans',fan:true,mine:false,url:r.url,prev:r.prev}; });
     var casa=SEMILLAS.map(function(r){ return {c:r.c,a:r.a,by:'Top of Talent',mine:false,url:r.url,prev:r.prev}; });
     return mine.concat(fans).concat(casa);   // tu cancion, luego recomendaciones de fans, luego de la casa
@@ -625,16 +624,17 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
         +'<text class="sva eng" text-anchor="middle" textLength="'+al.toFixed(0)+'" lengthAdjust="spacingAndGlyphs"><textPath href="#arcB'+i+'" startOffset="50%">'+a+'</textPath></text>'
       +'</svg>'
       +'<div class="cf-hub"></div>'
-      +(r.mine?'<div class="cf-tag">Tu recomendación</div>':(r.fan?'<div class="cf-tag">Recomendación de fans</div>':''))
+      +(r.fan?'<div class="cf-tag">Recomendación de fans</div>':'')
       +'</div></div>';
   }
   // ---- galeria interactiva: arrastre, rueda, parallax, modos, lightbox ----
-  var mode='tilt', dragX=0, dragging=false, dragStartX=0, dragMoved=false, wheelAcc=0;
+  var mode='ring', dragX=0, dragging=false, dragStartX=0, dragMoved=false, wheelAcc=0;
   var tgtRX=0, tgtRY=0, curRX=0, curRY=0, pxRAF=0, step4on=false, lbOpen=false;
   var coverflow=document.querySelector('.coverflow');
   function applyStage(){ stage.style.transform='translate(-50%,-50%) rotateX('+curRX.toFixed(2)+'deg) rotateY('+curRY.toFixed(2)+'deg) translateX('+dragX.toFixed(1)+'px)'; }
   function pxLoop(){ curRX+=(tgtRX-curRX)*.08; curRY+=(tgtRY-curRY)*.08; applyStage(); if(step4on) pxRAF=requestAnimationFrame(pxLoop); }
-  function wrapO(i){ var n=LIST.length; var o=i-cfActive; o=o-n*Math.round(o/n); return o; }
+  function visibleOrder(){ var arr=[]; for(var i=0;i<LIST.length;i++){ if(!(LIST[i]&&LIST[i].dropped)) arr.push(i); } return arr; }
+  function wrapO(i){ var arr=visibleOrder(), n=arr.length; var pi=arr.indexOf(i), pa=arr.indexOf(cfActive); if(pi<0||pa<0||n===0) return 999; var o=pi-pa; o=o-n*Math.round(o/n); return o; }
   function pose(i){
     var it=stage.children[i]; if(!it) return;
     if(LIST[i] && LIST[i].dropped){ it.style.opacity=0; it.style.visibility='hidden'; it.style.pointerEvents='none'; return; }
@@ -672,7 +672,7 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
     var r=LIST[i]; if(!r) return; lbOpen=true;
     cfLbDisc.style.setProperty('--art', ARTS[i%ARTS.length]);
     cfLbTitle.textContent=r.c; cfLbArtist.textContent=r.a;
-    cfLbTag.textContent=r.mine?'Tu recomendación':(r.fan?'Recomendación de fans':'Top of Talent');
+    cfLbTag.textContent=r.fan?'Recomendación de fans':'Top of Talent';
     cfLbPlay.href=r.url||PLAYLIST_URL; cfLbPlay.textContent=r.url?'Escuchar en Spotify':'Ver la playlist';
     cfLb.classList.add('open'); cfLb.setAttribute('aria-hidden','false');
     if(cfTimer){ clearInterval(cfTimer); cfTimer=null; }
