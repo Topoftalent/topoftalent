@@ -480,7 +480,7 @@ var HTML=`
       <div class="tot-checkbox-row"><input type="checkbox" id="tc1" onchange="TotAuth.checkTC()"><label class="tot-checkbox-label" for="tc1">Acepto los <a href="#" onclick="if(window.TotLegal)TotLegal.open('terminos');return false">Términos y Condiciones</a> y la <a href="#" onclick="if(window.TotLegal)TotLegal.open('privacidad');return false">Política de Privacidad</a></label></div>
       <div class="tot-checkbox-row"><input type="checkbox" id="tc2" onchange="TotAuth.checkTC()"><label class="tot-checkbox-label" for="tc2">Confirmo que tengo al menos 13 años</label></div>
       <div class="tot-checkbox-row" id="tc-parental-row" style="display:none"><input type="checkbox" id="tc-parental" onchange="TotAuth.checkTC()"><label class="tot-checkbox-label" for="tc-parental">Cuento con autorización de mi padre, madre o tutor legal</label></div>
-      <div class="tot-checkbox-row"><input type="checkbox" id="tc3"><label class="tot-checkbox-label" for="tc3">Acepto recibir notificaciones de Top of Talent (opcional)</label></div>
+      <div class="tot-checkbox-row"><input type="checkbox" id="tc3" checked><label class="tot-checkbox-label" for="tc3">Quiero recibir notificaciones de Top of Talent (puedes desactivarlas cuando quieras)</label></div>
       <button class="tot-btn" id="tc-btn" onclick="TotAuth.completeRegistration()" disabled style="opacity:.4">Crear cuenta →</button>
     </div>
     <!-- Step 4: Success -->
