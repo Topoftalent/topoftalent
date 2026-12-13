@@ -220,8 +220,8 @@ exports.nuevoContenidoMensual = onSchedule(
         preheader: "Nuevos eventos y comunidad activa para este mes.",
         titulo: "Lo nuevo de este mes",
         cuerpoHtml,
-        textoBoton: "Ver la agenda",
-        linkBoton: `${SITE}/p-eventos`,
+        textoBoton: "Visitar eventos",
+        linkBoton: `${SITE}/p-eventos.html`,
       }),
     });
     logger.info("nuevoContenidoMensual", { ...r, lista: !!listaHtml });

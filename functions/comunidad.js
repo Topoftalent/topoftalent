@@ -92,7 +92,7 @@ exports.onEventosActualizados = onDocumentWritten(
       ? `Sumamos ${cuantos} ${cuantos === 1 ? "evento nuevo" : "eventos nuevos"} a la agenda. `
       : "Renovamos la agenda de eventos. ";
     const extra = after.resumen ? `${esc(after.resumen)} ` : "";
-    const link = `${SITE}/p-eventos`;
+    const link = `${SITE}/p-eventos.html`;
 
     // Preview: hasta 7 eventos activos, ordenados por `order`.
     let listaHtml = "";
@@ -122,7 +122,7 @@ exports.onEventosActualizados = onDocumentWritten(
         preheader: "Sal de la rutina: música en vivo cerca de ti y más allá.",
         titulo: "Sal de la rutina: música en vivo",
         cuerpoHtml,
-        textoBoton: "Ver la agenda",
+        textoBoton: "Visitar eventos",
         linkBoton: link,
       }),
     });
