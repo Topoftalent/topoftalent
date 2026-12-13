@@ -129,7 +129,57 @@ ${imagen ? `<tr><td align="center" style="padding:24px 36px 0;"><img src="${imag
 </table></td></tr></table></body></html>`;
 }
 
-// ── #1 · Registro: sincroniza contacto + envía bienvenida ────────
+// ── Helper: correo de verificación de correo (con la marca) ──────
+// Genera el enlace de verificación con el Admin SDK y lo apunta a
+// nuestra página /restablecer (que ya maneja mode=verifyEmail), en
+// vez del handler genérico de Firebase. Mismo diseño que el reset.
+async function enviarVerificacion(email, apiKey) {
+  const rawLink = await getAuth().generateEmailVerificationLink(email);
+  let link = rawLink;
+  try {
+    const oob = new URL(rawLink).searchParams.get("oobCode");
+    if (oob) link = "https://topoftalentoficial.com/restablecer?mode=verifyEmail&oobCode=" + encodeURIComponent(oob);
+  } catch (_) { /* si falla el parseo, usamos el enlace por defecto */ }
+  await sendEmail({
+    to: email,
+    subject: "Verifica tu correo · Top of Talent",
+    preheader: "Confirma tu correo para activar tu cuenta.",
+    titulo: "Confirma tu correo",
+    cuerpoHtml: "¡Ya casi! Solo falta confirmar que este correo es tuyo para activar tu cuenta en Top of Talent. Pulsa el botón de abajo. El enlace caduca pronto, así que hazlo ahora. Si no creaste esta cuenta, ignora este correo.",
+    textoBoton: "Verificar mi correo",
+    linkBoton: link,
+  }, apiKey);
+}
+
+// ── Helper: bienvenida + regalo de 2 meses (tras verificar) ──────
+// Se envía una sola vez (welcomeEmailSent). Sincroniza el contacto en
+// Brevo y manda el correo con el código de prueba.
+async function enviarBienvenida(ref, uid, data, apiKey) {
+  if (data.welcomeEmailSent) return; // idempotencia
+  const nombre = data.nombre || data.username || "";
+  // Asegura un token de baja para este usuario (baja de 1 clic desde el correo).
+  let token = data.unsubToken;
+  if (!token) { token = nuevoToken(); await ref.update({ unsubToken: token }); }
+  const unsub = unsubUrl(uid, token);
+  await upsertContact(data, apiKey);
+  await sendEmail({
+    to: data.email,
+    unsub,
+    subject: "Bienvenido a Top of Talent. Tienes un regalo",
+    preheader: "2 meses gratis para vivir la plataforma completa.",
+    titulo: "Algo grande empieza contigo",
+    cuerpoHtml: `${nombre ? "Hola " + nombre + ", b" : "B"}ienvenido a Top of Talent, la casa del talento musical emergente del Ecuador. Para que la disfrutes sin límites, te regalamos <b>2 meses de membresía gratis</b>. Actívalos con este código al hacerte miembro:<br><br><span style="display:inline-block;background:#1c1a26;color:#c86cff;font-weight:bold;letter-spacing:2px;padding:10px 18px;border-radius:8px;">${TRIAL_CODE}</span><br><br>Con la membresía tu voto pesa, apareces en los rankings y accedes a todo.`,
+    textoBoton: "Activar mi membresía",
+    linkBoton: `${SITE}/hazte-miembro`,
+  }, apiKey);
+  await ref.update({ welcomeEmailSent: true });
+}
+
+// ── #1 · Registro: verificación primero, bienvenida después ──────
+// Al crearse el doc:
+//  · si el correo YA está verificado (p. ej. Google) -> bienvenida + regalo.
+//  · si NO (registro por correo) -> correo de verificación. La bienvenida
+//    con el código se envía cuando confirma (ver confirmarEmail).
 exports.onUserCreated = onDocumentCreated(
   { document: "users/{uid}", secrets: [BREVO_API_KEY] },
   async (event) => {
@@ -137,30 +187,17 @@ exports.onUserCreated = onDocumentCreated(
     if (!snap) return;
     const data = snap.data() || {};
     if (!data.email) { logger.warn("Usuario sin email, se omite", { uid: event.params.uid }); return; }
-    if (data.welcomeEmailSent) return; // idempotencia
 
     const apiKey = BREVO_API_KEY.value();
-    const nombre = data.nombre || data.username || "";
-
-    // Asegura un token de baja para este usuario (baja de 1 clic desde el correo).
-    let token = data.unsubToken;
-    if (!token) { token = nuevoToken(); await snap.ref.update({ unsubToken: token }); }
-    const unsub = unsubUrl(event.params.uid, token);
-
     try {
-      await upsertContact(data, apiKey);
-      await sendEmail({
-        to: data.email,
-        unsub,
-        subject: "Bienvenido a Top of Talent. Tienes un regalo",
-        preheader: "2 meses gratis para vivir la plataforma completa.",
-        titulo: "Algo grande empieza contigo",
-        cuerpoHtml: `${nombre ? "Hola " + nombre + ", b" : "B"}ienvenido a Top of Talent, la casa del talento musical emergente del Ecuador. Para que la disfrutes sin límites, te regalamos <b>2 meses de membresía gratis</b>. Actívalos con este código al hacerte miembro:<br><br><span style="display:inline-block;background:#1c1a26;color:#c86cff;font-weight:bold;letter-spacing:2px;padding:10px 18px;border-radius:8px;">${TRIAL_CODE}</span><br><br>Con la membresía tu voto pesa, apareces en los rankings y accedes a todo.`,
-        textoBoton: "Activar mi membresía",
-        linkBoton: `${SITE}/hazte-miembro`,
-      }, apiKey);
-      await snap.ref.update({ welcomeEmailSent: true });
-      logger.info("Bienvenida enviada", { email: data.email });
+      if (data.emailVerified === true) {
+        await enviarBienvenida(snap.ref, event.params.uid, data, apiKey);
+        logger.info("Bienvenida enviada (verificado)", { email: data.email });
+      } else if (!data.verifyEmailSent) {
+        await enviarVerificacion(data.email, apiKey);
+        await snap.ref.update({ verifyEmailSent: true });
+        logger.info("Verificación enviada", { email: data.email });
+      }
     } catch (e) {
       logger.error("Fallo en onUserCreated", { error: e.message, email: data.email });
       throw e; // permite reintento
@@ -218,7 +255,14 @@ exports.enviarResetPassword = onCall({ region: "us-east1", secrets: [BREVO_API_K
   if (!formatoOk) return { ok: true }; // respuesta neutra
 
   try {
-    const link = await getAuth().generatePasswordResetLink(email);
+    // Firebase genera el código (oobCode); lo apuntamos a nuestra propia
+    // página de reset con el diseño de TOT, en vez del handler genérico.
+    const rawLink = await getAuth().generatePasswordResetLink(email);
+    let link = rawLink;
+    try {
+      const oob = new URL(rawLink).searchParams.get("oobCode");
+      if (oob) link = "https://topoftalentoficial.com/restablecer?mode=resetPassword&oobCode=" + encodeURIComponent(oob);
+    } catch (_) { /* si falla el parseo, usamos el enlace por defecto */ }
     await sendEmail({
       to: email,
       subject: "Restablece tu contraseña · Top of Talent",
@@ -232,6 +276,47 @@ exports.enviarResetPassword = onCall({ region: "us-east1", secrets: [BREVO_API_K
   } catch (e) {
     // auth/user-not-found u otros: no revelamos nada al cliente.
     logger.info("enviarResetPassword (sin envío)", { code: (e && e.code) || "error" });
+  }
+  return { ok: true };
+});
+
+// ── Confirmar verificación de correo (callable, tras verificar) ──
+// El sitio la llama al iniciar sesión cuando el usuario YA verificó su
+// correo pero su doc aún no lo refleja. El servidor comprueba el estado
+// real en Auth (no se fía del cliente), marca el doc como verificado y
+// envía la bienvenida con el código de regalo (una sola vez).
+exports.confirmarEmail = onCall({ region: "us-east1", secrets: [BREVO_API_KEY] }, async (request) => {
+  if (!request.auth) {
+    throw new HttpsError("unauthenticated", "Inicia sesión para confirmar tu correo.");
+  }
+  const uid = request.auth.uid;
+  const userRecord = await getAuth().getUser(uid);
+  if (!userRecord.emailVerified) return { verified: false };
+
+  const ref = db.doc(`users/${uid}`);
+  const snap = await ref.get();
+  if (!snap.exists) return { verified: true, noDoc: true };
+  const data = snap.data() || {};
+  if (data.emailVerified !== true) await ref.update({ emailVerified: true });
+  await enviarBienvenida(ref, uid, Object.assign({}, data, { emailVerified: true }), BREVO_API_KEY.value());
+  return { verified: true };
+});
+
+// ── Reenviar correo de verificación (callable) ───────────────────
+// Para el botón "Reenviar enlace" de la pantalla "Revisa tu correo" y
+// del login bloqueado. Respuesta neutra: no revela si el correo existe.
+exports.reenviarVerificacion = onCall({ region: "us-east1", secrets: [BREVO_API_KEY] }, async (request) => {
+  const email = String((request.data && request.data.email) || "").trim().toLowerCase();
+  const formatoOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+  if (!formatoOk) return { ok: true };
+  try {
+    const userRecord = await getAuth().getUserByEmail(email).catch(() => null);
+    if (userRecord && !userRecord.emailVerified) {
+      await enviarVerificacion(email, BREVO_API_KEY.value());
+      logger.info("verificación reenviada");
+    }
+  } catch (e) {
+    logger.info("reenviarVerificacion (sin envío)", { code: (e && e.code) || "error" });
   }
   return { ok: true };
 });

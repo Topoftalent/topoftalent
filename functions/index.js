@@ -21,6 +21,8 @@ exports.onUserCreated = notificaciones.onUserCreated;
 exports.onMemberActivated = notificaciones.onMemberActivated;
 exports.activarMembresia = notificaciones.activarMembresia;
 exports.enviarResetPassword = notificaciones.enviarResetPassword; // reset de contraseña con la marca
+exports.confirmarEmail = notificaciones.confirmarEmail;          // marca el doc verificado + bienvenida tras verificar
+exports.reenviarVerificacion = notificaciones.reenviarVerificacion; // reenvía el correo de verificación
 exports.baja = notificaciones.baja;                            // baja de 1 clic desde el pie del correo
 
 // Motor de engagement (programado, requiere Blaze).

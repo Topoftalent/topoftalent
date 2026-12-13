@@ -11,6 +11,7 @@ import {
   signOut,
   onAuthStateChanged,
   updateProfile,
+  reload,
   fetchSignInMethodsForEmail
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 
@@ -542,6 +543,19 @@ var HTML=`
       </div>
       <button class="tot-btn ghost" style="margin-top:10px" onclick="TotAuth.closeRegister()">Continuar sin membres&iacute;a</button>
     </div>
+    <!-- Step 5: Verifica tu correo -->
+    <div class="tot-section" id="reg-step5">
+      <div class="tot-success">
+        <div class="tot-success-icon">&#9993;</div>
+        <div class="tot-success-title">Revisa tu correo</div>
+        <div class="tot-success-sub">Te enviamos un enlace de verificaci&oacute;n a:</div>
+      </div>
+      <div class="tot-output"><div class="tot-output-val" id="verify-email-val" style="font-size:15px;word-break:break-all">&ndash;</div></div>
+      <p style="font-size:13px;line-height:1.7;color:rgba(255,255,255,.55);margin:16px 2px 0;text-align:center">&Aacute;brelo para activar tu cuenta y recibir tu n&uacute;mero de fan y tu c&oacute;digo de 2 meses gratis. Si no lo ves, revisa la carpeta de spam o correo no deseado.</p>
+      <button class="tot-btn" style="margin-top:18px" id="verify-resend-btn" onclick="TotAuth.reenviarVerificacion('verify-resend-btn','verify-resend-msg')">Reenviar enlace</button>
+      <div class="tot-err" id="verify-resend-msg" style="color:#4cff91"></div>
+      <button class="tot-btn ghost" style="margin-top:10px" onclick="TotAuth.closeRegister()">Cerrar</button>
+    </div>
   </div>
 </div>
 </div>
@@ -572,6 +586,8 @@ var HTML=`
     <div class="tot-input-group"><i class="iico">🔒</i><input class="tot-input" id="log-pwd" type="password" placeholder="Tu contraseña"><button class="ieye" onclick="TotAuth.togglePwd('log-pwd',this)" type="button">👁</button></div>
     <div class="tot-err" id="log-err">Email o contraseña incorrectos</div>
     <button class="tot-btn" onclick="TotAuth.submitLogin()">Iniciar Sesión →</button>
+    <button type="button" id="log-resend-btn" onclick="TotAuth.reenviarVerificacion('log-resend-btn','log-resend-msg')" style="display:none;background:none;border:none;color:rgba(200,108,255,.85);font-family:inherit;font-size:12px;letter-spacing:.02em;margin-top:12px;width:100%;text-align:center;cursor:none!important">Reenviar enlace de verificación</button>
+    <div class="tot-err" id="log-resend-msg" style="color:#4cff91"></div>
     <button type="button" onclick="TotAuth.resetPassword()" style="background:none;border:none;color:rgba(200,108,255,.85);font-family:inherit;font-size:12px;letter-spacing:.02em;margin-top:12px;display:block;width:100%;text-align:center;cursor:none!important">¿Olvidaste tu contraseña?</button>
     <button class="tot-btn ghost" onclick="TotAuth.closeLogin();TotAuth.openRegister()" style="margin-top:10px">¿No tienes cuenta? Regístrate</button>
   </div>
@@ -681,6 +697,7 @@ var maxDate = new Date().toISOString().split('T')[0];
 
 var _regProvider = null;
 var _pendingUser = {};
+var _verifyEmail = ''; // correo pendiente de verificar (pantalla "Revisa tu correo")
 
 // ── FIREBASE AUTH STATE LISTENER ─────────────────────────────────
 onAuthStateChanged(auth, async function(fbUser) {
@@ -732,9 +749,9 @@ window.TotAuth = {
     document.getElementById('tc-btn').style.opacity = '.4';
   },
   _showRegStep: function(n) {
-    ['reg-step1','reg-step2','reg-step2b','reg-step3','reg-step4'].forEach(function(id){ var el=document.getElementById(id); if(el) el.classList.remove('active'); });
+    ['reg-step1','reg-step2','reg-step2b','reg-step3','reg-step4','reg-step5'].forEach(function(id){ var el=document.getElementById(id); if(el) el.classList.remove('active'); });
     for (var s=1; s<=4; s++) { var b=document.getElementById('reg-s'+s); if(!b) continue; b.classList.remove('active','done'); if(s<n) b.classList.add('done'); else if(s===n) b.classList.add('active'); }
-    var titles = {1:['Crear Cuenta','Únete a la comunidad'],2:['Tu información','Completa tu perfil'],3:['Términos','Último paso'],4:['¡Listo!','Cuenta creada']};
+    var titles = {1:['Crear Cuenta','Únete a la comunidad'],2:['Tu información','Completa tu perfil'],3:['Términos','Último paso'],4:['¡Listo!','Cuenta creada'],5:['Revisa tu correo','Verifica tu cuenta']};
     var t = titles[n] || titles[1];
     document.getElementById('reg-title').textContent = t[0];
     document.getElementById('reg-sub').textContent = t[1];
@@ -876,21 +893,41 @@ window.TotAuth = {
         ? { voto:true, posicion:true, hitos:true, novedades:true, semanal:true, eventos:true, comunidad:false }
         : { voto:false, posicion:false, hitos:false, novedades:false, semanal:false, eventos:false, comunidad:false };
       // Timestamps reales (para lógica de notificaciones: inactividad, 8h, etc.)
+      // Google llega ya verificado por el proveedor; el registro por correo
+      // nace sin verificar y debe confirmar antes de usar la cuenta.
+      var verificado = !!fbUser.emailVerified;
       var writeData = Object.assign({}, userData, {
         createdAtTS: serverTimestamp(),
         lastActivityAt: serverTimestamp(),
         hasVoted: false,
+        emailVerified: verificado,
         prefs: prefs
       });
       await saveUserDoc(fbUser.uid, writeData);
-      window._totCurrentUser = userData;
-      document.getElementById('out-fan-val').textContent = userData.fanNum;
-      document.getElementById('out-user-val').textContent = '@' + userData.username;
-      document.getElementById('out-date-val').textContent = userData.createdAt;
-      TotAuth._showRegStep(4);
-      document.getElementById('reg-step4').classList.add('active');
-      TotAuth._updateBtn();
-      setTimeout(function(){ TotAuth.showToast('Hola, @' + userData.username + '!'); }, 400);
+
+      if (!verificado) {
+        // BLOQUEO TOTAL: no damos sesión ni mostramos nº de fan / regalo hasta
+        // verificar. El doc recién creado dispara el correo de verificación
+        // (onUserCreated). Cerramos la sesión y mostramos "Revisa tu correo".
+        _verifyEmail = userData.email;
+        await signOut(auth);
+        var vEl = document.getElementById('verify-email-val');
+        if (vEl) vEl.textContent = userData.email;
+        var vMsg = document.getElementById('verify-resend-msg');
+        if (vMsg) { vMsg.textContent = ''; vMsg.classList.remove('show'); }
+        TotAuth._showRegStep(5);
+        document.getElementById('reg-step5').classList.add('active');
+        TotAuth._updateBtn();
+      } else {
+        window._totCurrentUser = userData;
+        document.getElementById('out-fan-val').textContent = userData.fanNum;
+        document.getElementById('out-user-val').textContent = '@' + userData.username;
+        document.getElementById('out-date-val').textContent = userData.createdAt;
+        TotAuth._showRegStep(4);
+        document.getElementById('reg-step4').classList.add('active');
+        TotAuth._updateBtn();
+        setTimeout(function(){ TotAuth.showToast('Hola, @' + userData.username + '!'); }, 400);
+      }
     } catch(e) {
       console.error(e);
       var dup = (e.code === 'auth/email-already-in-use');
@@ -920,7 +957,9 @@ window.TotAuth = {
     document.getElementById('tot-dropdown').classList.remove('open');
     document.getElementById('log-email').value = '';
     document.getElementById('log-pwd').value = '';
-    document.getElementById('log-err').classList.remove('show');
+    var _le = document.getElementById('log-err'); _le.textContent = 'Email o contraseña incorrectos'; _le.classList.remove('show');
+    var _lrb = document.getElementById('log-resend-btn'); if (_lrb) _lrb.style.display = 'none';
+    var _lrm = document.getElementById('log-resend-msg'); if (_lrm) { _lrm.textContent = ''; _lrm.classList.remove('show'); }
     document.getElementById('tot-log-backdrop').classList.add('open');
     document.body.style.overflow = 'hidden';
   },
@@ -955,17 +994,64 @@ window.TotAuth = {
     var errEl  = document.getElementById('log-err');
     var btn    = document.querySelector('#tot-log-backdrop .tot-btn');
     if (btn) { btn.innerHTML = '<span class="tot-spinner"></span> Entrando…'; btn.disabled = true; }
+    // Oculta el aviso de reenvío de intentos anteriores.
+    var resendBtn = document.getElementById('log-resend-btn');
+    var resendMsg = document.getElementById('log-resend-msg');
+    if (resendBtn) resendBtn.style.display = 'none';
+    if (resendMsg) { resendMsg.textContent = ''; resendMsg.classList.remove('show'); }
     try {
       var cred = await signInWithEmailAndPassword(auth, email, pwd);
+      // Refresca el estado del usuario por si acaba de verificar en otra pestaña.
+      try { await reload(cred.user); } catch (_) {}
+
+      // BLOQUEO TOTAL: sin correo verificado no se entra. Cerramos la sesión
+      // y ofrecemos reenviar el enlace.
+      if (!cred.user.emailVerified) {
+        _verifyEmail = email;
+        await signOut(auth);
+        errEl.textContent = 'Verifica tu correo para entrar. Te enviamos un enlace al registrarte.';
+        errEl.classList.add('show');
+        if (resendBtn) resendBtn.style.display = 'block';
+        if (btn) { btn.innerHTML = 'Iniciar Sesión →'; btn.disabled = false; }
+        return;
+      }
+
       var userDoc = await getUserDoc(cred.user.uid);
+      // Si el correo ya está verificado pero el doc aún no lo refleja, lo
+      // confirmamos en el servidor (marca el doc + envía la bienvenida + regalo).
+      if (!userDoc || userDoc.emailVerified !== true) {
+        try {
+          var conf = httpsCallable(getFunctions(getApp(), 'us-east1'), 'confirmarEmail');
+          await conf({});
+          userDoc = await getUserDoc(cred.user.uid); // relee con el flag actualizado
+        } catch (e2) { console.warn('confirmarEmail:', e2); }
+      }
       window._totCurrentUser = userDoc || { uid: cred.user.uid, email: email };
       saveUserDoc(cred.user.uid, { lastActivityAt: serverTimestamp() }); // actividad
       TotAuth.closeLogin(); TotAuth._updateBtn();
       TotAuth.showToast('Hola, @' + (userDoc && userDoc.username ? userDoc.username : email) + '!');
     } catch(e) {
+      errEl.textContent = 'Email o contraseña incorrectos';
       errEl.classList.add('show');
       if (btn) { btn.innerHTML = 'Iniciar Sesión →'; btn.disabled = false; }
     }
+  },
+
+  // Reenvía el correo de verificación (callable neutro). btnId/msgId
+  // identifican el botón a deshabilitar y dónde mostrar la confirmación.
+  reenviarVerificacion: async function(btnId, msgId) {
+    var email = _verifyEmail || (document.getElementById('log-email') ? document.getElementById('log-email').value.trim() : '');
+    var msg = msgId ? document.getElementById(msgId) : null;
+    var btn = btnId ? document.getElementById(btnId) : null;
+    if (!isValidEmail(email)) { if (msg) { msg.style.color = '#ff6b6b'; msg.textContent = 'Escribe tu correo arriba.'; msg.classList.add('show'); } return; }
+    var original = btn ? btn.innerHTML : '';
+    if (btn) { btn.disabled = true; btn.innerHTML = 'Enviando…'; }
+    try {
+      var call = httpsCallable(getFunctions(getApp(), 'us-east1'), 'reenviarVerificacion');
+      await call({ email: email });
+    } catch (e) { console.warn('reenviarVerificacion:', e); }
+    if (btn) { btn.disabled = false; btn.innerHTML = original; }
+    if (msg) { msg.style.color = '#4cff91'; msg.textContent = 'Listo. Revisa tu correo (y la carpeta de spam).'; msg.classList.add('show'); }
   },
 
   // Restablecer contraseña: envía el correo de reset de Firebase.
