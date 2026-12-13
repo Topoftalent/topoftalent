@@ -97,8 +97,8 @@
         <div class="chip none">Sin envíos masivos</div>
       </div>
       <div class="band you">
-        <p class="band-label">Tú preparas</p>
-        <div class="chip prep"><b>Revisar y dejar listo</b><small>Nuevo talento, eventos y contenido de la semana, listos para publicar.</small></div>
+        <p class="band-label">Tú</p>
+        <div class="chip none">Sin tareas fijas</div>
       </div>
     </div>
 
@@ -107,11 +107,11 @@
       <h3>Martes</h3>
       <div class="band">
         <p class="band-label">Automático (Sistema)</p>
-        <div class="chip voto"><b>Invitación a votar</b><small>Solo a quien nunca votó. Dirigido, no masivo.</small></div>
+        <div class="chip voto"><b>Tú decides quién llega al TOP</b><small>Invitación a votar, solo a quien aún no vota.</small></div>
       </div>
       <div class="band you">
-        <p class="band-label">Tú publicas</p>
-        <div class="chip talento"><b>Nuevo talento (Otros Talentos)</b><small>Al agregarlo sale "Dale la bienvenida a…" con foto.</small></div>
+        <p class="band-label">Tú</p>
+        <div class="chip none">Sin tareas fijas</div>
       </div>
     </div>
 
@@ -120,12 +120,11 @@
       <h3>Miércoles</h3>
       <div class="band">
         <p class="band-label">Automático (Sistema)</p>
-        <div class="chip voto"><b>Fuera del Top Fans</b><small>Solo a quien perdió su puesto.</small></div>
-        <div class="chip voto"><b>Inactividad</b><small>Solo a quien lleva días sin votar.</small></div>
+        <div class="chip voto"><b>El ranking se movió sin ti</b><small>Solo a quien lleva 1 semana sin actividad.</small></div>
       </div>
       <div class="band you">
-        <p class="band-label">Tú publicas</p>
-        <div class="chip none">Nada</div>
+        <p class="band-label">Tú</p>
+        <div class="chip none">Sin tareas fijas</div>
       </div>
     </div>
 
@@ -134,11 +133,11 @@
       <h3>Jueves</h3>
       <div class="band">
         <p class="band-label">Automático (Sistema)</p>
-        <div class="chip voto"><b>Invitación a votar</b><small>Segundo recordatorio a quien no votó.</small></div>
+        <div class="chip voto"><b>Tú decides quién llega al TOP</b><small>Segundo recordatorio a quien no votó.</small></div>
       </div>
       <div class="band you">
-        <p class="band-label">Tú publicas</p>
-        <div class="chip eventos"><b>Actualización de eventos</b><small>Un solo correo con los 7 eventos de la agenda.</small></div>
+        <p class="band-label">Tú</p>
+        <div class="chip none">Sin tareas fijas</div>
       </div>
     </div>
 
@@ -147,11 +146,11 @@
       <h3>Viernes</h3>
       <div class="band">
         <p class="band-label">Automático (Sistema)</p>
-        <div class="chip none">Sin envíos masivos</div>
+        <div class="chip resumen"><b>Resumen semanal</b><small>Masivo, 11:00. TOP 7 + tu artista #1 + tu puesto + comunidad, en un correo.</small></div>
       </div>
       <div class="band you">
-        <p class="band-label">Tú publicas</p>
-        <div class="chip none">Día libre de publicación</div>
+        <p class="band-label">Tú</p>
+        <div class="chip none">Reservado: nada más este día</div>
       </div>
     </div>
 
@@ -160,11 +159,11 @@
       <h3>Sábado</h3>
       <div class="band">
         <p class="band-label">Automático (Sistema)</p>
-        <div class="chip resumen"><b>Resumen TOP 7</b><small>Correo masivo a todos los miembros. 11:00.</small></div>
+        <div class="chip none">Sin envíos masivos</div>
       </div>
       <div class="band you">
-        <p class="band-label">Tú publicas</p>
-        <div class="chip none">Reservado: nada más este día</div>
+        <p class="band-label">Tú</p>
+        <div class="chip none">Nada</div>
       </div>
     </div>
 
@@ -176,7 +175,7 @@
         <div class="chip none">Descanso</div>
       </div>
       <div class="band you">
-        <p class="band-label">Tú publicas</p>
+        <p class="band-label">Tú</p>
         <div class="chip none">Nada</div>
       </div>
     </div>
@@ -185,7 +184,30 @@
 
   <div class="daily">
     <b>Todos los días · 20:00</b>
-    <span>Recordatorio de voto (cada 8 h) a quien ya votó y puede volver a votar. Es automático y dirigido: nunca es un envío a toda la lista.</span>
+    <span>"Tu voto vuelve a contar" (una sola vez al reabrirse tus 8 h). Y "Te superaron en el Top Fans", automática cualquier día con tope de 1 vez al día. Ambas dirigidas: nunca a toda la lista.</span>
+  </div>
+
+  <h2 class="sec">Ciclo mensual</h2>
+  <div class="week" style="grid-template-columns:1fr 1fr">
+    <div class="day">
+      <h3>Día 1 del mes · 11:00</h3>
+      <div class="band">
+        <p class="band-label">Automático (Sistema)</p>
+        <div class="chip eventos"><b>Nuevo contenido del mes</b><small>Masivo: eventos del mes + comunidad activa, con botones que redirigen.</small></div>
+      </div>
+    </div>
+    <div class="day">
+      <h3>Fin de mes · 29/30/31</h3>
+      <div class="band you" style="margin-top:0;border-top:none">
+        <p class="band-label">Tú preparas (importante)</p>
+        <div class="chip prep"><b>Actualizar contenido</b><small>Cargar los eventos de los meses siguientes y revisar comentarios. El correo del día 1 sale con esto.</small></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="daily" style="background:linear-gradient(90deg, rgba(56,217,196,.14), rgba(56,217,196,.04));border-left-color:var(--c-talento)">
+    <b>Cuando publiques un Otro Talento</b>
+    <span>Sale "Dale la bienvenida a…" con el nombre, el @ del talento y botón a su ficha. No tiene día fijo: sale al publicarlo.</span>
   </div>
 
   <h2 class="sec">Leyenda y reglas</h2>
@@ -194,34 +216,34 @@
     <div class="card">
       <h4>Tipos de notificación</h4>
       <div class="legend">
-        <div class="lg"><span class="sw" style="background:var(--c-prep)"></span><div><b>Preparación</b><small>Trabajo interno, sin correo. Dejar todo listo (lunes).</small></div></div>
-        <div class="lg"><span class="sw" style="background:var(--c-voto)"></span><div><b>Engagement de voto (automático, dirigido)</b><small>Invitar a votar, fuera del Top Fans, inactividad, recordatorio 8 h. Solo a quien aplica.</small></div></div>
-        <div class="lg"><span class="sw" style="background:var(--c-talento)"></span><div><b>Nuevo talento (masivo)</b><small>Sale solo al agregar un Otro Talento. Martes.</small></div></div>
-        <div class="lg"><span class="sw" style="background:var(--c-eventos)"></span><div><b>Eventos (masivo)</b><small>Un correo al publicar la actualización de la agenda. Jueves.</small></div></div>
-        <div class="lg"><span class="sw" style="background:var(--c-resumen)"></span><div><b>Resumen TOP 7 (masivo)</b><small>Automático cada sábado a todos los miembros.</small></div></div>
-        <div class="lg"><span class="sw" style="background:var(--c-realtime)"></span><div><b>Tiempo real</b><small>Hito #1 y comunidad (comentarios): salen cuando ocurren, sin día fijo.</small></div></div>
+        <div class="lg"><span class="sw" style="background:var(--c-prep)"></span><div><b>Preparación (fin de mes)</b><small>Trabajo interno, sin correo. Actualizar eventos y revisar comentarios.</small></div></div>
+        <div class="lg"><span class="sw" style="background:var(--c-voto)"></span><div><b>Engagement de voto (automático, dirigido)</b><small>Invitar a votar (mar/jue), inactividad (mié), recordatorio 8 h, "te superaron". Solo a quien aplica.</small></div></div>
+        <div class="lg"><span class="sw" style="background:var(--c-resumen)"></span><div><b>Resumen semanal (masivo)</b><small>Viernes 11:00. Fusiona TOP 7 + tu #1 + tu puesto + comunidad.</small></div></div>
+        <div class="lg"><span class="sw" style="background:var(--c-eventos)"></span><div><b>Contenido mensual (masivo)</b><small>Día 1, 11:00. Eventos del mes + comunidad activa.</small></div></div>
+        <div class="lg"><span class="sw" style="background:var(--c-talento)"></span><div><b>Novedades (masivo)</b><small>Al publicar un Otro Talento: bienvenida con nombre, @ y ficha.</small></div></div>
+        <div class="lg"><span class="sw" style="background:var(--c-realtime)"></span><div><b>Cuenta y seguridad (siempre)</b><small>Bienvenida, miembro y reset de contraseña. No dependen de ningún toggle.</small></div></div>
       </div>
     </div>
 
     <div class="card">
       <h4>Por qué esta cadencia</h4>
       <ul class="rules">
-        <li><b>Masivos separados.</b> Nuevo talento (martes) y eventos (jueves) van en días distintos para no mandar dos correos a toda la lista el mismo día.</li>
-        <li><b>Sábado reservado.</b> Ese día sale el Resumen TOP 7 a todos; no se publica nada más para no chocar.</li>
-        <li><b>El voto es dirigido.</b> Los correos azules llegan solo a quien aplica (no votó, perdió puesto, está inactivo), así que no son spam aunque sean a diario.</li>
-        <li><b>Preparar ≠ publicar.</b> El lunes se arma todo; se publica el día asignado para que el correo salga con contenido real.</li>
+        <li><b>Un resumen fuerte, no muchos sueltos.</b> El viernes fusiona TOP 7, tu artista #1, tu puesto y la comunidad en un solo correo para no saturar.</li>
+        <li><b>Contenido mensual.</b> A fin de mes se actualiza; el correo de contenido nuevo sale el día 1. Menos ruido, más valor.</li>
+        <li><b>El voto es dirigido.</b> Los correos azules llegan solo a quien aplica (no votó, inactivo, lo superaron), así que no son spam aunque sean frecuentes.</li>
+        <li><b>Antispam.</b> "Tu voto vuelve a contar" una vez por ciclo de 8 h; "te superaron" máx 1 vez al día. Black Sessions pausado; comunidad suelta retirada (va en el resumen).</li>
       </ul>
     </div>
 
   </div>
 
   <div class="golden">
-    <b>Regla de oro:</b> máximo <b>un correo masivo por día</b> a un mismo usuario. Las notificaciones tienen ritmo constante, pero nunca saturan.
+    <b>Regla de oro:</b> máximo <b>un correo masivo por día</b> a un mismo usuario. El resumen del viernes y el contenido del día 1 son los únicos masivos; el resto es dirigido o de cuenta.
   </div>
 
   <footer class="doc">
-    <span>Top of Talent · Documento interno de operación de notificaciones</span>
-    <span>Complemento de Notificaciones-Prelanzamiento.pdf</span>
+    <span>Top of Talent · Documento interno de operación de notificaciones · actualizado dic 2026</span>
+    <span>Complemento de Modelos-Correos-Notificaciones.pdf</span>
   </footer>
 
 </div>
