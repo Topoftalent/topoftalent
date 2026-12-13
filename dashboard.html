@@ -179,6 +179,9 @@ button.lnk{cursor:none;font-family:'JetBrains Mono',monospace}
 .cal-day.clk:hover{border-color:rgba(200,108,255,.45);background:rgba(200,108,255,.08)}
 .cal-day.sel{border-color:#c86cff;background:rgba(200,108,255,.18);color:#fff;box-shadow:inset 0 0 0 1px rgba(200,108,255,.5)}
 .cal-day.today .cal-num{color:#c86cff;font-weight:700}
+.cal-day.imp{background:rgba(6,78,59,.5);border-color:rgba(16,185,129,.5);color:#34d399}
+.cal-day.imp .cal-num{color:#6ee7b7;font-weight:700}
+.cal-chk{position:absolute;top:4px;right:5px;color:#10b981;font-size:11px;line-height:1}
 .cal-dots{position:absolute;bottom:5px;left:0;right:0;display:flex;gap:3px;justify-content:center}
 .cal-dot{width:5px;height:5px;border-radius:50%}
 .cal-dot.a{background:#c86cff}
@@ -191,7 +194,7 @@ button.lnk{cursor:none;font-family:'JetBrains Mono',monospace}
 .cal-panel h3{font-size:18px;font-weight:700;margin-bottom:16px;text-transform:capitalize}
 .cal-grp{margin-bottom:16px}
 .cal-grp .lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:7px}
-.cal-grp .lbl.a{color:#c86cff}.cal-grp .lbl.t{color:#ffcf99}
+.cal-grp .lbl.a{color:#c86cff}.cal-grp .lbl.t{color:#34d399}
 .cal-grp .lbl::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
 .cal-item{font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.55;color:rgba(255,255,255,.82);padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);margin-bottom:6px}
 .cal-item b{color:#fff;font-weight:500}
@@ -248,7 +251,7 @@ button.lnk{cursor:none;font-family:'JetBrains Mono',monospace}
     <section class="view" data-view="calendario">
       <div class="dept-eyebrow">Herramienta</div>
       <h1>Calendario de notificaciones</h1>
-      <p class="dept-intro">De diciembre 2026 a mayo 2027. Selecciona una fecha para ver qué correos salen ese día y qué debes preparar. Morado = envío automático · Ámbar = acción que debes hacer.</p>
+      <p class="dept-intro">Ventana de 6 meses que avanza sola: cuando termina un mes, aparece el siguiente automáticamente. Selecciona una fecha para ver qué correos salen ese día y qué debes preparar. Morado = envío automático · Verde = actualización importante.</p>
       <div class="cal-wrap">
         <div>
           <div class="cal-head">
@@ -257,7 +260,7 @@ button.lnk{cursor:none;font-family:'JetBrains Mono',monospace}
           </div>
           <div class="cal-dows"><div class="cal-dow">Lun</div><div class="cal-dow">Mar</div><div class="cal-dow">Mié</div><div class="cal-dow">Jue</div><div class="cal-dow">Vie</div><div class="cal-dow">Sáb</div><div class="cal-dow">Dom</div></div>
           <div class="cal-days" id="calDays"></div>
-          <div class="cal-legend"><span><i style="background:#c86cff"></i>Envío automático</span><span><i style="background:#ffcf99"></i>Acción a preparar</span></div>
+          <div class="cal-legend"><span><i style="background:#c86cff"></i>Envío automático</span><span><i style="background:#34d399"></i>Actualización importante</span></div>
         </div>
         <div class="cal-panel" id="calPanel"></div>
       </div>
@@ -411,8 +414,14 @@ navov.onclick=closeNav;
 buildDepts();
 
 // ── Calendario de notificaciones (dic 2026 → may 2027) ──
-var CAL_MIN={y:2026,m:11}, CAL_MAX={y:2027,m:4};
-var calState={y:2026,m:11}, calSel=null;
+// Ventana rodante de 6 meses: arranca en el mes actual y avanza sola.
+// Cuando termina un mes (ej. diciembre), al abrir el panel ya aparece el
+// siguiente al final (ej. junio), sin tocar el código.
+var _hoy=new Date();
+var CAL_MIN={y:_hoy.getFullYear(), m:_hoy.getMonth()};
+var _max=new Date(_hoy.getFullYear(), _hoy.getMonth()+5, 1);
+var CAL_MAX={y:_max.getFullYear(), m:_max.getMonth()};
+var calState={y:CAL_MIN.y, m:CAL_MIN.m}, calSel=null;
 var MESES=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 var DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
 function calCmp(a,b){ return a.y!==b.y ? a.y-b.y : a.m-b.m; }
@@ -462,11 +471,12 @@ function calRender(){
     var t=calTasks(dt);
     var dots='';
     if(t.auto.length) dots+='<span class="cal-dot a"></span>';
-    if(t.tareas.length) dots+='<span class="cal-dot t"></span>';
     var cls='cal-day clk';
+    if(t.tareas.length) cls+=' imp';
     if(today.getTime()===dt.getTime()) cls+=' today';
     if(calSel && calSel.getTime()===dt.getTime()) cls+=' sel';
-    html+='<div class="'+cls+'" data-d="'+dnum+'"><span class="cal-num">'+dnum+'</span><span class="cal-dots">'+dots+'</span></div>';
+    var chk = t.tareas.length ? '<span class="cal-chk">&#10003;</span>' : '';
+    html+='<div class="'+cls+'" data-d="'+dnum+'"><span class="cal-num">'+dnum+'</span>'+chk+'<span class="cal-dots">'+dots+'</span></div>';
   }
   days.innerHTML=html;
   days.querySelectorAll('.cal-day.clk').forEach(function(c){
