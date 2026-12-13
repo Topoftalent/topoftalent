@@ -639,7 +639,8 @@ window.addEventListener('tot-auth-change', updateInicioAuth);
 #ffpop .ffcover::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;mix-blend-mode:overlay;opacity:.10;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .55 0'/></filter><rect width='160' height='160' filter='url(%23n)'/></svg>")}
 #ffpop .ffsheen{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(100deg,transparent 22%,rgba(240,225,255,var(--fl,0)) 50%,transparent 78%),radial-gradient(60% 46% at var(--lx,50%) var(--ly,38%),rgba(228,205,255,.26),rgba(228,205,255,.06) 46%,transparent 70%)}
 #ffpop .ffspine{position:absolute;left:0;top:0;bottom:0;width:7%;border-radius:3px 0 0 3px;pointer-events:none;background:linear-gradient(90deg,rgba(248,244,255,.9),rgba(214,190,245,.55) 32%,rgba(240,232,252,.7) 36%,rgba(190,150,235,.4) 64%,rgba(234,222,250,.55) 68%,rgba(160,120,220,.32));box-shadow:inset 1px 0 0 rgba(252,250,255,.8),-10px 0 26px -12px rgba(210,180,250,.4)}
-#ffpop .ffface{position:absolute;inset:0;padding:11% 10% 7%;display:flex;flex-direction:column}
+#ffpop .ffface{position:absolute;inset:0;padding:11% 10% 7%;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#ffpop .ffface::-webkit-scrollbar{display:none}
 #ffpop .fftitle{font-family:'Archivo Black','Arial Black',Helvetica,Arial,sans-serif;font-weight:400;font-size:clamp(26px,5.6vh,52px);letter-spacing:-.01em;text-transform:uppercase;color:#f6f1ff;line-height:.94;opacity:0;transform:translateY(8px);transition:opacity .6s ease,transform .6s ease}
 #ffpop .ffkicker{margin-top:10px;font-family:'Archivo Black','Arial Black',Helvetica,Arial,sans-serif;font-weight:400;font-size:clamp(10px,1.75vh,13px);letter-spacing:.14em;text-transform:uppercase;color:rgba(230,210,255,.72);opacity:0;transition:opacity .6s ease .15s}
 #ffpop.ffready .fftitle{opacity:1;transform:none}
@@ -656,6 +657,15 @@ window.addEventListener('tot-auth-change', updateInicioAuth);
 @keyframes ff-pdGlow{0%,100%{color:#f2ecff;text-shadow:0 0 8px rgba(200,108,255,.45)}50%{color:#cf9bff;text-shadow:0 0 16px rgba(200,108,255,.95),0 0 30px rgba(255,255,255,.35)}}
 #ffpop .ffclip{position:absolute;z-index:5;top:-6.5%;left:31%;width:3.8%;height:18%;filter:drop-shadow(0 3px 4px rgba(0,0,0,.55));animation:ff-rclip .5s ease both;animation-delay:.76s}
 .hero-title.ffhit{filter:brightness(1.1);text-shadow:0 0 42px rgba(200,108,255,.55);transition:filter .9s ease,text-shadow .9s ease}
+@media (max-width:600px){
+  #ffpop .ffface{padding:10% 9% 8%}
+  #ffpop .fftitle{font-size:clamp(24px,8.5vw,40px)}
+  #ffpop .ffkicker{font-size:11px;margin-top:8px}
+  #ffpop .ffletter{font-size:clamp(9.5px,2.9vw,12px);line-height:1.5;margin-top:10px}
+  #ffpop .ffletter p{margin:0 0 .6em}
+  #ffpop .ffsign{margin-top:8px}
+  #ffpop .ffps{margin-top:14px;padding-top:12px}
+}
 @media (prefers-reduced-motion:reduce){
   #ffpop .fftitle,#ffpop .ffkicker{opacity:1;transform:none;transition:none}
   #ffpop .ffsign{opacity:1;transform:none;transition:none}
@@ -721,8 +731,10 @@ window.addEventListener('tot-auth-change', updateInicioAuth);
       sheen=pop.querySelector('.ffsheen'),
       scrim=pop.querySelector('.ffscrim'),
       letterEl=pop.querySelector('.ffletter'),
+      faceEl=pop.querySelector('.ffface'),
       signEl=pop.querySelector('.ffsign'),
       psEl=pop.querySelector('.ffps');
+  function ffToBottom(){ if(faceEl) faceEl.scrollTop=faceEl.scrollHeight; }
 
   /* Tilt 3D de la carpeta siguiendo el puntero */
   (function(){
@@ -757,7 +769,7 @@ window.addEventListener('tot-auth-change', updateInicioAuth);
       "Hecho con todo el cariño, para que por fin lo tengan ustedes. Estamos para escuchar sus opiniones y comentarios.",
       "Nos vemos pronto con más sorpresas. Mucho amor y rock n' roll."
     ];
-    function endSeq(){ signEl.classList.add('show'); setTimeout(function(){ psEl.classList.add('show'); }, 750); }
+    function endSeq(){ signEl.classList.add('show'); ffToBottom(); setTimeout(function(){ psEl.classList.add('show'); ffToBottom(); }, 750); }
     function speed(ch){ if(ch==='.'||ch==='!'||ch==='?') return 150; if(ch===','||ch===';'||ch===':') return 80; return 5+Math.random()*8; }
     function run(){
       pop.classList.add('ffready');
@@ -770,8 +782,8 @@ window.addEventListener('tot-auth-change', updateInicioAuth);
         p.appendChild(span); p.appendChild(caret); letterEl.appendChild(p);
         var txt=PARRAFOS[pi], ci=0;
         (function ch(){
-          if(ci<txt.length){ var c=txt.charAt(ci++); span.textContent+=c; setTimeout(ch, speed(c)); }
-          else { if(caret.parentNode) caret.parentNode.removeChild(caret); pi++; setTimeout(nextPara, 260); }
+          if(ci<txt.length){ var c=txt.charAt(ci++); span.textContent+=c; ffToBottom(); setTimeout(ch, speed(c)); }
+          else { if(caret.parentNode) caret.parentNode.removeChild(caret); pi++; ffToBottom(); setTimeout(nextPara, 260); }
         })();
       }
       nextPara();
