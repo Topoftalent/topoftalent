@@ -269,8 +269,9 @@ var DEPTS={
     ]},
   marketing:{label:'Marketing',intro:'Calendario de notificaciones, mensajes de contacto y recursos de campaña. El calendario y los avisos están publicados; los mensajes y contactos son locales.',
     docs:[
+      {k:'Modelos de correo (vigentes)',d:'Mapa de notificaciones, los textos vigentes y las reglas. Reemplaza al documento anterior.',s:'ok',lnk:'documentos/Modelos-Correos-Notificaciones.pdf'},
       {k:'Calendario de notificaciones (semanal)',d:'Qué preparar/publicar y cuándo sale cada alerta. Recurso oficial.',s:'ok',lnk:'documentos/Calendario-Notificaciones-Semanal.html'},
-      {k:'Notificaciones de prelanzamiento',d:'Reglas, días/horas y límites del sistema de correos (2 meses).',s:'ok',lnk:'documentos/Notificaciones-Prelanzamiento.pdf'},
+      {k:'Notificaciones de prelanzamiento (histórico)',d:'Modelo anterior del sistema de correos. Reemplazado por "Modelos de correo (vigentes)".',s:'ok',lnk:'documentos/Notificaciones-Prelanzamiento.pdf'},
       {k:'Mensajes de autorizaciones',d:'Plantillas de DM, correo y WhatsApp para pedir autorización. Confidencial.',s:'local',doc:'mkt-mensajes'},
       {k:'Contactos de autorizaciones',d:'Datos de contacto de los 20 talentos. Confidencial.',s:'local',doc:'mkt-contactos'},
       {k:'Links de perfil y firma',d:'Enlaces de perfil y firma por artista (los 20). Confidencial.',s:'local',doc:'mkt-links'},
@@ -356,7 +357,7 @@ buildDepts();
 </script>
 
 <script src="legal.js"></script>
-<script type="module" src="auth-firebase.js?v=12"></script>
+<script type="module" src="auth-firebase.js?v=13"></script>
 
 <script type="module">
 import { auth, db } from './firebase-config.js';

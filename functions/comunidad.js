@@ -148,7 +148,12 @@ exports.onNuevoOtroTalento = onDocumentCreated(
     const nombre = d.name || d.nombre || "un nuevo talento";
     const categoria = d.category || d.categoria || "";
     const foto = d.photo_url || d.foto || null;
+    // @ del talento: usa el primer campo disponible (handle/usuario/red social).
+    let arroba = d.arroba || d.handle || d.usuario || d.user || d.instagram || d.tiktok || "";
+    arroba = String(arroba).trim().replace(/^@+/, ""); // normaliza: sin @ inicial
     const detCat = categoria ? ` en <b style="color:#ffffff">${esc(categoria)}</b>` : "";
+    // Nombre + @ en una línea destacada dentro del correo.
+    const identidad = `<b style="color:#ffffff">${esc(nombre)}</b>${arroba ? ` <span style="color:#c86cff">@${esc(arroba)}</span>` : ""}`;
     const link = `${SITE}/ot-perfil.html?id=${encodeURIComponent(snap.id)}`;
 
     const r = await enviarAMiembros({
@@ -156,16 +161,16 @@ exports.onNuevoOtroTalento = onDocumentCreated(
       prefKey: "novedades",
       buildCorreo: (u) => ({
         to: u.email,
-        subject: `Dale la bienvenida a ${nombre}`,
+        subject: `Dale la bienvenida a ${nombre}${arroba ? ` (@${arroba})` : ""}`,
         preheader: "Un nuevo talento que no conoce límites.",
         titulo: `Dale la bienvenida a ${esc(nombre)}`,
-        cuerpoHtml: `Hay un nuevo nombre en Top of Talent. <b style="color:#ffffff">${esc(nombre)}</b> se suma a los talentos${detCat} que están cambiando las reglas: sin límites, demostrando que el talento ecuatoriano inspira y se reconoce dentro y fuera del país. Conócelo, descubre su historia y sé de los primeros en apoyarlo.`,
+        cuerpoHtml: `Hay un nuevo nombre en Top of Talent: ${identidad}. Se suma a los talentos${detCat} que están cambiando las reglas: sin límites, demostrando que el talento ecuatoriano inspira y se reconoce dentro y fuera del país. Conócelo, descubre su historia y sé de los primeros en apoyarlo.`,
         textoBoton: `Ver su ficha`,
         linkBoton: link,
         imagen: foto,
       }),
     });
-    logger.info("onNuevoOtroTalento", { id: snap.id, foto: !!foto, ...r });
+    logger.info("onNuevoOtroTalento", { id: snap.id, foto: !!foto, arroba: !!arroba, ...r });
   }
 );
 

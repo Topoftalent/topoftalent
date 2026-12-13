@@ -3,10 +3,12 @@
 //
 // UNA función diaria (20:00 Ecuador) que revisa Firestore y envía por
 // Brevo según el día de la semana y las condiciones de cada usuario:
-//   - Recordatorio de voto (8h)      · todos los días
+//   - Recordatorio de voto (8h)      · una sola vez al reabrirse las 8h
 //   - Invitación a votar (nunca votó)· martes y jueves
-//   - Quedaste fuera del Top Fans    · miércoles
-//   - Inactividad (solo si YA votó)  · miércoles
+//   - Quedaste fuera del Top Fans    · automático, máx 1 vez al día
+//   - Inactividad (solo si YA votó)  · miércoles, tras 1 semana sin actividad
+// El correo "tu artista es #1" ya NO vive aquí: se fusionó en el
+// resumen semanal del viernes (contenido.js).
 //
 // Respeta: preferencias (user.prefs.*, default ON), anti-repetición
 // (marcas en el doc del usuario) y solo miembros (isMember == true).
@@ -21,9 +23,10 @@ const SITE = noti.SITE;
 const db = getFirestore();
 
 const OCHO_HORAS_MS    = 8 * 3600 * 1000;
-const INACTIVIDAD_DIAS = 5;
+const INACTIVIDAD_DIAS = 7;   // 1 semana sin actividad (voto/comentario/ingreso)
 const REPETIR_INVITAR_DIAS = 4;
 const REPETIR_INACTIV_DIAS = 7;
+const REPETIR_FUERATOP_DIAS = 1; // "Te superaron": máx 1 aviso al día por persona
 const TOP_FANS_N = 10;
 
 const SLUGS = {
@@ -154,13 +157,15 @@ async function procesarEngagement({ apiKey, day, dryRun }) {
     }
   }
 
-  // C · Quedaste fuera del Top Fans · miércoles(3)
-  if (day === 3) {
+  // C · Quedaste fuera del Top Fans · automático (cualquier día, máx 1/día por persona)
+  // Con pocos usuarios el Top Fans cambia mucho; el cooldown evita cansar.
+  {
     const stateRef = db.doc("noti_state/topfans");
     const prevSnap = await stateRef.get();
     const prev = prevSnap.exists ? (prevSnap.data().porArtista || {}) : {};
     const nuevo = {};
     const userDe = {};
+    const avisadosFuera = new Set(); // tope dentro de la misma corrida
     usersSnap.forEach((d) => { const x = d.data(); x._ref = d.ref; userDe[d.id] = x; });
 
     for (const artistId of Object.keys(fansPorArtista)) {
@@ -172,6 +177,10 @@ async function procesarEngagement({ apiKey, day, dryRun }) {
       for (const uid of antes.filter((x) => !orden.includes(x))) {
         const user = userDe[uid];
         if (!user || !user.email || !prefOn(user, "posicion")) continue;
+        if (avisadosFuera.has(uid)) continue;                  // ya avisado en esta corrida
+        const ultFuera = msDe(user.fueraTopAt);
+        if (ultFuera && (ahora - ultFuera) < REPETIR_FUERATOP_DIAS * 86400000) continue; // cooldown 1 día
+        avisadosFuera.add(uid);
         const artista = artistaNombre[artistId] || "tu artista";
         await enviar("fueraTopFans", user, {
           to: user.email,
@@ -181,46 +190,14 @@ async function procesarEngagement({ apiKey, day, dryRun }) {
           cuerpoHtml: `Otro fan te pasó en el Top Fans de <b>${artista}</b>. El ranking es de quien lo pelea: con unos votos recuperas tu puesto y apuntas más arriba.`,
           textoBoton: "Recuperar mi puesto",
           linkBoton: linkArtista(artistId),
-        }, null);
+        }, { fueraTopAt: FieldValue.serverTimestamp() });
       }
     }
     if (!dryRun) tareas.push(stateRef.set({ porArtista: nuevo, updatedAt: FieldValue.serverTimestamp() }));
   }
 
-  // E · Logros y hitos: tu artista llegó al #1 (cualquier día) · pref "hitos"
-  {
-    const totales = {};
-    for (const aid of Object.keys(fansPorArtista)) {
-      totales[aid] = fansPorArtista[aid].reduce((s, f) => s + f.total, 0);
-    }
-    let top1 = null;
-    for (const aid of Object.keys(totales)) { if (!top1 || totales[aid] > totales[top1]) top1 = aid; }
-
-    const hitoRef = db.doc("noti_state/hito");
-    const hitoSnap = await hitoRef.get();
-    const prevTop1 = hitoSnap.exists ? hitoSnap.data().top1 : undefined;
-
-    // Solo notifica si hay un cambio real de #1 (no en la primera corrida).
-    if (top1 && prevTop1 !== undefined && top1 !== prevTop1) {
-      const artista = nombreArtista(top1, artistaNombre);
-      const fansIds = new Set((fansPorArtista[top1] || []).map((f) => f.uid));
-      for (const doc of usersSnap.docs) {
-        const u = doc.data();
-        if (!u.email || !fansIds.has(doc.id) || !prefOn(u, "hitos")) continue;
-        u._ref = doc.ref;
-        await enviar("hito", u, {
-          to: u.email,
-          subject: `${artista} es #1 gracias a fans como tú`,
-          preheader: "Ahora toca defender la cima.",
-          titulo: `${artista} está en el #1`,
-          cuerpoHtml: `Los votos de su comunidad llevaron a <b>${artista}</b> al #1 del ranking. La cima se mantiene votando: defiende el puesto y no dejes que lo bajen.`,
-          textoBoton: "Defender el #1",
-          linkBoton: linkArtista(top1),
-        }, null);
-      }
-    }
-    if (!dryRun && top1) tareas.push(hitoRef.set({ top1, updatedAt: FieldValue.serverTimestamp() }));
-  }
+  // Nota: "tu artista llegó al #1" se fusionó en el resumen semanal del viernes
+  // (contenido.js), junto con el TOP 7, tu puesto y la actividad de comunidad.
 
   if (!dryRun) await Promise.allSettled(tareas);
   return { enviados, report, errores, miembros: usersSnap.size, votos: votesSnap.size };

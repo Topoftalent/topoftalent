@@ -27,9 +27,10 @@ exports.baja = notificaciones.baja;                            // baja de 1 clic
 const engagement = require("./engagement");
 exports.engagementDiario = engagement.engagementDiario;
 
-// Contenido automático (resumen semanal combinado).
+// Contenido automático (resumen semanal + contenido mensual).
 const contenido = require("./contenido");
-exports.resumenSemanal = contenido.resumenSemanal;             // sábado 11:00 · TOP 7 + #1 en un correo
+exports.resumenSemanal = contenido.resumenSemanal;             // viernes 11:00 · TOP 7 + tu #1 + tu puesto + comunidad (personalizado)
+exports.nuevoContenidoMensual = contenido.nuevoContenidoMensual; // día 1 11:00 · nuevos eventos del mes + comunidad activa
 
 // Mantenimiento autónomo (programado): oculta eventos vencidos cada día 03:00. Sin correos.
 const limpiarEventos = require("./limpiarEventos");
@@ -38,10 +39,14 @@ exports.limpiarEventosVencidos = limpiarEventos.limpiarEventosVencidos;
 // Notificaciones de comunidad (triggers): conectan los toggles eventos,
 // novedades y comunidad con eventos reales de Firestore.
 const comunidad = require("./comunidad");
-exports.onEventosActualizados = comunidad.onEventosActualizados; // 1 aviso al publicar actualización de eventos
-exports.onNuevoOtroTalento = comunidad.onNuevoOtroTalento;    // novedades: nuevo Otro Talento
-exports.onBlackSessionsActivo = comunidad.onBlackSessionsActivo; // novedades: Black Sessions activo
-exports.onComentarioComunidad = comunidad.onComentarioComunidad; // comentario en perfil de talento
+exports.onEventosActualizados = comunidad.onEventosActualizados; // off-cycle: aviso al bumpear config/eventos (el flujo normal es mensual)
+exports.onNuevoOtroTalento = comunidad.onNuevoOtroTalento;    // novedades: nuevo Otro Talento (con nombre + @ + ficha)
+// Black Sessions: PAUSADO (no se despliega). La función sigue en comunidad.js
+// por si se reactiva más adelante; para reactivarla, volver a exportarla aquí.
+// exports.onBlackSessionsActivo = comunidad.onBlackSessionsActivo;
+// Comunidad "activa": FUSIONADO en el resumen semanal del viernes. El correo
+// suelto queda retirado para no duplicar. La función sigue en comunidad.js.
+// exports.onComentarioComunidad = comunidad.onComentarioComunidad;
 
 const autoriz = require("./autorizaciones");
 exports.onAutorizacion = autoriz.onAutorizacion;
