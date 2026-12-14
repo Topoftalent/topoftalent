@@ -19,6 +19,13 @@ service cloud.firestore {
             || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('isAdmin', false) == true);
     }
 
+    // Un usuario suspendido (bannedUntil en el futuro) no puede comentar.
+    // Si no tiene bannedUntil, el default es request.time → pasa siempre.
+    function notBanned() {
+      return request.auth != null
+        && request.time >= get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('bannedUntil', request.time);
+    }
+
     // ── USERS ────────────────────────────────────────────────────
     match /users/{userId} {
       allow read:   if isAdmin() || (request.auth != null && request.auth.uid == userId);
@@ -26,7 +33,8 @@ service cloud.firestore {
       // Users can update their own doc but NOT their membership/admin flags
       allow update: if request.auth != null && request.auth.uid == userId
                     && !('isMember' in request.resource.data.diff(resource.data).affectedKeys())
-                    && !('isAdmin'  in request.resource.data.diff(resource.data).affectedKeys());
+                    && !('isAdmin'  in request.resource.data.diff(resource.data).affectedKeys())
+                    && !('bannedUntil' in request.resource.data.diff(resource.data).affectedKeys());
       allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
@@ -66,6 +74,7 @@ service cloud.firestore {
     match /comments/{artistId}/list/{commentId} {
       allow read:   if true;
       allow create: if isMemberOrAdmin()
+                    && notBanned()
                     && request.resource.data.userId == request.auth.uid
                     && request.resource.data.text.size() <= 200;
       allow update: if false;

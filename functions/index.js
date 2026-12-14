@@ -10,7 +10,8 @@
 // ─────────────────────────────────────────────────────────────────
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { initializeApp } = require("firebase-admin/app");
-const { getFirestore } = require("firebase-admin/firestore");
+const { getFirestore, FieldValue } = require("firebase-admin/firestore");
+const { logger } = require("firebase-functions");
 
 initializeApp();
 const db = getFirestore();
@@ -92,5 +93,56 @@ exports.enforceCommentLimit = onDocumentCreated(
     if (overLimit) {
       await snap.ref.delete();
     }
+  }
+);
+
+// ── MODERACION: ban automatico por reportes ─────────────────────
+// Cuando 3 personas DISTINTAS reportan los comentarios de un usuario,
+// se suspende su cuenta 1 semana (bannedUntil). No apila baneos ni
+// toca admins. La expulsion se hace cumplir en reglas (comentar) y en
+// el cliente (login + comentar).
+const BAN_REPORTS = 3;
+const BAN_DURATION_MS = 7 * 24 * 60 * 60 * 1000; // 1 semana
+
+exports.onReportCreated = onDocumentCreated(
+  "reports/{reportId}",
+  async (event) => {
+    const snap = event.data;
+    if (!snap) return;
+    const r = snap.data() || {};
+    const reportedUserId = r.reportedUserId;
+    if (!reportedUserId) return; // reportes sin uid del autor no se pueden accionar
+
+    // Cuenta reporteros DISTINTOS contra este usuario.
+    const qs = await db
+      .collection("reports")
+      .where("reportedUserId", "==", reportedUserId)
+      .get();
+    const reporters = new Set();
+    qs.forEach((d) => {
+      const x = d.data() || {};
+      if (x.reportedBy) reporters.add(x.reportedBy);
+    });
+    if (reporters.size < BAN_REPORTS) return;
+
+    const userRef = db.doc(`users/${reportedUserId}`);
+    const userSnap = await userRef.get();
+    if (!userSnap.exists) return;
+    const u = userSnap.data() || {};
+    if (u.isAdmin === true) return; // nunca banear admins
+
+    const now = Date.now();
+    const existing = u.bannedUntil && u.bannedUntil.toMillis ? u.bannedUntil.toMillis() : 0;
+    if (existing > now) return; // ya esta baneado; no apilar
+
+    await userRef.update({
+      bannedUntil: new Date(now + BAN_DURATION_MS),
+      bannedAt: FieldValue.serverTimestamp(),
+      bannedReason: `${reporters.size} reportes`,
+    });
+    logger.info("usuario suspendido 1 semana por reportes", {
+      uid: reportedUserId,
+      reporters: reporters.size,
+    });
   }
 );

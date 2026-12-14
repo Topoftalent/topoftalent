@@ -11,7 +11,7 @@ import {
   setArtistScores as fbSetArtistScores,
   logAdminAction as fbLogAdminAction,
   getAdminLog as fbGetAdminLog
-} from './votes-firebase.js?v=6';
+} from './votes-firebase.js?v=7';
 
 // Admin confirmation: allowed signers + per-action passwords.
 // NOTE: these live in client JS and are readable in source — they are a
@@ -34,6 +34,23 @@ function getUser()     { return window._totCurrentUser || null; }
 function getIsMember() { var u = getUser(); return !!(u && (u.isMember || u.isAdmin)); }
 function getUsername() { var u = getUser(); return u ? ('@' + u.username) : null; }
 function getUid()      { var u = getUser(); return u ? u.uid : null; }
+function getFanNum()   { var u = getUser(); return (u && u.fanNum) || ''; }
+// Lee bannedUntil del usuario en milisegundos, tolerando Timestamp / Date / ISO.
+function banUntilMs(u) {
+  var b = u && u.bannedUntil;
+  if (!b) return 0;
+  if (typeof b === 'number') return b;
+  if (b.toMillis) return b.toMillis();
+  if (b.seconds)  return b.seconds * 1000;
+  var t = Date.parse(b); return isNaN(t) ? 0 : t;
+}
+function isBannedNow() { return banUntilMs(getUser()) > Date.now(); }
+function banMessage()  {
+  var ms = banUntilMs(getUser());
+  var f = ms ? new Date(ms).toLocaleDateString('es', { day: 'numeric', month: 'long' }) : '';
+  return 'Tu cuenta está suspendida por reportes' + (f ? ' hasta el ' + f : '') +
+         '. No puedes comentar durante este periodo.';
+}
 
 /* ── XSS PROTECTION ──────────────────────────────────────────── */
 function escapeHTML(str) {
@@ -229,8 +246,10 @@ function injectStyles() {
     'background:linear-gradient(to top,#fff,transparent);pointer-events:none}',
     '.cmt-ticker{will-change:transform}',
     '.cmt-card{padding:14px 0;border-bottom:1px solid rgba(0,0,0,.06)}',
+    '.cmt-head{display:flex;align-items:baseline;gap:8px;margin-bottom:5px;flex-wrap:wrap}',
     '.cmt-uname{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;color:#c86cff;',
-    'letter-spacing:.08em;display:block;margin-bottom:5px}',
+    'letter-spacing:.08em}',
+    '.cmt-fannum{font-family:"JetBrains Mono",monospace;font-size:9px;font-weight:600;color:rgba(0,0,0,.4);letter-spacing:.05em}',
     '.cmt-body{font-family:"JetBrains Mono",monospace;font-size:11px;color:#333;line-height:1.75;margin:0}',
     '.cmt-form{display:flex;gap:0;margin-top:16px;border:1px solid rgba(0,0,0,.15)}',
     '.cmt-input{flex:1;font-family:"JetBrains Mono",monospace;font-size:11px;padding:10px 14px;',
@@ -752,11 +771,12 @@ async function buildCommunity() {
         var deletBtn = isAdmin
           ? '<button class="cmt-delete" data-cid="' + escapeHTML(id) + '">· Eliminar</button>'
           : '';
+        var fanTag = cm.fanNum ? '<span class="cmt-fannum">' + escapeHTML(cm.fanNum) + '</span>' : '';
         return '<div class="cmt-card">' +
-          '<span class="cmt-uname">' + escapeHTML(cm.u) + '</span>' +
+          '<div class="cmt-head"><span class="cmt-uname">' + escapeHTML(cm.u) + '</span>' + fanTag + '</div>' +
           '<p class="cmt-body">' + escapeHTML(cm.t) + '</p>' +
           '<div class="cmt-actions">' +
-            '<button class="cmt-report" data-cid="' + escapeHTML(id) + '" data-user="' + escapeHTML(cm.u) + '">· Reportar</button>' +
+            '<button class="cmt-report" data-cid="' + escapeHTML(id) + '" data-user="' + escapeHTML(cm.u) + '" data-uid="' + escapeHTML(cm.uid || '') + '">· Reportar</button>' +
             deletBtn +
           '</div>' +
         '</div>';
@@ -766,7 +786,7 @@ async function buildCommunity() {
       ticker.onclick = function(e) {
         var reportBtn = e.target.closest('.cmt-report');
         if (reportBtn && !reportBtn.disabled) {
-          window.TotArtista.reportComment(reportBtn.dataset.cid, reportBtn.dataset.user, reportBtn);
+          window.TotArtista.reportComment(reportBtn.dataset.cid, reportBtn.dataset.user, reportBtn.dataset.uid, reportBtn);
           return;
         }
         var delBtn = e.target.closest('.cmt-delete');
@@ -942,6 +962,8 @@ window.TotArtista = {
     var username = getUsername();
     if (!uid || !username) return;
 
+    if (isBannedNow()) { showCmtAlert(banMessage()); return; }
+
     var input = document.getElementById('cmtInput');
     var btn   = document.getElementById('cmtBtn');
     if (!input || !input.value.trim()) return;
@@ -960,7 +982,7 @@ window.TotArtista = {
     if (btn) btn.disabled = true;
 
     try {
-      await fbAddComment(artistId, uid, username, text);
+      await fbAddComment(artistId, uid, username, text, getFanNum());
       await incrementCommentCount(uid);
 
       var newUsed = await getCommentCountToday(uid);
@@ -978,7 +1000,7 @@ window.TotArtista = {
     }
   },
 
-  reportComment: async function(commentId, reportedUser, btnEl) {
+  reportComment: async function(commentId, reportedUser, reportedUserId, btnEl) {
     var btn = btnEl || document.querySelector('.cmt-report[data-cid="' +
       ((window.CSS && CSS.escape) ? CSS.escape(commentId) : commentId) + '"]');
     var uid = getUid();
@@ -992,7 +1014,7 @@ window.TotArtista = {
     }
     if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
     try {
-      await fbReportComment(commentId, reportedUser, uid, artistId);
+      await fbReportComment(commentId, reportedUser, reportedUserId, uid, artistId);
       if (btn) { btn.textContent = 'Reportado'; btn.disabled = true; btn.style.color = '#dc2626'; }
     } catch(e) {
       console.error('Error al reportar:', e);

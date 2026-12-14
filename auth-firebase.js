@@ -223,12 +223,14 @@ var css=`
 .tot-btn.ghost{background:transparent;color:rgba(255,255,255,.38);border:1px solid rgba(255,255,255,.1);margin-top:8px;border-radius:10px}
 .tot-btn.ghost::after{display:none}
 .tot-btn.ghost:hover{border-color:#c86cff;color:#c86cff;background:rgba(200,108,255,.07);box-shadow:none}
-.tot-btn.danger-btn{background:rgba(255,80,80,.07);color:#ff5050;border:1px solid rgba(255,80,80,.22);margin-top:20px;border-radius:10px}
+.tot-btn.danger-btn{background:rgba(255,80,80,.09);color:#ff5050;border:1px solid rgba(255,80,80,.28);margin-top:20px;border-radius:10px;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 0 16px rgba(255,80,80,.18)}
 .tot-btn.danger-btn:hover{background:#ff5050;color:#fff}
 .tot-btn.danger-btn::after{display:none}
 .tot-btn.glass{background:rgba(200,108,255,.10);color:#fff;border:1px solid rgba(200,108,255,.38);margin-top:8px;border-radius:10px;-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);box-shadow:inset 0 1px 0 rgba(255,255,255,.20), 0 0 18px rgba(200,108,255,.22)}
 .tot-btn.glass::after{display:none}
 .tot-btn.glass:hover{background:rgba(200,108,255,.20);border-color:#c86cff;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.30), 0 0 28px 4px rgba(200,108,255,.55)}
+.tot-btn.glass.primary{background:rgba(200,108,255,.22);border-color:rgba(200,108,255,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.30), 0 0 24px rgba(200,108,255,.40)}
+.tot-btn.glass.primary:hover{background:rgba(200,108,255,.34);border-color:#c86cff;box-shadow:inset 0 1px 0 rgba(255,255,255,.40), 0 0 32px 6px rgba(200,108,255,.60)}
 .tot-btn.success-btn{background:linear-gradient(135deg,#c86cff,#3fa9ff);color:#fff;border-radius:10px}
 .tot-btn.success-btn:hover{opacity:.9;box-shadow:0 0 24px 6px rgba(200,108,255,.4)}
 /* Member CTA · liquid glass igual que en membresia.html */
@@ -630,7 +632,7 @@ var HTML=`
       <div class="tot-input-group"><i class="iico">@</i><input class="tot-input" id="prof-user" placeholder="username"></div>
       <label class="tot-label">País / Región</label>
       <select class="tot-select" aria-label="País o región" id="prof-country">${_countryOptions()}</select>
-      <button class="tot-btn" onclick="TotAuth.saveProfile()">Guardar Cambios</button>
+      <button class="tot-btn glass primary" onclick="TotAuth.saveProfile()">Guardar Cambios</button>
       <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:#4cff91;display:none;margin-top:8px" id="prof-saved">✓ Cambios guardados</div>
       <button class="tot-btn glass" onclick="TotAuth.logout()">Cerrar sesión</button>
       <button class="tot-btn danger-btn" onclick="TotAuth.showDeleteConfirm()">⚠ Eliminar Cuenta</button>
@@ -1026,6 +1028,23 @@ window.TotAuth = {
           userDoc = await getUserDoc(cred.user.uid); // relee con el flag actualizado
         } catch (e2) { console.warn('confirmarEmail:', e2); }
       }
+      // SUSPENSIÓN: si la cuenta está baneada por reportes (bannedUntil en el
+      // futuro) no se entra. Se cierra la sesión y se muestra el aviso.
+      var banMs = (function(b){
+        if (!b) return 0;
+        if (b.toMillis) return b.toMillis();
+        if (b.seconds)  return b.seconds * 1000;
+        if (typeof b === 'number') return b;
+        var t = Date.parse(b); return isNaN(t) ? 0 : t;
+      })(userDoc && userDoc.bannedUntil);
+      if (banMs > Date.now()) {
+        await signOut(auth);
+        var fecha = new Date(banMs).toLocaleDateString('es', { day: 'numeric', month: 'long' });
+        errEl.textContent = 'Tu cuenta está suspendida por reportes hasta el ' + fecha + '.';
+        errEl.classList.add('show');
+        if (btn) { btn.innerHTML = 'Iniciar Sesión →'; btn.disabled = false; }
+        return;
+      }
       window._totCurrentUser = userDoc || { uid: cred.user.uid, email: email };
       saveUserDoc(cred.user.uid, { lastActivityAt: serverTimestamp() }); // actividad
       TotAuth.closeLogin(); TotAuth._updateBtn();
@@ -1101,7 +1120,7 @@ window.TotAuth = {
     var cNames = CNAMES;
     document.getElementById('prof-eyebrow').textContent = '@' + (u.username || '');
     document.getElementById('prof-title').textContent = (u.firstName||'') + ' ' + (u.lastName||'');
-    document.getElementById('prof-sub').textContent = 'Fan desde ' + (u.createdAt || '');
+    document.getElementById('prof-sub').textContent = (u.isMember || u.isAdmin) ? 'Membresía activa · 2 meses' : 'Cuenta gratuita';
     document.getElementById('prof-fan').textContent = u.fanNum || '–';
     document.getElementById('prof-date').textContent = u.createdAt || '–';
     document.getElementById('prof-method').textContent = u.provider || 'email';

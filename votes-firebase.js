@@ -136,19 +136,24 @@ export function listenComments(artistId, cb) {
   );
   return onSnapshot(q, function(snap) {
     var comments = snap.docs.map(function(d) {
-      return { id: d.id, u: d.data().username, t: d.data().text };
+      var x = d.data();
+      return { id: d.id, u: x.username, t: x.text, fanNum: x.fanNum || '', uid: x.userId || '' };
     });
     cb(comments);
   });
 }
 
-export async function addComment(artistId, userId, username, text) {
-  await addDoc(collection(db, 'comments', artistId, 'list'), {
-    userId,
-    username,
-    text,
+export async function addComment(artistId, userId, username, text, fanNum) {
+  var payload = {
+    userId: userId,
+    username: username,
+    text: text,
     createdAt: serverTimestamp()
-  });
+  };
+  // Denormaliza el número de fan en el comentario (público) para mostrarlo
+  // junto al @usuario sin tener que leer el doc privado de cada usuario.
+  if (typeof fanNum === 'string' && fanNum) payload.fanNum = fanNum.slice(0, 20);
+  await addDoc(collection(db, 'comments', artistId, 'list'), payload);
 }
 
 // Daily comment count (stored in Firestore user doc to prevent client tampering)
@@ -163,10 +168,11 @@ export async function getCommentCountToday(userId) {
   } catch(e) { return 0; }
 }
 
-export async function reportComment(commentId, reportedUser, reportedBy, artistId) {
+export async function reportComment(commentId, reportedUser, reportedUserId, reportedBy, artistId) {
   await addDoc(collection(db, 'reports'), {
     commentId: commentId,
     reportedUser: reportedUser,
+    reportedUserId: reportedUserId || null, // uid del autor reportado (para el ban automático)
     reportedBy: reportedBy,
     artistId: artistId,
     createdAt: serverTimestamp(),
