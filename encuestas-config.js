@@ -23,6 +23,10 @@ window.TOT_ENCUESTAS = {
         { id: "q6", txt: "¿Descubriste talentos nuevos en \"Otros Talentos\"?", tipo: "radio", ops: ["Sí, varios", "Sí, alguno", "No", "No entré a esa sección"] },
         { id: "q7", txt: "Con el TOP 7, ¿descubriste música nueva que te gustó?", tipo: "radio", ops: ["Sí, varias", "Sí, alguna", "No mucho", "No lo revisé"] },
       ]},
+      { titulo: "Las reglas de participación", preguntas: [
+        { id: "qr1", txt: "Puedes votar una vez cada 8 horas por artista. ¿Qué te parece ese tiempo?", tipo: "radio", ops: ["Está bien así", "Me gustaría votar más seguido", "Incluso subiría el tiempo de espera", "Me da igual"] },
+        { id: "qr2", txt: "Puedes comentar hasta 5 veces por día. ¿Qué te parece ese límite?", tipo: "radio", ops: ["Está bien así", "Me gustaría comentar más", "5 es más que suficiente", "Me da igual"] },
+      ]},
       { titulo: "Qué tan fácil fue usarlo", preguntas: [
         { id: "q8", txt: "¿Qué tan fácil e intuitivo te resultó el sitio?", tipo: "radio", ops: ["Muy fácil", "Fácil", "Normal", "Algo confuso", "Difícil"] },
         { id: "q9", txt: "¿Hubo algo que te costó encontrar o entender?", tipo: "radio", ops: ["No, todo claro", "Un poco al inicio", "Sí, algunas cosas", "Sí, bastante"] },

@@ -35,6 +35,9 @@ function getIsMember() { var u = getUser(); return !!(u && (u.isMember || u.isAd
 function getUsername() { var u = getUser(); return u ? ('@' + u.username) : null; }
 function getUid()      { var u = getUser(); return u ? u.uid : null; }
 function getFanNum()   { var u = getUser(); return (u && u.fanNum) || ''; }
+// Normaliza un texto para comparar duplicados (anti-spam de comentarios).
+function normText(s)  { return (s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
+var _myRecentTexts = {}; // textos ya publicados por el usuario en esta ficha
 // Lee bannedUntil del usuario en milisegundos, tolerando Timestamp / Date / ISO.
 function banUntilMs(u) {
   var b = u && u.bannedUntil;
@@ -241,10 +244,11 @@ function injectStyles() {
     '.admin-modal-confirm{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;',
     'background:#c86cff;color:#fff;border:none;border-radius:8px;padding:8px 16px;cursor:pointer;transition:all .2s}',
     '.admin-modal-confirm:hover{background:#b44ee8}.admin-modal-confirm:disabled{opacity:.5;cursor:not-allowed}',
-    '.cmt-ticker-wrap{height:300px;overflow:hidden;position:relative}',
-    '.cmt-ticker-wrap::after{content:"";position:absolute;bottom:0;left:0;right:0;height:60px;',
-    'background:linear-gradient(to top,#fff,transparent);pointer-events:none}',
-    '.cmt-ticker{will-change:transform}',
+    '.cmt-ticker-wrap{height:300px;overflow-y:auto;position:relative;-webkit-overflow-scrolling:touch;scrollbar-width:thin;scrollbar-color:rgba(200,108,255,.3) transparent}',
+    '.cmt-ticker-wrap::-webkit-scrollbar{width:4px}',
+    '.cmt-ticker-wrap::-webkit-scrollbar-track{background:transparent}',
+    '.cmt-ticker-wrap::-webkit-scrollbar-thumb{background:rgba(200,108,255,.3);border-radius:3px}',
+    '.cmt-ticker{}',
     '.cmt-card{padding:14px 0;border-bottom:1px solid rgba(0,0,0,.06)}',
     '.cmt-head{display:flex;align-items:baseline;gap:8px;margin-bottom:5px;flex-wrap:wrap}',
     '.cmt-uname{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;color:#c86cff;',
@@ -255,7 +259,8 @@ function injectStyles() {
     '.cmt-input{flex:1;font-family:"JetBrains Mono",monospace;font-size:11px;padding:10px 14px;',
     'border:none;background:#fff;color:#000;outline:none}',
     '.cmt-limit-note{font-family:"JetBrains Mono",monospace;font-size:9px;letter-spacing:.1em;',
-    'color:#bbb;margin-top:8px;text-align:right}',
+    'color:#000;margin-top:8px;text-align:right;transition:color .3s,text-shadow .3s}',
+    '.cmt-limit-note.alert{color:#c86cff;font-weight:700;text-shadow:0 0 6px rgba(200,108,255,.7),0 0 12px rgba(200,108,255,.45)}',
     '.cmt-btn{font-family:Helvetica,"Helvetica Neue",Arial,sans-serif;font-size:11px;font-weight:700;',
     'letter-spacing:.12em;padding:10px 18px;background:#000;color:#fff;border:none;',
     'cursor:none!important;transition:background .2s;white-space:nowrap}',
@@ -668,7 +673,7 @@ async function buildCommunity() {
         '<button id="cmtBtn" class="cmt-btn" onclick="TotArtista.addComment()"' + (left <= 0 ? ' disabled' : '') + '>Comentar →</button>' +
       '</div>' +
       '<div class="cmt-alert" id="cmtAlert"></div>' +
-      '<p class="cmt-limit-note" id="cmtLimitNote">*Máximo ' + CMT_LIMIT + ' comentarios por día · quedan ' + Math.max(0, left) + '</p>';
+      '<p class="cmt-limit-note' + (left <= 2 ? ' alert' : '') + '" id="cmtLimitNote">*Máximo ' + CMT_LIMIT + ' comentarios por día · quedan ' + Math.max(0, left) + '</p>';
   } else {
     var upsell = '<div class="member-upsell">' +
       '<p class="upsell-eye">Acceso exclusivo</p>' +
@@ -766,6 +771,12 @@ async function buildCommunity() {
         return;
       }
       var isAdmin = !!(window._totCurrentUser && window._totCurrentUser.isAdmin);
+      // Recuerda los textos que YA publicó el usuario (para no permitir repetir).
+      var myUid = getUid();
+      _myRecentTexts = {};
+      if (myUid) comments.forEach(function (cm) {
+        if (cm.uid && cm.uid === myUid) _myRecentTexts[normText(cm.t)] = true;
+      });
       ticker.innerHTML = comments.map(function (cm) {
         var id = cm.id || Math.random().toString(36).slice(2);
         var deletBtn = isAdmin
@@ -859,20 +870,36 @@ function startDotMatrix() {
 }
 
 /* ── TICKER ANIMATION ────────────────────────────────────────── */
-var _tickerRunning = false;
+var _tickerGen = 0;
 function startTicker() {
-  if (_tickerRunning) return;
-  _tickerRunning = true;
+  var gen = ++_tickerGen; // invalida cualquier loop anterior
   setTimeout(function () {
+    if (gen !== _tickerGen) return;
     var ticker = document.getElementById('cmtTicker');
-    if (!ticker) { _tickerRunning = false; return; }
-    var halfH = ticker.scrollHeight / 2;
-    var pos   = 0;
+    var wrap   = ticker ? ticker.parentElement : null; // .cmt-ticker-wrap (el scroller)
+    if (!ticker || !wrap) return;
+    // Si todo cabe sin scroll, no hace falta animar.
+    if (ticker.scrollHeight <= wrap.clientHeight + 4) return;
+    // Duplica el contenido para un bucle infinito sin salto (estilo marquee):
+    // al llegar al final de la primera copia, la segunda (idéntica) continúa.
+    ticker.innerHTML = ticker.innerHTML + ticker.innerHTML;
+    var halfH = ticker.scrollHeight / 2; // altura de una copia
+    var pos = 0, paused = false, resumeT = null;
+    function sync()  { pos = wrap.scrollTop % halfH; }
+    // El usuario puede desplazarse por su cuenta; el auto-scroll se pausa y
+    // se reanuda 2.5s después de la última interacción.
+    function pause() { paused = true; clearTimeout(resumeT); resumeT = setTimeout(function () { sync(); paused = false; }, 2500); }
+    wrap.onwheel      = pause;
+    wrap.ontouchstart = pause;
+    wrap.onmouseenter = function () { paused = true; };
+    wrap.onmouseleave = function () { sync(); paused = false; };
     (function tick() {
-      if (!ticker.isConnected) { _tickerRunning = false; return; }
-      pos += 0.45;
-      if (pos >= halfH) pos = 0;
-      ticker.style.transform = 'translateY(-' + pos + 'px)';
+      if (gen !== _tickerGen || !ticker.isConnected) return;
+      if (!paused) {
+        pos += 0.22; // más lento que antes
+        if (pos >= halfH) pos -= halfH; // bucle infinito: el primero reaparece desde abajo
+        wrap.scrollTop = pos;
+      }
       requestAnimationFrame(tick);
     })();
   }, 400);
@@ -975,6 +1002,12 @@ window.TotArtista = {
       return;
     }
 
+    // Anti-spam: no permitir repetir un comentario idéntico ya publicado.
+    if (_myRecentTexts[normText(text)]) {
+      showCmtAlert('Ya publicaste ese comentario. Escribe algo distinto para que haya espacio para todos.');
+      return;
+    }
+
     var used = await getCommentCountToday(uid);
     if (used >= CMT_LIMIT) return;
 
@@ -988,7 +1021,10 @@ window.TotArtista = {
       var newUsed = await getCommentCountToday(uid);
       var left = CMT_LIMIT - newUsed;
       var note = document.getElementById('cmtLimitNote');
-      if (note) note.textContent = '*Máximo ' + CMT_LIMIT + ' comentarios por día · quedan ' + Math.max(0, left);
+      if (note) {
+        note.textContent = '*Máximo ' + CMT_LIMIT + ' comentarios por día · quedan ' + Math.max(0, left);
+        note.classList.toggle('alert', left <= 2);
+      }
       if (left <= 0) {
         if (input) input.disabled = true;
       } else {
@@ -1245,7 +1281,7 @@ async function init() {
 
 // Rebuild UI when auth state changes (login / logout)
 window.addEventListener('tot-auth-change', function () {
-  _tickerRunning = false;
+  _tickerGen++; // detiene el loop del ticker anterior
   init();
 });
 

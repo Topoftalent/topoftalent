@@ -92,6 +92,26 @@ exports.enforceCommentLimit = onDocumentCreated(
     // Si paso el limite, elimina el comentario recien creado.
     if (overLimit) {
       await snap.ref.delete();
+      return;
+    }
+
+    // Anti-spam: borra comentarios de TEXTO IDENTICO del mismo usuario en el
+    // mismo artista (evita repetir el mismo comentario para inflar la seccion).
+    const norm = String(data.text || "").trim().toLowerCase().replace(/\s+/g, " ");
+    if (norm) {
+      const artistId = event.params.artistId;
+      const listSnap = await db
+        .collection("comments").doc(artistId).collection("list")
+        .where("userId", "==", userId).get();
+      let dup = false;
+      listSnap.forEach((d) => {
+        if (d.id === snap.id) return; // no comparar consigo mismo
+        const t = String((d.data() || {}).text || "").trim().toLowerCase().replace(/\s+/g, " ");
+        if (t === norm) dup = true;
+      });
+      if (dup) {
+        await snap.ref.delete();
+      }
     }
   }
 );
