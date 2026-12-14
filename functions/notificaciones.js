@@ -213,6 +213,11 @@ exports.activarMembresia = onCall({ region: "us-east1" }, async (request) => {
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "Debes iniciar sesión para activar tu membresía.");
   }
+  // El correo debe estar verificado: sin esto, una cuenta falsa no puede
+  // volverse miembro (y por tanto no puede votar ni comentar).
+  if (request.auth.token.email_verified !== true) {
+    throw new HttpsError("failed-precondition", "Verifica tu correo antes de activar tu membresía.");
+  }
   const uid = request.auth.uid;
   const codigo = String((request.data && request.data.codigo) || "").trim().toUpperCase();
 

@@ -38,6 +38,11 @@ exports.nuevoContenidoMensual = contenido.nuevoContenidoMensual; // día 1 11:00
 const limpiarEventos = require("./limpiarEventos");
 exports.limpiarEventosVencidos = limpiarEventos.limpiarEventosVencidos;
 
+// Mantenimiento autónomo (programado): borra cuentas sin verificar tras el
+// periodo de gracia (03:30 diario). Nunca toca admins ni miembros. Sin correos.
+const limpiarNoVerificados = require("./limpiarNoVerificados");
+exports.limpiarNoVerificados = limpiarNoVerificados.limpiarNoVerificados;
+
 // Notificaciones de comunidad (triggers): conectan los toggles eventos,
 // novedades y comunidad con eventos reales de Firestore.
 const comunidad = require("./comunidad");
