@@ -84,7 +84,7 @@ var css=`
 /* ── MENÚ SELECTOR DE AVATAR (liquid glass) ── */
 .tav-wrap{text-align:center}
 .tav-preview{width:92px;height:92px;border-radius:50%;margin:2px auto 14px;box-shadow:0 8px 30px rgba(200,108,255,.3);display:block}
-.tav-personalize{margin-top:0}
+.tav-wrap .tav-personalize{margin-top:0;display:inline-block;width:auto;min-width:0;padding:8px 18px;font-size:11.5px;letter-spacing:.08em}
 .tav-body{display:none;margin-top:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);text-align:left}
 .tav-body.open{display:block}
 .tav-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.42);margin:14px 2px 8px}
@@ -1190,6 +1190,7 @@ window.TotAuth = {
     if (avBody) avBody.classList.remove('open');
     TotAuth._profAv = TotAuth._avStateFrom(u);
     TotAuth.buildAvatarPicker('prof-avatar-body', 'prof-avatar-preview', TotAuth._profAv, null);
+    TotAuth._avWatchIdentity('prof-first', 'prof-last', 'prof-user');
     TotAuth.switchTab(tab || 'account');
     document.getElementById('tot-prof-backdrop').classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -1412,6 +1413,28 @@ window.TotAuth = {
   },
   avTogglePersonalize: function(bodyId) {
     var b = document.getElementById(bodyId); if (b) b.classList.toggle('open');
+  },
+  // Recalcula iniciales + semilla del avatar desde los campos de identidad y
+  // repinta el preview en vivo (sin cerrar el perfil).
+  _avSyncIdentity: function(firstId, lastId, userId) {
+    var c = TotAuth._avCtx; if (!c || !window.TotAvatar) return;
+    var fv = function(id){ var e = document.getElementById(id); return e ? e.value.trim() : ''; };
+    var first = fv(firstId), last = fv(lastId), user = fv(userId);
+    c.state.seed = user || first || 'TOT';
+    c.state.initials = TotAvatar.initialsFrom(first || user || '', last || '');
+    var body = document.getElementById(c.bodyId);
+    if (body) {
+      var lbl = body.querySelector('.tav-toggle-lbl');
+      if (lbl) lbl.textContent = 'Mostrar iniciales' + (c.state.initials ? ' (' + c.state.initials + ')' : '');
+    }
+    TotAuth._avPreview();
+  },
+  // Engancha oninput (idempotente) en los campos de identidad del perfil.
+  _avWatchIdentity: function(firstId, lastId, userId) {
+    [firstId, lastId, userId].forEach(function(id) {
+      var e = document.getElementById(id); if (!e) return;
+      e.oninput = function(){ TotAuth._avSyncIdentity(firstId, lastId, userId); };
+    });
   },
   _saveAvatarFields: function(st) {
     var u = window._totCurrentUser; if (!u) return;

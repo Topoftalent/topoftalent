@@ -83,7 +83,7 @@
     '#define UV (gl_FragCoord.xy/R)',
     'void main(){',
     ' vec2 uv=UV;',
-    ' float t=T*0.32;',
+    ' float t=T*0.0016;',
     ' vec2 b1=vec2(P.x,P.y),b2=vec2(P.z,P.w),b3=vec2(Q.x,Q.y),b4=vec2(Q.z,Q.w);',
     ' vec2 c1=b1+vec2(sin(t*.60+b1.x*5.)*.10,cos(t*.50+b1.y*5.)*.10);',
     ' vec2 c2=b2+vec2(sin(t*.45+2.1)*.11,cos(t*.55+1.3)*.09);',
