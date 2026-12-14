@@ -19,6 +19,10 @@ legal/
 # Brief interno del proyecto (documentación local, no publicar en el repo público)
 CLAUDE.md
 
+# Bóveda de conocimiento (Obsidian): runbooks, decisiones, registro de cambios.
+# Privada y local; NUNCA se sube al repo público. Migrable a repo privado aparte.
+vault/
+
 # Plantillas de email privadas (no publicar)
 plantillas-email/
 
