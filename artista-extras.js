@@ -664,7 +664,7 @@ async function buildCommunity() {
     cmtHTML  =
       '<div class="cmt-ticker-wrap"><div class="cmt-ticker" id="cmtTicker"><p class="empty-state">Cargando comentarios…</p></div></div>' +
       '<div class="cmt-form">' +
-        '<input id="cmtInput" class="cmt-input" type="text" placeholder="Escribe tu comentario..." maxlength="200"' + (left <= 0 ? ' disabled' : '') + '>' +
+        '<input id="cmtInput" class="cmt-input" type="text" placeholder="Escribe tu comentario..." maxlength="200" onkeydown="if(event.keyCode===13){event.preventDefault();TotArtista.addComment();}"' + (left <= 0 ? ' disabled' : '') + '>' +
         '<button id="cmtBtn" class="cmt-btn" onclick="TotArtista.addComment()"' + (left <= 0 ? ' disabled' : '') + '>Comentar →</button>' +
       '</div>' +
       '<div class="cmt-alert" id="cmtAlert"></div>' +
