@@ -934,7 +934,7 @@ window.TotAuth = {
       var msg = dup
         ? 'Ese correo ya tiene una cuenta. Inicia sesión o usa otro correo.'
         : (e.code === 'auth/weak-password'
-            ? 'La contraseña es muy débil (mínimo 6 caracteres).'
+            ? 'La contraseña es muy débil: mínimo 8 caracteres, 1 mayúscula y 1 número.'
             : 'No se pudo crear la cuenta. Revisa tus datos e inténtalo de nuevo.');
       var emailErr = document.getElementById('reg-email-err');
       emailErr.textContent = msg;
@@ -1044,14 +1044,35 @@ window.TotAuth = {
     var msg = msgId ? document.getElementById(msgId) : null;
     var btn = btnId ? document.getElementById(btnId) : null;
     if (!isValidEmail(email)) { if (msg) { msg.style.color = '#ff6b6b'; msg.textContent = 'Escribe tu correo arriba.'; msg.classList.add('show'); } return; }
-    var original = btn ? btn.innerHTML : '';
+    // Anti-spam: si el botón está en enfriamiento, no reenvía.
+    if (btn && btn.dataset.cooldown === '1') return;
+    // Recuerda el texto original del botón para restaurarlo luego.
+    var original = btn ? (btn.dataset.label || btn.innerHTML) : '';
+    if (btn) btn.dataset.label = original;
     if (btn) { btn.disabled = true; btn.innerHTML = 'Enviando…'; }
     try {
       var call = httpsCallable(getFunctions(getApp(), 'us-east1'), 'reenviarVerificacion');
       await call({ email: email });
     } catch (e) { console.warn('reenviarVerificacion:', e); }
-    if (btn) { btn.disabled = false; btn.innerHTML = original; }
     if (msg) { msg.style.color = '#4cff91'; msg.textContent = 'Listo. Revisa tu correo (y la carpeta de spam).'; msg.classList.add('show'); }
+    // Enfriamiento de 60s con cuenta regresiva (anti-spam del lado cliente).
+    if (btn) {
+      var queda = 60;
+      btn.dataset.cooldown = '1';
+      btn.disabled = true;
+      btn.innerHTML = 'Reenviar en ' + queda + 's';
+      var iv = setInterval(function() {
+        queda--;
+        if (queda <= 0) {
+          clearInterval(iv);
+          btn.dataset.cooldown = '0';
+          btn.disabled = false;
+          btn.innerHTML = original;
+        } else {
+          btn.innerHTML = 'Reenviar en ' + queda + 's';
+        }
+      }, 1000);
+    }
   },
 
   // Restablecer contraseña: envía el correo de reset de Firebase.
