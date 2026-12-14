@@ -437,7 +437,7 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
         <ul class="benes">
           <li><span class="ck">✓</span> Todo el acceso gratis: rankings, perfiles, eventos y tu número de fan</li>
           <li><span class="ck">✓</span> Voto cada 8 horas por tu artista</li>
-          <li><span class="ck">✓</span> Hasta 5 comentarios por día en los perfiles</li>
+          <li><span class="ck">✓</span> Hasta 5 comentarios al día en cada perfil de artista</li>
           <li><span class="ck">✓</span> Apareces en el ranking de fans del artista</li>
           <li><span class="ck">✓</span> Descuento en eventos nacionales</li>
           <li><span class="ck">✓</span> Descuento en merch del artista</li>
@@ -847,7 +847,8 @@ h1.t{font-family:var(--font);font-weight:700;font-size:clamp(34px,7vw,66px);line
 })();
 </script>
 <script src="legal.js"></script>
-<script type="module" src="auth-firebase.js?v=17"></script>
+<script src="tot-avatar.js?v=1"></script>
+<script type="module" src="auth-firebase.js?v=18"></script>
 <script type="module">
   // Persistir la membresia en Firestore al activar el codigo (misma funcion que usa el registro)
   import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js";

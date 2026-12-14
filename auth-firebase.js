@@ -75,8 +75,35 @@ var css=`
 #tot-user-btn:hover{background:rgba(200,108,255,.2);border-color:#c86cff;transform:scale(1.06)}
 #tot-user-btn svg{width:17px;height:17px;stroke:#c86cff;fill:none;stroke-width:1.8;stroke-linecap:round}
 #tot-user-btn .tot-avatar-letter{font-weight:700;font-size:14px;color:#c86cff;display:none}
-#tot-user-btn.logged-in .tot-avatar-letter{display:block}
+#tot-user-btn.logged-in .tot-avatar-letter{display:none}
 #tot-user-btn.logged-in svg{display:none}
+#tot-user-btn .tot-avatar-canvas{display:none;width:33px;height:33px;border-radius:50%}
+#tot-user-btn.logged-in .tot-avatar-canvas{display:block}
+#tot-user-btn.logged-in{background:transparent;padding:0}
+
+/* ── MENÚ SELECTOR DE AVATAR (liquid glass) ── */
+.tav-wrap{text-align:center}
+.tav-preview{width:92px;height:92px;border-radius:50%;margin:2px auto 14px;box-shadow:0 8px 30px rgba(200,108,255,.3);display:block}
+.tav-personalize{margin-top:0}
+.tav-body{display:none;margin-top:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);text-align:left}
+.tav-body.open{display:block}
+.tav-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.42);margin:14px 2px 8px}
+.tav-lbl:first-child{margin-top:0}
+.tav-row{display:flex;gap:8px;flex-wrap:wrap}
+.tav-chip{flex:1 1 0;min-width:0;padding:9px 8px;border-radius:11px;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.03em;color:rgba(255,255,255,.75);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px);cursor:none!important;transition:all .2s;text-align:center;white-space:nowrap}
+.tav-chip:hover{background:rgba(200,108,255,.14);border-color:rgba(200,108,255,.4)}
+.tav-chip.on{background:rgba(200,108,255,.22);border-color:rgba(200,108,255,.6);color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 0 16px rgba(200,108,255,.35)}
+.tav-colors{display:grid;grid-template-columns:repeat(6,1fr);gap:9px}
+.tav-sw{aspect-ratio:1;border-radius:50%;cursor:none!important;border:2px solid transparent;transition:transform .15s,border-color .2s;padding:0;background-clip:padding-box}
+.tav-sw:hover{transform:scale(1.12)}
+.tav-sw.on{border-color:#fff;box-shadow:0 0 12px rgba(200,108,255,.55)}
+.tav-toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 13px;border-radius:11px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(6px)}
+.tav-toggle-lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.03em;color:rgba(255,255,255,.78)}
+.tav-switch{width:40px;height:22px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.18);position:relative;cursor:none!important;transition:background .2s,border-color .2s;flex:0 0 auto}
+.tav-switch::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.tav-switch.on{background:rgba(200,108,255,.5);border-color:rgba(200,108,255,.7)}
+.tav-switch.on::after{transform:translateX(18px)}
+.tav-fonts .tav-chip{flex:1 1 30%}
 
 /* DROPDOWN */
 #tot-dropdown{
@@ -391,6 +418,7 @@ var HTML=`
 <button id="tot-user-btn" onclick="TotAuth.toggleDropdown()" title="Mi cuenta">
   <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
   <span class="tot-avatar-letter" id="tot-avatar-letter">?</span>
+  <canvas class="tot-avatar-canvas" id="tot-avatar-canvas"></canvas>
 </button>
 
 <div id="tot-dropdown">
@@ -529,6 +557,11 @@ var HTML=`
       <div class="tot-output"><div class="tot-output-label">Tu número de fan</div><div class="tot-output-val purple" id="out-fan-val">–</div></div>
       <div class="tot-output"><div class="tot-output-label">Nombre de usuario</div><div class="tot-output-val" id="out-user-val">–</div></div>
       <div class="tot-output"><div class="tot-output-label">Fecha de creación</div><div class="tot-output-val" id="out-date-val">–</div></div>
+      <div class="tav-wrap" style="margin:16px 0 6px">
+        <canvas class="tav-preview" id="reg-avatar-preview"></canvas>
+        <button type="button" class="tot-btn glass tav-personalize" onclick="TotAuth.avTogglePersonalize('reg-avatar-body')">Personalizar mi avatar</button>
+        <div class="tav-body" id="reg-avatar-body"></div>
+      </div>
       <div class="tot-member-upsell">
         <div class="tot-member-upsell-title">Tu regalo: 2 meses gratis</div>
         <div class="tot-member-upsell-sub">Activa tu membres&iacute;a Premium sin costo durante el prelanzamiento</div>
@@ -616,6 +649,11 @@ var HTML=`
       <div class="tot-tab" id="tab-tc" onclick="TotAuth.switchTab('tc')">T&C</div>
     </div>
     <div class="tot-section active" id="tab-panel-account">
+      <div class="tav-wrap">
+        <canvas class="tav-preview" id="prof-avatar-preview"></canvas>
+        <button type="button" class="tot-btn glass tav-personalize" onclick="TotAuth.avTogglePersonalize('prof-avatar-body')">Personalizar avatar</button>
+        <div class="tav-body" id="prof-avatar-body"></div>
+      </div>
       <div class="tot-grid-2">
         <div class="tot-output"><div class="tot-output-label">Número de Fan</div><div class="tot-output-val purple" id="prof-fan">–</div></div>
         <div class="tot-output"><div class="tot-output-label">Miembro desde</div><div class="tot-output-val" id="prof-date">–</div></div>
@@ -903,7 +941,9 @@ window.TotAuth = {
         lastActivityAt: serverTimestamp(),
         hasVoted: false,
         emailVerified: verificado,
-        prefs: prefs
+        prefs: prefs,
+        // Avatar por defecto: Aura, morado, con iniciales (Helvética).
+        avatarStyle: 'aura', avatarVariant: 0, avatarShowInitials: true, avatarFont: 'helv'
       });
       await saveUserDoc(fbUser.uid, writeData);
 
@@ -921,12 +961,16 @@ window.TotAuth = {
         document.getElementById('reg-step5').classList.add('active');
         TotAuth._updateBtn();
       } else {
-        window._totCurrentUser = userData;
+        window._totCurrentUser = Object.assign(userData, { avatarStyle:'aura', avatarVariant:0, avatarShowInitials:true, avatarFont:'helv' });
         document.getElementById('out-fan-val').textContent = userData.fanNum;
         document.getElementById('out-user-val').textContent = '@' + userData.username;
         document.getElementById('out-date-val').textContent = userData.createdAt;
         TotAuth._showRegStep(4);
         document.getElementById('reg-step4').classList.add('active');
+        // Selector de avatar en el registro (guarda al cambiar).
+        var rb = document.getElementById('reg-avatar-body'); if (rb) rb.classList.remove('open');
+        TotAuth._regAv = TotAuth._avStateFrom(window._totCurrentUser);
+        TotAuth.buildAvatarPicker('reg-avatar-body', 'reg-avatar-preview', TotAuth._regAv, function(st){ TotAuth._saveAvatarFields(st); });
         TotAuth._updateBtn();
         setTimeout(function(){ TotAuth.showToast('Hola, @' + userData.username + '!'); }, 400);
       }
@@ -1141,6 +1185,11 @@ window.TotAuth = {
     document.getElementById('delete-sad').style.display = 'none';
     document.getElementById('delete-confirm').style.display = 'none';
     document.getElementById('prof-saved').style.display = 'none';
+    // Avatar: construye el selector con el estado actual del usuario.
+    var avBody = document.getElementById('prof-avatar-body');
+    if (avBody) avBody.classList.remove('open');
+    TotAuth._profAv = TotAuth._avStateFrom(u);
+    TotAuth.buildAvatarPicker('prof-avatar-body', 'prof-avatar-preview', TotAuth._profAv, null);
     TotAuth.switchTab(tab || 'account');
     document.getElementById('tot-prof-backdrop').classList.add('open');
     document.body.style.overflow = 'hidden';
@@ -1161,6 +1210,12 @@ window.TotAuth = {
     u.lastName  = document.getElementById('prof-last').value.trim();
     u.username  = newUsername;
     u.country   = document.getElementById('prof-country').value;
+    // Avatar elegido en el selector.
+    var av = TotAuth._profAv;
+    if (av) {
+      u.avatarStyle = av.style; u.avatarVariant = av.variant;
+      u.avatarShowInitials = av.showInitials; u.avatarFont = av.font;
+    }
     await saveUserDoc(u.uid, u);
     window._totCurrentUser = u;
     TotAuth._updateBtn();
@@ -1290,6 +1345,83 @@ window.TotAuth = {
     }
   },
 
+  // ── AVATAR (perfil generativo) ──
+  _avStateFrom: function(u) {
+    return {
+      style:        (u && u.avatarStyle) || 'aura',
+      variant:      (u && typeof u.avatarVariant === 'number') ? u.avatarVariant : 0,
+      showInitials: !(u && u.avatarShowInitials === false),
+      font:         (u && u.avatarFont) || 'helv',
+      seed:         (u && u.username) || (u && u.uid) || 'TOT',
+      initials:     (window.TotAvatar ? TotAvatar.initialsFrom((u && u.firstName) || (u && u.username) || '', (u && u.lastName) || '') : '')
+    };
+  },
+  _avOpts: function(st, size, animate) {
+    return { seed: st.seed, style: st.style, variant: st.variant,
+             initials: st.showInitials ? st.initials : '', font: st.font, size: size, animate: animate };
+  },
+  _avPreview: function() {
+    var c = TotAuth._avCtx; if (!c || !window.TotAvatar) return;
+    var cv = document.getElementById(c.previewId);
+    if (cv) TotAvatar.render(cv, TotAuth._avOpts(c.state, 92, 'always'));
+  },
+  buildAvatarPicker: function(bodyId, previewId, state, onChange) {
+    TotAuth._avCtx = { state: state, previewId: previewId, bodyId: bodyId, onChange: onChange || null };
+    TotAuth._avPreview();
+    var body = document.getElementById(bodyId); if (!body || !window.TotAvatar) return;
+    var h = '';
+    h += '<div class="tav-lbl">Estilo</div><div class="tav-row">';
+    h += '<button type="button" class="tav-chip av-style' + (state.style==='aura'?' on':'') + '" data-v="aura" onclick="TotAuth.avSet(\'style\',\'aura\')">Aura</button>';
+    h += '<button type="button" class="tav-chip av-style' + (state.style==='pixel'?' on':'') + '" data-v="pixel" onclick="TotAuth.avSet(\'style\',\'pixel\')">Píxel</button>';
+    h += '</div>';
+    h += '<div class="tav-lbl">Color</div><div class="tav-colors">';
+    for (var i = 0; i < TotAvatar.HUES.length; i++) {
+      var hu = TotAvatar.HUES[i];
+      var a = TotAvatar.hslToRgb(hu, 60, 62), b = TotAvatar.hslToRgb(hu, 52, 42);
+      var bg = 'linear-gradient(135deg,rgb(' + a.join(',') + '),rgb(' + b.join(',') + '))';
+      h += '<button type="button" class="tav-sw av-color' + (state.variant===i?' on':'') + '" data-v="' + i + '" style="background:' + bg + '" title="' + TotAvatar.HUE_NAMES[i] + '" onclick="TotAuth.avSet(\'variant\',' + i + ')"></button>';
+    }
+    h += '</div>';
+    h += '<div class="tav-lbl">Iniciales</div>';
+    h += '<div class="tav-toggle"><span class="tav-toggle-lbl">Mostrar iniciales' + (state.initials ? ' (' + state.initials + ')' : '') + '</span><button type="button" class="tav-switch av-sw-init' + (state.showInitials?' on':'') + '" onclick="TotAuth.avToggleInitials()"></button></div>';
+    h += '<div class="tav-lbl av-fonts-lbl"' + (state.showInitials?'':' style="display:none"') + '>Tipografía</div>';
+    h += '<div class="tav-row tav-fonts"' + (state.showInitials?'':' style="display:none"') + '>';
+    TotAvatar.FONT_KEYS.forEach(function(fk) {
+      h += '<button type="button" class="tav-chip av-font' + (state.font===fk?' on':'') + '" data-v="' + fk + '" onclick="TotAuth.avSet(\'font\',\'' + fk + '\')">' + TotAvatar.FONTS[fk].label + '</button>';
+    });
+    h += '</div>';
+    body.innerHTML = h;
+  },
+  avSet: function(key, val) {
+    var c = TotAuth._avCtx; if (!c) return;
+    c.state[key] = val;
+    var body = document.getElementById(c.bodyId); if (!body) return;
+    var sel = key==='style'?'.av-style':key==='variant'?'.av-color':key==='font'?'.av-font':null;
+    if (sel) body.querySelectorAll(sel).forEach(function(el){ el.classList.toggle('on', String(el.dataset.v)===String(val)); });
+    TotAuth._avPreview();
+    if (c.onChange) c.onChange(c.state);
+  },
+  avToggleInitials: function() {
+    var c = TotAuth._avCtx; if (!c) return;
+    c.state.showInitials = !c.state.showInitials;
+    var body = document.getElementById(c.bodyId); if (!body) return;
+    var sw = body.querySelector('.av-sw-init'); if (sw) sw.classList.toggle('on', c.state.showInitials);
+    body.querySelectorAll('.av-fonts-lbl,.tav-fonts').forEach(function(el){ el.style.display = c.state.showInitials ? '' : 'none'; });
+    TotAuth._avPreview();
+    if (c.onChange) c.onChange(c.state);
+  },
+  avTogglePersonalize: function(bodyId) {
+    var b = document.getElementById(bodyId); if (b) b.classList.toggle('open');
+  },
+  _saveAvatarFields: function(st) {
+    var u = window._totCurrentUser; if (!u) return;
+    u.avatarStyle = st.style; u.avatarVariant = st.variant;
+    u.avatarShowInitials = st.showInitials; u.avatarFont = st.font;
+    window._totCurrentUser = u;
+    saveUserDoc(u.uid, { avatarStyle: st.style, avatarVariant: st.variant, avatarShowInitials: st.showInitials, avatarFont: st.font });
+    TotAuth._updateBtn();
+  },
+
   _updateBtn: function() {
     var u = window._totCurrentUser;
     var btn    = document.getElementById('tot-user-btn');
@@ -1298,7 +1430,9 @@ window.TotAuth = {
     var ddIn   = document.getElementById('tot-dd-in');
     if (u) {
       btn.classList.add('logged-in');
-      letter.textContent = (u.username || '?')[0].toUpperCase();
+      var navCv = document.getElementById('tot-avatar-canvas');
+      if (window.TotAvatar && navCv) TotAvatar.render(navCv, TotAuth._avOpts(TotAuth._avStateFrom(u), 33, 'hover'));
+      else letter.textContent = (u.username || '?')[0].toUpperCase();
       ddOut.style.display = 'none'; ddIn.style.display = 'block';
       document.getElementById('tot-dd-uname').textContent = '@' + (u.username || '');
       document.getElementById('tot-dd-fan').textContent = u.fanNum || '';
@@ -1318,6 +1452,8 @@ window.TotAuth = {
       if (wa && wi) { wa.style.display='none'; wi.style.display='flex'; }
     } else {
       btn.classList.remove('logged-in'); letter.textContent = '?';
+      var navCv2 = document.getElementById('tot-avatar-canvas');
+      if (navCv2 && navCv2._totAvatarStop) navCv2._totAvatarStop();
       ddOut.style.display = 'block'; ddIn.style.display = 'none';
       var wa2 = document.getElementById('inicio-auth-area');
       var wi2 = document.getElementById('inicio-welcome');

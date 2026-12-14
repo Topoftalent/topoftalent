@@ -25,7 +25,7 @@ window.TOT_ENCUESTAS = {
       ]},
       { titulo: "Las reglas de participación", preguntas: [
         { id: "qr1", txt: "Puedes votar una vez cada 8 horas por artista. ¿Qué te parece ese tiempo?", tipo: "radio", ops: ["Está bien así", "Me gustaría votar más seguido", "Incluso subiría el tiempo de espera", "Me da igual"] },
-        { id: "qr2", txt: "Puedes comentar hasta 5 veces por día. ¿Qué te parece ese límite?", tipo: "radio", ops: ["Está bien así", "Me gustaría comentar más", "5 es más que suficiente", "Me da igual"] },
+        { id: "qr2", txt: "Puedes comentar hasta 5 veces al día en cada artista. ¿Qué te parece ese límite?", tipo: "radio", ops: ["Está bien así", "Me gustaría comentar más", "5 es más que suficiente", "Me da igual"] },
       ]},
       { titulo: "Qué tan fácil fue usarlo", preguntas: [
         { id: "q8", txt: "¿Qué tan fácil e intuitivo te resultó el sitio?", tipo: "radio", ops: ["Muy fácil", "Fácil", "Normal", "Algo confuso", "Difícil"] },

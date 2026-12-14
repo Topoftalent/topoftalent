@@ -75,17 +75,23 @@ exports.enforceCommentLimit = onDocumentCreated(
     if (!userId) return;
 
     const today = new Date().toISOString().split("T")[0]; // YYYY-MM-DD (UTC)
+    const artistId = event.params.artistId;
     const rlRef = db.doc(`rate_limits/${userId}`);
 
-    // Transaccion: lee el contador del dia, decide, escribe.
+    // Transaccion: lee los contadores del dia POR ARTISTA, decide, escribe.
+    // El limite es por artista (DAILY_LIMIT comentarios/artista/dia).
     const overLimit = await db.runTransaction(async (tx) => {
       const rlDoc = await tx.get(rlRef);
-      let count = 0;
+      let counts = {};
       if (rlDoc.exists && rlDoc.data().date === today) {
-        count = rlDoc.data().count || 0;
+        counts = rlDoc.data().counts || {};
       }
-      if (count >= DAILY_LIMIT) return true;
-      tx.set(rlRef, { date: today, count: count + 1 }, { merge: true });
+      const n = counts[artistId] || 0;
+      if (n >= DAILY_LIMIT) return true;
+      counts[artistId] = n + 1;
+      // Sin merge: reescribimos el doc completo (ya reconstruido), lo que
+      // ademas resetea limpio al cambiar de dia y migra el formato viejo.
+      tx.set(rlRef, { date: today, counts: counts });
       return false;
     });
 
@@ -99,7 +105,6 @@ exports.enforceCommentLimit = onDocumentCreated(
     // mismo artista (evita repetir el mismo comentario para inflar la seccion).
     const norm = String(data.text || "").trim().toLowerCase().replace(/\s+/g, " ");
     if (norm) {
-      const artistId = event.params.artistId;
       const listSnap = await db
         .collection("comments").doc(artistId).collection("list")
         .where("userId", "==", userId).get();

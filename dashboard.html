@@ -181,11 +181,15 @@ button.lnk{cursor:none;font-family:'JetBrains Mono',monospace}
 .cal-day.today .cal-num{color:#c86cff;font-weight:700}
 .cal-day.imp{background:rgba(6,78,59,.5);border-color:rgba(16,185,129,.5);color:#34d399}
 .cal-day.imp .cal-num{color:#6ee7b7;font-weight:700}
+.cal-day.upd{background:rgba(30,58,138,.42);border-color:rgba(59,130,246,.55)}
+.cal-day.upd .cal-num{color:#93c5fd;font-weight:700}
+.cal-day.upd.imp{background:rgba(6,78,59,.5)}
 .cal-chk{position:absolute;top:4px;right:5px;color:#10b981;font-size:11px;line-height:1}
 .cal-dots{position:absolute;bottom:5px;left:0;right:0;display:flex;gap:3px;justify-content:center}
 .cal-dot{width:5px;height:5px;border-radius:50%}
 .cal-dot.a{background:#c86cff}
 .cal-dot.t{background:#ffcf99}
+.cal-dot.u{background:#3b82f6}
 .cal-legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-family:'JetBrains Mono',monospace;font-size:10px;color:rgba(255,255,255,.5)}
 .cal-legend span{display:flex;align-items:center;gap:6px}
 .cal-legend i{width:8px;height:8px;border-radius:50%;display:inline-block}
@@ -194,7 +198,7 @@ button.lnk{cursor:none;font-family:'JetBrains Mono',monospace}
 .cal-panel h3{font-size:18px;font-weight:700;margin-bottom:16px;text-transform:capitalize}
 .cal-grp{margin-bottom:16px}
 .cal-grp .lbl{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:7px}
-.cal-grp .lbl.a{color:#c86cff}.cal-grp .lbl.t{color:#34d399}
+.cal-grp .lbl.a{color:#c86cff}.cal-grp .lbl.t{color:#34d399}.cal-grp .lbl.u{color:#60a5fa}
 .cal-grp .lbl::before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
 .cal-item{font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.55;color:rgba(255,255,255,.82);padding:9px 11px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);margin-bottom:6px}
 .cal-item b{color:#fff;font-weight:500}
@@ -251,7 +255,7 @@ button.lnk{cursor:none;font-family:'JetBrains Mono',monospace}
     <section class="view" data-view="calendario">
       <div class="dept-eyebrow">Herramienta</div>
       <h1>Calendario de notificaciones</h1>
-      <p class="dept-intro">Ventana de 6 meses que avanza sola: cuando termina un mes, aparece el siguiente automáticamente. Selecciona una fecha para ver qué correos salen ese día y qué debes preparar. Morado = envío automático · Verde = actualización importante.</p>
+      <p class="dept-intro">Ventana de 6 meses que avanza sola: cuando termina un mes, aparece el siguiente automáticamente. Selecciona una fecha para ver qué correos salen ese día y qué debes preparar. Morado = envío automático · Azul = actualizaciones automáticas (cada lunes) · Verde = actualización importante.</p>
       <div class="cal-wrap">
         <div>
           <div class="cal-head">
@@ -260,7 +264,7 @@ button.lnk{cursor:none;font-family:'JetBrains Mono',monospace}
           </div>
           <div class="cal-dows"><div class="cal-dow">Lun</div><div class="cal-dow">Mar</div><div class="cal-dow">Mié</div><div class="cal-dow">Jue</div><div class="cal-dow">Vie</div><div class="cal-dow">Sáb</div><div class="cal-dow">Dom</div></div>
           <div class="cal-days" id="calDays"></div>
-          <div class="cal-legend"><span><i style="background:#c86cff"></i>Envío automático</span><span><i style="background:#34d399"></i>Actualización importante</span></div>
+          <div class="cal-legend"><span><i style="background:#c86cff"></i>Envío automático</span><span><i style="background:#3b82f6"></i>Actualizaciones (lunes)</span><span><i style="background:#34d399"></i>Actualización importante</span></div>
         </div>
         <div class="cal-panel" id="calPanel"></div>
       </div>
@@ -428,13 +432,14 @@ function calCmp(a,b){ return a.y!==b.y ? a.y-b.y : a.m-b.m; }
 function calTasks(d){
   var dow=d.getDay(), dom=d.getDate();
   var last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
-  var auto=[], tareas=[];
+  var auto=[], tareas=[], updates=[];
   if(dom===1) auto.push('<b>Nuevo contenido del mes</b> (11:00): correo con los eventos del mes + comunidad, con botones.');
   if(dow===5) auto.push('<b>Resumen semanal</b> (viernes 11:00): TOP 7 + tu artista #1 + tu puesto + comunidad, en un solo correo.');
   if(dow===2||dow===4) auto.push('<b>Tú decides quién llega al TOP</b>: invitación a votar a quien aún no vota.');
   if(dow===3) auto.push('<b>El ranking se movió sin ti</b>: a quien lleva 1 semana sin actividad.');
+  if(dow===1) updates.push('<b>Actualizaciones automáticas</b> (cada lunes): refresco de cifras de redes de todos los artistas (Instagram, Spotify, YouTube, TikTok) con su indicador ▲▼, más rankings y datos de perfiles.');
   if(dom===last) tareas.push('<b>Fin de mes:</b> actualizar eventos de los meses siguientes y revisar comentarios. El correo de contenido sale el día 1.');
-  return {auto:auto, tareas:tareas};
+  return {auto:auto, tareas:tareas, updates:updates};
 }
 function calFoot(){
   return '<div class="cal-foot">Todos los días 20:00: recordatorio de voto (una vez al reabrir las 8h). · "Te superaron en el Top Fans" es automática cualquier día, máx 1/día. · Al publicar un Otro Talento sale su bienvenida (nombre + @). · Bienvenida, Miembro y Reset siempre se envían.</div>';
@@ -448,6 +453,11 @@ function calRenderPanel(d){
   html+='<div class="cal-grp"><div class="lbl a">Se envía automáticamente</div>';
   html+= t.auto.length ? t.auto.map(function(x){return '<div class="cal-item">'+x+'</div>';}).join('') : '<div class="cal-empty">No hay envío masivo programado ese día.</div>';
   html+='</div>';
+  if(t.updates.length){
+    html+='<div class="cal-grp"><div class="lbl u">Actualizaciones automáticas</div>';
+    html+= t.updates.map(function(x){return '<div class="cal-item">'+x+'</div>';}).join('');
+    html+='</div>';
+  }
   html+='<div class="cal-grp"><div class="lbl t">Tienes que preparar</div>';
   html+= t.tareas.length ? t.tareas.map(function(x){return '<div class="cal-item">'+x+'</div>';}).join('') : '<div class="cal-empty">Nada que preparar ese día.</div>';
   html+='</div>';
@@ -471,7 +481,9 @@ function calRender(){
     var t=calTasks(dt);
     var dots='';
     if(t.auto.length) dots+='<span class="cal-dot a"></span>';
+    if(t.updates.length) dots+='<span class="cal-dot u"></span>';
     var cls='cal-day clk';
+    if(t.updates.length) cls+=' upd';
     if(t.tareas.length) cls+=' imp';
     if(today.getTime()===dt.getTime()) cls+=' today';
     if(calSel && calSel.getTime()===dt.getTime()) cls+=' sel';
@@ -497,7 +509,8 @@ buildCalendar();
 </script>
 
 <script src="legal.js"></script>
-<script type="module" src="auth-firebase.js?v=17"></script>
+<script src="tot-avatar.js?v=1"></script>
+<script type="module" src="auth-firebase.js?v=18"></script>
 
 <script type="module">
 import { auth, db } from './firebase-config.js';

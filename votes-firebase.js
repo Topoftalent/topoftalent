@@ -12,6 +12,17 @@ import {
   onSnapshot, serverTimestamp, getDocs, deleteDoc
 } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
+// Denormaliza los campos del avatar (público, no sensible) en un payload de
+// voto o comentario, para pintar el avatar sin leer el doc privado del usuario.
+function denormAvatar(payload, avatar) {
+  if (!avatar || typeof avatar !== 'object') return;
+  if (avatar.style) payload.avStyle = String(avatar.style).slice(0, 8);
+  if (typeof avatar.variant === 'number') payload.avVariant = avatar.variant;
+  if (avatar.font) payload.avFont = String(avatar.font).slice(0, 10);
+  payload.avShow = avatar.showInitials !== false;
+  if (avatar.initials) payload.avInit = String(avatar.initials).slice(0, 3);
+}
+
 // ── VOTE ─────────────────────────────────────────────────────────
 // Returns { canVote: bool, total: number, lastVote: Date|null }
 export async function getMyVoteData(artistId, userId) {
@@ -25,7 +36,7 @@ export async function getMyVoteData(artistId, userId) {
   } catch(e) { return { canVote: false, total: 0, lastVote: null }; }
 }
 
-export async function castVote(artistId, userId, username, fanNum) {
+export async function castVote(artistId, userId, username, fanNum, avatar) {
   var fanRef = doc(db, 'votes', artistId, 'fans', userId);
   var payload = {
     total: increment(1),
@@ -36,6 +47,9 @@ export async function castVote(artistId, userId, username, fanNum) {
   // their email). fanNum is the fallback identifier when there's no username.
   if (typeof username === 'string' && username) payload.username = username.slice(0, 40);
   if (typeof fanNum   === 'string' && fanNum)   payload.fanNum   = fanNum.slice(0, 20);
+  // Denormaliza el avatar (estilo, color, iniciales) para pintarlo en el
+  // ranking de fans sin leer el doc privado de cada usuario.
+  denormAvatar(payload, avatar);
   await setDoc(fanRef, payload, { merge: true });
 
   // Marca actividad y voto en el doc del usuario (para notificaciones de
@@ -116,11 +130,20 @@ export function listenTopFans(artistId, cb) {
     // Read the username straight from the public vote doc — no cross-user
     // reads, so members' private data is never exposed to build the ranking.
     var fans = snap.docs.map(function(d) {
-      var uname  = d.data().username;
-      var fanNum = d.data().fanNum;
+      var x = d.data();
+      var uname  = x.username;
+      var fanNum = x.fanNum;
       // Prefer @username; if none, use the fan number as identifier; else "Fan".
       var display = uname ? ('@' + uname) : (fanNum || 'Fan');
-      return { username: display, total: d.data().total || 0 };
+      return {
+        username: display, total: x.total || 0,
+        avSeed: uname || fanNum || 'Fan',
+        avStyle: x.avStyle || 'aura',
+        avVariant: typeof x.avVariant === 'number' ? x.avVariant : 0,
+        avFont: x.avFont || 'helv',
+        avShow: x.avShow !== false,
+        avInit: x.avInit || ''
+      };
     });
     cb(fans);
   });
@@ -137,13 +160,21 @@ export function listenComments(artistId, cb) {
   return onSnapshot(q, function(snap) {
     var comments = snap.docs.map(function(d) {
       var x = d.data();
-      return { id: d.id, u: x.username, t: x.text, fanNum: x.fanNum || '', uid: x.userId || '' };
+      return {
+        id: d.id, u: x.username, t: x.text, fanNum: x.fanNum || '', uid: x.userId || '',
+        avSeed: x.username || x.fanNum || 'Fan',
+        avStyle: x.avStyle || 'aura',
+        avVariant: typeof x.avVariant === 'number' ? x.avVariant : 0,
+        avFont: x.avFont || 'helv',
+        avShow: x.avShow !== false,
+        avInit: x.avInit || ''
+      };
     });
     cb(comments);
   });
 }
 
-export async function addComment(artistId, userId, username, text, fanNum) {
+export async function addComment(artistId, userId, username, text, fanNum, avatar) {
   var payload = {
     userId: userId,
     username: username,
@@ -153,18 +184,22 @@ export async function addComment(artistId, userId, username, text, fanNum) {
   // Denormaliza el número de fan en el comentario (público) para mostrarlo
   // junto al @usuario sin tener que leer el doc privado de cada usuario.
   if (typeof fanNum === 'string' && fanNum) payload.fanNum = fanNum.slice(0, 20);
+  // Denormaliza el avatar para pintarlo en cada comentario.
+  denormAvatar(payload, avatar);
   await addDoc(collection(db, 'comments', artistId, 'list'), payload);
 }
 
-// Daily comment count (stored in Firestore user doc to prevent client tampering)
-export async function getCommentCountToday(userId) {
+// Comentarios de HOY para un artista (contador por artista en el doc del
+// usuario; el límite real lo impone enforceCommentLimit en servidor).
+export async function getCommentCountToday(userId, artistId) {
   try {
     var snap = await getDoc(doc(db, 'users', userId));
     if (!snap.exists()) return 0;
     var d = snap.data();
     var today = new Date().toISOString().split('T')[0];
     if (!d.cmtDaily || d.cmtDaily.date !== today) return 0;
-    return d.cmtDaily.count || 0;
+    var counts = d.cmtDaily.counts || {};
+    return counts[artistId] || 0;
   } catch(e) { return 0; }
 }
 
@@ -228,11 +263,14 @@ export async function resetArtistVotes(artistId) {
   }));
 }
 
-export async function incrementCommentCount(userId) {
+export async function incrementCommentCount(userId, artistId) {
   var today = new Date().toISOString().split('T')[0];
-  var current = await getCommentCountToday(userId);
+  var snap = await getDoc(doc(db, 'users', userId));
+  var d = snap.exists() ? snap.data() : {};
+  var counts = (d.cmtDaily && d.cmtDaily.date === today && d.cmtDaily.counts) ? d.cmtDaily.counts : {};
+  counts[artistId] = (counts[artistId] || 0) + 1;
   await updateDoc(doc(db, 'users', userId), {
-    cmtDaily: { date: today, count: current + 1 }
+    cmtDaily: { date: today, counts: counts }
   });
 }
  

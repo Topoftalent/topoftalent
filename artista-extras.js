@@ -11,7 +11,7 @@ import {
   setArtistScores as fbSetArtistScores,
   logAdminAction as fbLogAdminAction,
   getAdminLog as fbGetAdminLog
-} from './votes-firebase.js?v=7';
+} from './votes-firebase.js?v=8';
 
 // Admin confirmation: allowed signers + per-action passwords.
 // NOTE: these live in client JS and are readable in source — they are a
@@ -38,6 +38,43 @@ function getFanNum()   { var u = getUser(); return (u && u.fanNum) || ''; }
 // Normaliza un texto para comparar duplicados (anti-spam de comentarios).
 function normText(s)  { return (s || '').trim().toLowerCase().replace(/\s+/g, ' '); }
 var _myRecentTexts = {}; // textos ya publicados por el usuario en esta ficha
+
+// Snapshot del avatar del usuario actual (para denormalizar al votar/comentar).
+function getMyAvatar() {
+  var u = window._totCurrentUser || {};
+  var initials = window.TotAvatar ? TotAvatar.initialsFrom(u.firstName || u.username || '', u.lastName || '') : '';
+  return {
+    style:        u.avatarStyle || 'aura',
+    variant:      typeof u.avatarVariant === 'number' ? u.avatarVariant : 0,
+    font:         u.avatarFont || 'helv',
+    showInitials: u.avatarShowInitials !== false,
+    initials:     initials
+  };
+}
+
+// Pinta todos los avatares (canvas con data-seed) dentro de un contenedor.
+// Se re-ejecuta tras duplicar el ticker porque innerHTML borra el canvas.
+function renderAvatarCanvases(root) {
+  if (!root || !window.TotAvatar) return;
+  root.querySelectorAll('canvas[data-seed]').forEach(function (cv) {
+    TotAvatar.render(cv, {
+      seed:     cv.getAttribute('data-seed') || 'Fan',
+      style:    cv.getAttribute('data-style') || 'aura',
+      variant:  parseInt(cv.getAttribute('data-variant') || '0', 10),
+      font:     cv.getAttribute('data-font') || 'helv',
+      initials: cv.getAttribute('data-init') || '',
+      size:     cv.classList.contains('cmt-avatar') ? 22 : 44,
+      animate:  'hover'
+    });
+  });
+}
+function avatarCanvasHTML(cls, o) {
+  return '<canvas class="' + cls + '" data-seed="' + escapeHTML(o.avSeed || 'Fan') +
+    '" data-style="' + escapeHTML(o.avStyle || 'aura') +
+    '" data-variant="' + (o.avVariant | 0) +
+    '" data-font="' + escapeHTML(o.avFont || 'helv') +
+    '" data-init="' + (o.avShow !== false ? escapeHTML(o.avInit || '') : '') + '"></canvas>';
+}
 // Lee bannedUntil del usuario en milisegundos, tolerando Timestamp / Date / ISO.
 function banUntilMs(u) {
   var b = u && u.bannedUntil;
@@ -250,7 +287,8 @@ function injectStyles() {
     '.cmt-ticker-wrap::-webkit-scrollbar-thumb{background:rgba(200,108,255,.3);border-radius:3px}',
     '.cmt-ticker{}',
     '.cmt-card{padding:14px 0;border-bottom:1px solid rgba(0,0,0,.06)}',
-    '.cmt-head{display:flex;align-items:baseline;gap:8px;margin-bottom:5px;flex-wrap:wrap}',
+    '.cmt-head{display:flex;align-items:center;gap:7px;margin-bottom:5px;flex-wrap:wrap}',
+    '.cmt-avatar{width:22px;height:22px;border-radius:50%;flex:0 0 auto;display:block}',
     '.cmt-uname{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;color:#c86cff;',
     'letter-spacing:.08em}',
     '.cmt-fannum{font-family:"JetBrains Mono",monospace;font-size:9px;font-weight:600;color:rgba(0,0,0,.4);letter-spacing:.05em}',
@@ -571,7 +609,7 @@ async function buildVoteArea() {
         vBtn.disabled = true;
         vBtn.textContent = 'Votando…';
         try {
-          await castVote(artistId, uid, (getUser() && getUser().username) || '', (getUser() && getUser().fanNum) || '');
+          await castVote(artistId, uid, (getUser() && getUser().username) || '', (getUser() && getUser().fanNum) || '', getMyAvatar());
           // Update counter and rank
           var newTotal = await getTotalVotes(artistId);
           var pc = document.getElementById('tot-public-votes');
@@ -662,7 +700,7 @@ async function buildCommunity() {
 
   if (getIsMember()) {
     var uid  = getUid();
-    var used = await getCommentCountToday(uid);
+    var used = await getCommentCountToday(uid, artistId);
     var left = CMT_LIMIT - used;
 
     rankHTML = '<p class="empty-state">Cargando ranking…</p>';
@@ -673,7 +711,7 @@ async function buildCommunity() {
         '<button id="cmtBtn" class="cmt-btn" onclick="TotArtista.addComment()"' + (left <= 0 ? ' disabled' : '') + '>Comentar →</button>' +
       '</div>' +
       '<div class="cmt-alert" id="cmtAlert"></div>' +
-      '<p class="cmt-limit-note' + (left <= 2 ? ' alert' : '') + '" id="cmtLimitNote">*Máximo ' + CMT_LIMIT + ' comentarios por día · quedan ' + Math.max(0, left) + '</p>';
+      '<p class="cmt-limit-note' + (left <= 2 ? ' alert' : '') + '" id="cmtLimitNote">*Máximo ' + CMT_LIMIT + ' comentarios al día por artista · quedan ' + Math.max(0, left) + '</p>';
   } else {
     var upsell = '<div class="member-upsell">' +
       '<p class="upsell-eye">Acceso exclusivo</p>' +
@@ -726,40 +764,20 @@ async function buildCommunity() {
 
   if (getIsMember()) {
     // Real-time ranking
-    var AVATAR_GRADIENTS = [
-      'linear-gradient(135deg,#c86cff,#7c3aed)',
-      'linear-gradient(135deg,#f472b6,#c026d3)',
-      'linear-gradient(135deg,#818cf8,#6d28d9)',
-      'linear-gradient(135deg,#e879f9,#9333ea)',
-      'linear-gradient(135deg,#a78bfa,#7c3aed)',
-      'linear-gradient(135deg,#f0abfc,#c86cff)',
-      'linear-gradient(135deg,#c084fc,#7e22ce)',
-      'linear-gradient(135deg,#d946ef,#9333ea)',
-      'linear-gradient(135deg,#a855f7,#6d28d9)',
-      'linear-gradient(135deg,#e879f9,#7c3aed)',
-      'linear-gradient(135deg,#c026d3,#9333ea)',
-      'linear-gradient(135deg,#7c3aed,#4c1d95)',
-      'linear-gradient(135deg,#9d4edd,#5b21b6)',
-      'linear-gradient(135deg,#c86cff,#6d28d9)',
-      'linear-gradient(135deg,#d8b4fe,#9333ea)',
-    ];
     _unsubFans = listenTopFans(artistId, function (fans) {
       var rl = document.getElementById('rankingList');
       if (!rl) return;
       if (!fans.length) { rl.innerHTML = '<p class="empty-state">Sé el primero en votar</p>'; return; }
       rl.innerHTML = fans.map(function (f, i) {
-        var letter    = escapeHTML((((f.username || '?').replace(/^@/, '')[0]) || '?').toUpperCase());
-        var grad      = AVATAR_GRADIENTS[i % AVATAR_GRADIENTS.length];
         var glowClass = i < 3 ? ' top-glow top-' + (i + 1) : '';
         var uname     = escapeHTML(f.username || '?');
         return '<div class="fan-item">' +
-          '<div class="fan-avatar' + glowClass + '" style="background:' + grad + '">' +
-            letter +
-          '</div>' +
+          avatarCanvasHTML('fan-avatar' + glowClass, f) +
           '<span class="fan-uname">' + uname + '</span>' +
           '<span class="fan-count">' + f.total + ' voto' + (f.total !== 1 ? 's' : '') + '</span>' +
         '</div>';
       }).join('');
+      renderAvatarCanvases(rl);
     });
 
     // Real-time comments
@@ -784,7 +802,7 @@ async function buildCommunity() {
           : '';
         var fanTag = cm.fanNum ? '<span class="cmt-fannum">' + escapeHTML(cm.fanNum) + '</span>' : '';
         return '<div class="cmt-card">' +
-          '<div class="cmt-head"><span class="cmt-uname">' + escapeHTML(cm.u) + '</span>' + fanTag + '</div>' +
+          '<div class="cmt-head">' + avatarCanvasHTML('cmt-avatar', cm) + '<span class="cmt-uname">' + escapeHTML(cm.u) + '</span>' + fanTag + '</div>' +
           '<p class="cmt-body">' + escapeHTML(cm.t) + '</p>' +
           '<div class="cmt-actions">' +
             '<button class="cmt-report" data-cid="' + escapeHTML(id) + '" data-user="' + escapeHTML(cm.u) + '" data-uid="' + escapeHTML(cm.uid || '') + '">· Reportar</button>' +
@@ -806,6 +824,7 @@ async function buildCommunity() {
         }
       };
 
+      renderAvatarCanvases(ticker);
       startTicker();
     });
   }
@@ -883,6 +902,7 @@ function startTicker() {
     // Duplica el contenido para un bucle infinito sin salto (estilo marquee):
     // al llegar al final de la primera copia, la segunda (idéntica) continúa.
     ticker.innerHTML = ticker.innerHTML + ticker.innerHTML;
+    renderAvatarCanvases(ticker); // innerHTML borra el canvas: re-pintar ambas copias
     var halfH = ticker.scrollHeight / 2; // altura de una copia
     var pos = 0, paused = false, resumeT = null;
     function sync()  { pos = wrap.scrollTop % halfH; }
@@ -1008,21 +1028,21 @@ window.TotArtista = {
       return;
     }
 
-    var used = await getCommentCountToday(uid);
+    var used = await getCommentCountToday(uid, artistId);
     if (used >= CMT_LIMIT) return;
 
     input.value = '';
     if (btn) btn.disabled = true;
 
     try {
-      await fbAddComment(artistId, uid, username, text, getFanNum());
-      await incrementCommentCount(uid);
+      await fbAddComment(artistId, uid, username, text, getFanNum(), getMyAvatar());
+      await incrementCommentCount(uid, artistId);
 
-      var newUsed = await getCommentCountToday(uid);
+      var newUsed = await getCommentCountToday(uid, artistId);
       var left = CMT_LIMIT - newUsed;
       var note = document.getElementById('cmtLimitNote');
       if (note) {
-        note.textContent = '*Máximo ' + CMT_LIMIT + ' comentarios por día · quedan ' + Math.max(0, left);
+        note.textContent = '*Máximo ' + CMT_LIMIT + ' comentarios al día por artista · quedan ' + Math.max(0, left);
         note.classList.toggle('alert', left <= 2);
       }
       if (left <= 0) {
