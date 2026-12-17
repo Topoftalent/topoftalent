@@ -372,13 +372,27 @@ var css=`
 /* Firebase loading spinner */
 .tot-spinner{display:inline-block;width:16px;height:16px;border:2px solid rgba(255,255,255,.2);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
 @keyframes spin{to{transform:rotate(360deg)}}
+/* Tablet y menores: separa el botón de menú del botón de usuario (antes estaba
+   anidado por error dentro del bloque de 600px y no aplicaba en tablet). */
+@media(max-width:900px){.mob-btn{margin-right:54px}}
+/* Tablet: el modal queda como tarjeta centrada algo más ancha y cómoda. */
+@media(max-width:900px) and (min-width:601px){
+  .tot-modal{max-width:520px}
+  .tot-backdrop{padding:28px}
+}
+/* Celular: el modal ocupa todo el ancho como hoja inferior. */
 @media(max-width:600px){
   .tot-modal{max-width:100%;border-radius:20px 20px 0 0}
   .tot-backdrop{align-items:flex-end;padding:0}
   #tot-user-btn{right:20px;top:18px}
-@media(max-width:900px){.mob-btn{margin-right:54px}}
   #tot-dropdown{right:20px}
   .tot-grid-2{grid-template-columns:1fr}
+}
+/* Celular pequeño: menos padding lateral para que el contenido respire. */
+@media(max-width:380px){
+  .tot-mh{padding:22px 20px 16px}
+  .tot-mb{padding:18px 20px 24px}
+  .tot-section.active .tav-colors{gap:7px}
 }
 `;
 
