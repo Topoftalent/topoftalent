@@ -112,12 +112,17 @@ var css=`
 /* DROPDOWN */
 #tot-dropdown{
   position:fixed;top:66px;right:40px;z-index:9989;
-  background:rgba(8,8,14,.92);border:1px solid rgba(200,108,255,.2);
+  /* Liquid glass: fondo translúcido con brillo morado + borde morado. */
+  background:
+    radial-gradient(ellipse 85% 45% at 0% 0%, rgba(200,108,255,.18), transparent 70%),
+    radial-gradient(ellipse 60% 40% at 100% 100%, rgba(63,169,255,.09), transparent 70%),
+    rgba(14,10,20,.55);
+  border:1px solid rgba(200,108,255,.38);
   min-width:240px;border-radius:16px;overflow:hidden;
   opacity:0;transform:translateY(-8px) scale(.97);
   transition:opacity .2s,transform .2s;pointer-events:none;
-  backdrop-filter:blur(28px) saturate(1.4);-webkit-backdrop-filter:blur(28px) saturate(1.4);
-  box-shadow:0 0 0 1px rgba(200,108,255,.1),0 20px 60px rgba(0,0,0,.55),0 0 40px rgba(200,108,255,.06);
+  backdrop-filter:blur(30px) saturate(1.5);-webkit-backdrop-filter:blur(30px) saturate(1.5);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 0 1px rgba(200,108,255,.12),0 20px 60px rgba(0,0,0,.5),0 0 44px rgba(200,108,255,.14);
 }
 #tot-dropdown.open{opacity:1;transform:translateY(0) scale(1);pointer-events:all}
 .tot-dd-user{padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.05);background:rgba(200,108,255,.04)}
