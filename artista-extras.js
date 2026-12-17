@@ -10,8 +10,9 @@ import {
   resetArtistVotes as fbResetArtistVotes,
   setArtistScores as fbSetArtistScores,
   logAdminAction as fbLogAdminAction,
-  getAdminLog as fbGetAdminLog
-} from './votes-firebase.js?v=8';
+  getAdminLog as fbGetAdminLog,
+  getAvatarsFor
+} from './votes-firebase.js?v=9';
 
 // Admin confirmation: allowed signers + per-action passwords.
 // NOTE: these live in client JS and are readable in source — they are a
@@ -69,11 +70,41 @@ function renderAvatarCanvases(root) {
   });
 }
 function avatarCanvasHTML(cls, o) {
-  return '<canvas class="' + cls + '" data-seed="' + escapeHTML(o.avSeed || 'Fan') +
+  return '<canvas class="' + cls + '" data-uid="' + escapeHTML(o.uid || '') +
+    '" data-seed="' + escapeHTML(o.avSeed || 'Fan') +
     '" data-style="' + escapeHTML(o.avStyle || 'aura') +
     '" data-variant="' + (o.avVariant | 0) +
     '" data-font="' + escapeHTML(o.avFont || 'helv') +
     '" data-init="' + (o.avShow !== false ? escapeHTML(o.avInit || '') : '') + '"></canvas>';
+}
+
+// Sobrescribe los avatares pintados con la FUENTE ÚNICA pública (avatars/{uid})
+// y repinta. Así, aunque un comentario viejo guarde una copia vieja del avatar,
+// se muestra el avatar ACTUAL del usuario en todos lados. La copia denormalizada
+// del comentario/voto sigue sirviendo como pintura instantánea de respaldo.
+function applyLiveAvatars(root) {
+  if (!root || !window.TotAvatar) return;
+  var canvases = root.querySelectorAll('canvas[data-uid]');
+  var uids = [];
+  canvases.forEach(function (cv) {
+    var id = cv.getAttribute('data-uid');
+    if (id && uids.indexOf(id) < 0) uids.push(id);
+  });
+  if (!uids.length) return;
+  getAvatarsFor(uids).then(function (map) {
+    var changed = false;
+    root.querySelectorAll('canvas[data-uid]').forEach(function (cv) {
+      var a = map[cv.getAttribute('data-uid')];
+      if (!a) return;
+      if (a.seed) cv.setAttribute('data-seed', a.seed);
+      cv.setAttribute('data-style', a.style || 'aura');
+      cv.setAttribute('data-variant', (a.variant | 0));
+      cv.setAttribute('data-font', a.font || 'helv');
+      cv.setAttribute('data-init', a.show !== false ? (a.init || '') : '');
+      changed = true;
+    });
+    if (changed) renderAvatarCanvases(root);
+  });
 }
 // Lee bannedUntil del usuario en milisegundos, tolerando Timestamp / Date / ISO.
 function banUntilMs(u) {
@@ -778,6 +809,7 @@ async function buildCommunity() {
         '</div>';
       }).join('');
       renderAvatarCanvases(rl);
+      applyLiveAvatars(rl);
     });
 
     // Real-time comments
@@ -826,6 +858,7 @@ async function buildCommunity() {
 
       renderAvatarCanvases(ticker);
       startTicker();
+      applyLiveAvatars(ticker);
     });
   }
 }

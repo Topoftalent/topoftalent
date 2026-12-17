@@ -84,7 +84,11 @@ var css=`
 /* ── MENÚ SELECTOR DE AVATAR (liquid glass) ── */
 .tav-wrap{text-align:center}
 .tav-preview{width:92px;height:92px;border-radius:50%;margin:2px auto 14px;box-shadow:0 8px 30px rgba(200,108,255,.3);display:block}
-.tav-wrap .tav-personalize{margin-top:0;display:inline-block;width:auto;min-width:0;padding:8px 18px;font-size:11.5px;letter-spacing:.08em}
+/* Botón "Personalizar avatar": discreto, sin marco ni fondo, tipografía pequeña.
+   Especificidad .tav-wrap .tot-btn.tav-personalize (0,3,0) para ganarle a .tot-btn.glass. */
+.tav-wrap .tot-btn.tav-personalize{margin-top:2px;display:inline-block;width:auto;min-width:0;padding:4px 10px;font-size:9.5px;letter-spacing:.14em;background:none;border:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:rgba(255,255,255,.5);font-weight:600;border-radius:7px}
+.tav-wrap .tot-btn.tav-personalize::after{display:none}
+.tav-wrap .tot-btn.tav-personalize:hover{background:none;box-shadow:none;color:#c86cff;text-decoration:underline;text-underline-offset:3px}
 .tav-body{display:none;margin-top:12px;padding-top:14px;border-top:1px solid rgba(255,255,255,.08);text-align:left}
 .tav-body.open{display:block}
 .tav-lbl{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.42);margin:14px 2px 8px}
@@ -1218,6 +1222,7 @@ window.TotAuth = {
       u.avatarShowInitials = av.showInitials; u.avatarFont = av.font;
     }
     await saveUserDoc(u.uid, u);
+    TotAuth._syncPublicAvatar(u);
     window._totCurrentUser = u;
     TotAuth._updateBtn();
     var s = document.getElementById('prof-saved'); s.style.display='block';
@@ -1442,7 +1447,28 @@ window.TotAuth = {
     u.avatarShowInitials = st.showInitials; u.avatarFont = st.font;
     window._totCurrentUser = u;
     saveUserDoc(u.uid, { avatarStyle: st.style, avatarVariant: st.variant, avatarShowInitials: st.showInitials, avatarFont: st.font });
+    TotAuth._syncPublicAvatar(u);
     TotAuth._updateBtn();
+  },
+
+  // Escribe la FUENTE ÚNICA pública del avatar (avatars/{uid}), que las fichas
+  // leen en vivo para pintar el avatar actual del usuario en todos los
+  // comentarios y rankings, sin depender de la copia congelada de cada
+  // comentario (que es inmutable). Best-effort, no bloquea el guardado.
+  _syncPublicAvatar: async function(u) {
+    if (!u || !u.uid) return;
+    try {
+      var initials = window.TotAvatar ? TotAvatar.initialsFrom(u.firstName || u.username || '', u.lastName || '') : '';
+      await setDoc(doc(db, 'avatars', u.uid), {
+        seed:    String(u.username || '').slice(0, 40),
+        style:   u.avatarStyle || 'aura',
+        variant: typeof u.avatarVariant === 'number' ? u.avatarVariant : 0,
+        font:    u.avatarFont || 'helv',
+        show:    u.avatarShowInitials !== false,
+        init:    String(initials || '').slice(0, 3),
+        updatedAt: serverTimestamp()
+      }, { merge: true });
+    } catch (e) { /* best-effort */ }
   },
 
   _updateBtn: function() {

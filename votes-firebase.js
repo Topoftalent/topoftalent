@@ -23,6 +23,51 @@ function denormAvatar(payload, avatar) {
   if (avatar.initials) payload.avInit = String(avatar.initials).slice(0, 3);
 }
 
+// ── AVATAR: FUENTE ÚNICA PÚBLICA ─────────────────────────────────
+// Problema: cada voto/comentario guarda una copia congelada del avatar y los
+// comentarios son inmutables, así que al cambiar el avatar los comentarios
+// viejos quedaban desactualizados. Solución: un doc público por usuario
+// `avatars/{uid}` que se lee en vivo al pintar; así el avatar siempre refleja
+// el actual EN TODOS LADOS, sin tener que reescribir el historial.
+var _avCache = {};
+
+// Escribe/actualiza el avatar público del usuario (merge). Best-effort.
+export async function upsertMyAvatar(userId, avatar, seed) {
+  if (!userId || !avatar || typeof avatar !== 'object') return;
+  var payload = {
+    seed:    String(seed || '').slice(0, 40),
+    style:   String(avatar.style || 'aura').slice(0, 8),
+    variant: typeof avatar.variant === 'number' ? avatar.variant : 0,
+    font:    String(avatar.font || 'helv').slice(0, 10),
+    show:    avatar.showInitials !== false,
+    init:    String(avatar.initials || '').slice(0, 3),
+    updatedAt: serverTimestamp()
+  };
+  try {
+    await setDoc(doc(db, 'avatars', userId), payload, { merge: true });
+    _avCache[userId] = payload; // refresca la caché local al instante
+  } catch (e) { /* no bloquea la acción */ }
+}
+
+// Lee los avatares públicos de una lista de uids (con caché de sesión).
+// Devuelve { uid: {seed,style,variant,font,show,init} }.
+export async function getAvatarsFor(uids) {
+  var out = {};
+  var need = [];
+  (uids || []).forEach(function (id) {
+    if (!id) return;
+    if (_avCache[id]) out[id] = _avCache[id];
+    else if (need.indexOf(id) < 0) need.push(id);
+  });
+  await Promise.all(need.map(async function (id) {
+    try {
+      var snap = await getDoc(doc(db, 'avatars', id));
+      if (snap.exists()) { _avCache[id] = snap.data(); out[id] = snap.data(); }
+    } catch (e) { /* ignora un uid que no se pueda leer */ }
+  }));
+  return out;
+}
+
 // ── VOTE ─────────────────────────────────────────────────────────
 // Returns { canVote: bool, total: number, lastVote: Date|null }
 export async function getMyVoteData(artistId, userId) {
@@ -51,6 +96,8 @@ export async function castVote(artistId, userId, username, fanNum, avatar) {
   // ranking de fans sin leer el doc privado de cada usuario.
   denormAvatar(payload, avatar);
   await setDoc(fanRef, payload, { merge: true });
+  // Mantiene fresca la fuente única pública del avatar (no bloquea el voto).
+  upsertMyAvatar(userId, avatar, username || fanNum || 'Fan');
 
   // Marca actividad y voto en el doc del usuario (para notificaciones de
   // engagement: inactividad, "invita a votar", recordatorio 8h). No toca
@@ -137,6 +184,7 @@ export function listenTopFans(artistId, cb) {
       var display = uname ? ('@' + uname) : (fanNum || 'Fan');
       return {
         username: display, total: x.total || 0,
+        uid: d.id,
         avSeed: uname || fanNum || 'Fan',
         avStyle: x.avStyle || 'aura',
         avVariant: typeof x.avVariant === 'number' ? x.avVariant : 0,
@@ -187,6 +235,8 @@ export async function addComment(artistId, userId, username, text, fanNum, avata
   // Denormaliza el avatar para pintarlo en cada comentario.
   denormAvatar(payload, avatar);
   await addDoc(collection(db, 'comments', artistId, 'list'), payload);
+  // Mantiene fresca la fuente única pública del avatar (no bloquea el comentario).
+  upsertMyAvatar(userId, avatar, username || fanNum || 'Fan');
 }
 
 // Comentarios de HOY para un artista (contador por artista en el doc del

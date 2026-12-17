@@ -38,6 +38,25 @@ service cloud.firestore {
       allow delete: if request.auth != null && request.auth.uid == userId;
     }
 
+    // ── AVATARS (fuente única pública del avatar) ────────────────
+    // Lectura pública: las fichas pintan el avatar ACTUAL de cada usuario en
+    // comentarios y rankings leyendo este doc (los comentarios son inmutables,
+    // así que no se pueden "reparar" hacia atrás). Cada quien solo escribe el
+    // suyo. Solo campos de apariencia (no sensibles): seed, style, variant,
+    // font, show, init, updatedAt.
+    match /avatars/{userId} {
+      allow read: if true;
+      allow create: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.keys()
+                         .hasOnly(['seed','style','variant','font','show','init','updatedAt']);
+      allow update: if request.auth != null
+                    && request.auth.uid == userId
+                    && request.resource.data.diff(resource.data).affectedKeys()
+                         .hasOnly(['seed','style','variant','font','show','init','updatedAt']);
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
     // ── VOTES ────────────────────────────────────────────────────
     // Public read. Only a MEMBER may vote, only on their own doc, one vote
     // starts at 1, each later vote increments by exactly +1 and only after
