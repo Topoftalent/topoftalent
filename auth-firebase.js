@@ -653,7 +653,7 @@ var HTML=`
       <div class="tot-tab" id="tab-tc" onclick="TotAuth.switchTab('tc')">T&C</div>
     </div>
     <div class="tot-section active" id="tab-panel-account">
-      <div class="tav-wrap">
+      <div class="tav-wrap" style="margin-bottom:30px">
         <canvas class="tav-preview" id="prof-avatar-preview"></canvas>
         <button type="button" class="tot-btn glass tav-personalize" onclick="TotAuth.avTogglePersonalize('prof-avatar-body')">Personalizar avatar</button>
         <div class="tav-body" id="prof-avatar-body"></div>
