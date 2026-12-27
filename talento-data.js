@@ -21,7 +21,7 @@ var FALLBACK_ARTISTAS = [
   {id:'artista1', file:'alex-ponce',  name:'Alex Ponce',   genre:'Pop',    tone:'tone-1', foto:'fotos/artista1/portada.jpg',  ranking:1},
   {id:'artista2', file:'johann-vera', name:'Johann Vera',  genre:'Pop',    tone:'tone-2', foto:'fotos/artista2/portada.webp',  ranking:2},
   {id:'artista3', file:'mar-rendon',  name:'Mar Rendón',   genre:'Pop',    tone:'tone-3', foto:'fotos/artista3/portada.jpg',  ranking:3},
-  {id:'artista4', file:'jombriel',    name:'Jombriel',     genre:'Urbano', tone:'tone-4', foto:'fotos/artista4/portada.webp',  ranking:4},
+  {id:'artista4', file:'jombriel',    name:'Jombriel',     genre:'Urbano', tone:'tone-4', foto:'fotos/artista4/portada.jpg',  ranking:4},
   {id:'artista5', file:'alex-krack',  name:'Alex Krack',   genre:'Urbano', tone:'tone-5', foto:'fotos/artista5/portada.webp',  ranking:5},
   {id:'artista6', file:'dicapo',      name:'Dicapo',       genre:'Pop',    tone:'tone-6', foto:'fotos/artista6/portada.webp',  ranking:6},
   {id:'artista7', file:'kenny-die',   name:'Kenny Die',    genre:'Trap',   tone:'tone-1', foto:'fotos/artista7/portada.webp',  ranking:7},
