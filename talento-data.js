@@ -18,7 +18,7 @@ var TONES = ['tone-1','tone-2','tone-3','tone-4','tone-5','tone-6','tone-1','ton
 // Fallback estático: si Firestore/App Check no responde (p. ej. Safari con ITP),
 // el carrusel igual muestra los artistas en vez de quedar en blanco.
 var FALLBACK_ARTISTAS = [
-  {id:'artista1', file:'alex-ponce',  name:'Alex Ponce',   genre:'Pop',    tone:'tone-1', foto:'fotos/artista1/portada.webp',  ranking:1},
+  {id:'artista1', file:'alex-ponce',  name:'Alex Ponce',   genre:'Pop',    tone:'tone-1', foto:'fotos/artista1/portada.jpg',  ranking:1},
   {id:'artista2', file:'johann-vera', name:'Johann Vera',  genre:'Pop',    tone:'tone-2', foto:'fotos/artista2/portada.webp',  ranking:2},
   {id:'artista3', file:'mar-rendon',  name:'Mar Rendón',   genre:'Pop',    tone:'tone-3', foto:'fotos/artista3/portada.webp',  ranking:3},
   {id:'artista4', file:'jombriel',    name:'Jombriel',     genre:'Urbano', tone:'tone-4', foto:'fotos/artista4/portada.webp',  ranking:4},
