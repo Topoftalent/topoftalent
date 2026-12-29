@@ -127,11 +127,11 @@ nav.h-nav a.active::before{content:'';position:absolute;bottom:-2px;left:22px;ri
 .top7-masthead-eyebrow{font-family:Helvetica,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:clamp(28px,4vw,56px);text-transform:uppercase;letter-spacing:-.02em;color:#fff;line-height:1;margin-bottom:4px}
 .top7-masthead-title{font-family:Helvetica,'Helvetica Neue',Arial,sans-serif;font-weight:700;font-size:clamp(13px,1.4vw,18px);text-transform:uppercase;letter-spacing:.04em;color:rgba(255,255,255,.65);line-height:1.2;margin-bottom:14px}
 .top7-masthead-sub{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.18em;color:rgba(255,255,255,.6);text-transform:uppercase}
-.top7-header{display:grid;grid-template-columns:72px 1fr 200px 180px;gap:32px;padding:14px 40px;border-bottom:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03)}
+.top7-header{display:grid;grid-template-columns:72px 1fr auto 200px 180px;gap:32px;padding:14px 40px;border-bottom:2px solid rgba(255,255,255,.12);background:rgba(255,255,255,.03)}
 .top7-hcol{font-family:Helvetica,'Helvetica Neue',Arial,sans-serif;font-size:14px;letter-spacing:.18em;color:#c86cff;text-transform:uppercase;font-weight:700}
 .top7-hcol-right{text-align:right}
 .top7-list{padding:0 0 0;display:flex;flex-direction:column}
-.top7-item{display:grid;grid-template-columns:72px 1fr 200px 180px;align-items:center;gap:32px;padding:22px 40px;border-bottom:1px solid rgba(255,255,255,.06);transition:background .2s;position:relative;text-decoration:none;color:inherit}
+.top7-item{display:grid;grid-template-columns:72px 1fr auto 200px 180px;align-items:center;gap:32px;padding:22px 40px;border-bottom:1px solid rgba(255,255,255,.06);transition:background .2s;position:relative;text-decoration:none;color:inherit}
 .top7-item:hover{background:rgba(200,108,255,.06)}
 .top7-item:hover .t7-num{color:#c86cff;-webkit-text-fill-color:#c86cff}
 .top7-item.top7-rank1{background:linear-gradient(90deg,rgba(200,108,255,.08) 0%,transparent 60%)}
@@ -150,6 +150,26 @@ nav.h-nav a.active::before{content:'';position:absolute;bottom:-2px;left:22px;ri
 .t7-yt-btn{display:inline-flex;align-items:center;gap:5px;font-family:'JetBrains Mono',monospace;font-size:8px;letter-spacing:.15em;text-transform:uppercase;color:#fff;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);padding:5px 10px;text-decoration:none;transition:all .2s;white-space:nowrap}
 .t7-yt-btn:hover{background:#ff0000;border-color:#ff0000;color:#fff}
 .t7-yt-btn svg{width:10px;height:10px;fill:currentColor;flex-shrink:0}
+/* burbujas de oyentes (top escuchas) · ref: overlap + borde claro + "+N" */
+.t7-bubbles{position:relative;display:flex;align-items:center;min-height:34px}
+.t7-bubrow{display:flex;align-items:center}
+.t7-bub{width:34px;height:34px;border-radius:50%;overflow:hidden;margin-left:-12px;border:2px solid rgba(255,255,255,.9);background:#111;display:flex;align-items:center;justify-content:center;flex:0 0 auto;transition:transform .2s ease,box-shadow .2s ease;cursor:pointer}
+.t7-bub:first-child{margin-left:0}
+.t7-bub:hover{transform:scale(1.18) translateY(-1px);z-index:30;box-shadow:0 6px 16px rgba(0,0,0,.55)}
+.t7-bub canvas{width:30px;height:30px;border-radius:50%;display:block}
+.t7-bub-more{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:700;letter-spacing:.01em;color:#fff;background:#000;border:2px solid rgba(255,255,255,.9)}
+.t7-bub-more:hover{background:#111}
+.t7-bub-empty{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.12em;color:rgba(255,255,255,.28);text-transform:uppercase;white-space:nowrap}
+/* tarjeta de oyentes (nombre/miembro + escuchas · NO enlaza a perfil) */
+.t7-ltip{position:absolute;bottom:calc(100% + 12px);left:0;z-index:60;width:300px;max-width:78vw;background:#0b0b0d;border:1px solid rgba(200,108,255,.3);border-radius:12px;padding:14px 14px 10px;box-shadow:0 18px 50px rgba(0,0,0,.6);opacity:0;visibility:hidden;transform:translateY(6px);transition:opacity .18s,transform .18s,visibility .18s;pointer-events:none}
+.t7-bubbles:hover .t7-ltip,.t7-bubbles.open .t7-ltip{opacity:1;visibility:visible;transform:translateY(0)}
+.t7-ltip::after{content:"";position:absolute;top:100%;left:24px;border:7px solid transparent;border-top-color:#0b0b0d}
+.t7-ltip-h{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:#c86cff;margin-bottom:10px;line-height:1.3}
+.t7-lrow{display:flex;align-items:center;gap:9px;padding:5px 0}
+.t7-lrank{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;color:rgba(255,255,255,.35);width:14px;flex:0 0 auto;text-align:center}
+.t7-lav{width:24px;height:24px;border-radius:50%;flex:0 0 auto;display:block}
+.t7-lname{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.04em;color:#fff;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t7-lcount{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.04em;color:rgba(200,108,255,.85);flex:0 0 auto;white-space:nowrap}
 /* disclaimer */
 .top7-disclaimer{padding:40px;border-top:1px solid rgba(255,255,255,.08);background:#000;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px}
 .top7-disclaimer-main{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.12em;color:rgba(255,255,255,.4);line-height:1.9;text-transform:uppercase;max-width:760px}
@@ -170,7 +190,7 @@ footer{margin-top:auto;background:var(--cream-dark);border-top:1px solid rgba(0,
 .nav-link:hover,.nav-link.current{color:#fff}
 .nav-link:hover .nl-n,.nav-link.current .nl-n{color:var(--purple)}
 .nl-n{font-size:11px;letter-spacing:.2em;color:rgba(255,255,255,.55);align-self:flex-end;margin-bottom:8px;transition:color .2s;font-weight:400}
-@media(max-width:900px){nav.h-nav{display:none}.mob-btn{display:flex}header{padding:18px 24px}.info-panel{margin:0 20px;grid-template-columns:1fr}.top7-header,.top7-item{grid-template-columns:48px 1fr auto;gap:16px;padding-left:20px;padding-right:20px}.top7-hcol:nth-child(3),.t7-meta-block{display:none}.carousel-track{animation:none;width:max-content;padding:0 16px}.carousel-container{overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px}.artist-card{scroll-snap-align:center}}
+@media(max-width:900px){nav.h-nav{display:none}.mob-btn{display:flex}header{padding:18px 24px}.info-panel{margin:0 20px;grid-template-columns:1fr}.top7-header{grid-template-columns:48px 1fr auto;gap:16px;padding-left:20px;padding-right:20px}.top7-item{grid-template-columns:48px 1fr auto;grid-template-areas:"num song act" "num bub act";column-gap:16px;row-gap:12px;padding-left:20px;padding-right:20px}.top7-hcol:nth-child(3),.top7-hcol:nth-child(4),.t7-meta-block{display:none}.t7-num{grid-area:num;align-self:center}.t7-song-block{grid-area:song;align-self:end}.t7-bubbles{grid-area:bub;align-self:start;display:flex}.t7-actions{grid-area:act}.t7-bub{width:30px;height:30px;margin-left:-11px}.t7-bub canvas{width:26px;height:26px}.t7-bubbles .t7-ltip{bottom:auto;top:calc(100% + 10px);max-width:calc(100vw - 100px)}.t7-bubbles .t7-ltip::after{top:auto;bottom:100%;border-top-color:transparent;border-bottom-color:#0b0b0d}.carousel-track{animation:none;width:max-content;padding:0 16px}.carousel-container{overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;scroll-padding-left:16px}.artist-card{scroll-snap-align:center}}
 
 .footer-legal a{cursor:none!important}
 .footer-legal a:hover{color:#c86cff}
@@ -254,6 +274,7 @@ footer{margin-top:auto;background:var(--cream-dark);border-top:1px solid rgba(0,
     <div class="top7-header">
       <span class="top7-hcol">#</span>
       <span class="top7-hcol">Canción / Artista</span>
+      <span class="top7-hcol">Top oyentes</span>
       <span class="top7-hcol">Ciudad / Género</span>
       <span class="top7-hcol top7-hcol-right">Score TOT</span>
     </div>
@@ -387,7 +408,7 @@ function buildTop7() {
     item.className = 'top7-item' + (i === 0 ? ' top7-rank1' : '');
 
     var ytSvg = '<svg viewBox="0 0 24 24"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.6 12 3.6 12 3.6s-7.5 0-9.4.5A3 3 0 0 0 .5 6.2C0 8.1 0 12 0 12s0 3.9.5 5.8a3 3 0 0 0 2.1 2.1c1.9.5 9.4.5 9.4.5s7.5 0 9.4-.5a3 3 0 0 0 2.1-2.1C24 15.9 24 12 24 12s0-3.9-.5-5.8zM9.7 15.5V8.5l6.3 3.5-6.3 3.5z"/></svg>';
-    var ytBtn = '<a href="' + entry.yt + '" target="_blank" rel="noopener" class="t7-yt-btn" onclick="event.stopPropagation()">' + ytSvg + 'Ver en YouTube</a>';
+    var ytBtn = '<a href="' + entry.yt + '" target="_blank" rel="noopener" class="t7-yt-btn" onclick="event.stopPropagation();window.TOT_creditPlay&&window.TOT_creditPlay(\'' + entry.id + '\')">' + ytSvg + 'Ver en YouTube</a>';
 
     item.innerHTML =
       '<span class="t7-num">' + String(i+1).padStart(2,'0') + '</span>' +
@@ -401,6 +422,7 @@ function buildTop7() {
           (entry.feat ? '<span class="t7-artist-link" style="color:rgba(200,108,255,.35);pointer-events:none;margin:0">ft. ' + entry.feat + '</span>' : '') +
         '</div>' +
       '</div>' +
+      '<div class="t7-bubbles" id="t7b-' + entry.id + '"></div>' +
       '<div class="t7-meta-block"><span class="t7-city">' + (a.city || '') + '</span><span class="t7-genre">' + (a.genre || '') + '</span></div>' +
       '<div class="t7-actions">' +
         '<span class="t7-score">' + (a.id ? computeTotScore(a, rankMap[entry.id] || nArtists, nArtists) : '') + '</span>' +
@@ -410,12 +432,110 @@ function buildTop7() {
 
     item.style.cursor = 'pointer';
     item.addEventListener('click', function(e) {
+      // Tap en las burbujas (táctil): muestra/oculta la lista de oyentes.
+      // NO abre YouTube y NO navega a ningún perfil.
+      var bub = e.target.closest('.t7-bubbles');
+      if (bub) {
+        var wasOpen = bub.classList.contains('open');
+        document.querySelectorAll('.t7-bubbles.open').forEach(function(x){ x.classList.remove('open'); });
+        if (!wasOpen) bub.classList.add('open');
+        e.stopPropagation();
+        return;
+      }
       if (!e.target.closest('.t7-artist-link') && !e.target.closest('.t7-yt-btn')) {
+        if (window.TOT_creditPlay) window.TOT_creditPlay(entry.id);
         window.open(entry.yt, '_blank', 'noopener');
       }
     });
 
     list.appendChild(item);
+  });
+
+  subscribeTop7Bubbles();
+}
+
+// Cierra las listas de oyentes abiertas al tocar fuera (una sola vez).
+if (!window._t7TapInit) {
+  window._t7TapInit = true;
+  document.addEventListener('click', function(e) {
+    if (e.target.closest('.t7-bubbles')) return;
+    document.querySelectorAll('.t7-bubbles.open').forEach(function(x){ x.classList.remove('open'); });
+  });
+}
+
+// ── BURBUJAS DE OYENTES (top escuchas) ───────────────────────────
+var _t7PlayUnsubs = [];
+function t7esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+  return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]; }); }
+
+// Canvas de avatar (se pinta luego con TotAvatar).
+function t7BubCanvas(f, cls){
+  return '<canvas class="' + (cls || '') + '"' +
+    ' data-seed="'    + t7esc(f.avSeed || 'Fan') + '"' +
+    ' data-style="'   + t7esc(f.avStyle || 'aura') + '"' +
+    ' data-variant="' + (f.avVariant | 0) + '"' +
+    ' data-font="'    + t7esc(f.avFont || 'helv') + '"' +
+    ' data-init="'    + (f.avShow !== false ? t7esc(f.avInit || '') : '') + '"></canvas>';
+}
+function t7RenderAvatars(root){
+  if (!root || !window.TotAvatar) return;
+  root.querySelectorAll('canvas[data-seed]').forEach(function(cv){
+    var big = cv.classList.contains('t7-lav');
+    TotAvatar.render(cv, {
+      seed:     cv.getAttribute('data-seed') || 'Fan',
+      style:    cv.getAttribute('data-style') || 'aura',
+      variant:  parseInt(cv.getAttribute('data-variant') || '0', 10),
+      font:     cv.getAttribute('data-font') || 'helv',
+      initials: cv.getAttribute('data-init') || '',
+      size:     big ? 24 : 26,
+      animate:  false
+    });
+  });
+}
+
+function t7RenderBubbles(artistId, artistName, listeners){
+  var el = document.getElementById('t7b-' + artistId);
+  if (!el) return;
+  if (!listeners || !listeners.length){
+    el.innerHTML = '<span class="t7-bub-empty">Sé el primero</span>';
+    return;
+  }
+  var top = listeners.slice(0, 5);
+  var extra = listeners.length - top.length;
+  var bubbles = top.map(function(f){
+    var tip = f.username + ' · ' + f.total + ' ' + (f.total === 1 ? 'escucha' : 'escuchas');
+    return '<span class="t7-bub" title="' + t7esc(tip) + '">' + t7BubCanvas(f) + '</span>';
+  }).join('');
+  if (extra > 0) bubbles += '<span class="t7-bub t7-bub-more" title="' + extra + ' oyentes más">+' + extra + '</span>';
+
+  var rows = listeners.slice(0, 8).map(function(f, i){
+    return '<div class="t7-lrow">' +
+      '<span class="t7-lrank">' + (i + 1) + '</span>' +
+      t7BubCanvas(f, 't7-lav') +
+      '<span class="t7-lname">' + t7esc(f.username) + '</span>' +
+      '<span class="t7-lcount">' + f.total + ' ' + (f.total === 1 ? 'escucha' : 'escuchas') + '</span>' +
+    '</div>';
+  }).join('');
+
+  el.innerHTML =
+    '<div class="t7-bubrow">' + bubbles + '</div>' +
+    '<div class="t7-ltip"><div class="t7-ltip-h">Quienes más escuchan a ' + t7esc(artistName) + '</div>' + rows + '</div>';
+  t7RenderAvatars(el);
+}
+
+function subscribeTop7Bubbles(){
+  // Cancela suscripciones previas (buildTop7 puede re-ejecutarse).
+  _t7PlayUnsubs.forEach(function(u){ try { u(); } catch(e){} });
+  _t7PlayUnsubs = [];
+  if (!window.TOT_listenTopPlays) return;
+  var artistMap = {};
+  (window.TOT_ARTISTAS || []).forEach(function(a){ artistMap[a.id] = a; });
+  TOP7_ORDER.forEach(function(entry){
+    var name = (artistMap[entry.id] && artistMap[entry.id].name) || '';
+    var un = window.TOT_listenTopPlays(entry.id, function(listeners){
+      t7RenderBubbles(entry.id, name, listeners);
+    });
+    if (typeof un === 'function') _t7PlayUnsubs.push(un);
   });
 }
 
@@ -506,6 +626,6 @@ document.getElementById('eyebrowCount').textContent = '…';
 <script src="slugs.js"></script>
 <script src="tot-avatar.js?v=2"></script>
 <script type="module" src="auth-firebase.js?v=23"></script>
-<script type="module" src="talento-data.js?v=3"></script>
+<script type="module" src="talento-data.js?v=4"></script>
 </body>
 </html>

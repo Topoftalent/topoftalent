@@ -2,7 +2,7 @@
 import {
   getMyVoteData, castVote, getTotalVotes, getAllVoteTotals,
   getAllVoteTotalsWithTiebreak,
-  listenTopFans, listenComments,
+  listenTopFans, listenTopFansCombined, listenComments,
   addComment as fbAddComment,
   getCommentCountToday, incrementCommentCount,
   getArtistName, reportComment as fbReportComment,
@@ -12,7 +12,7 @@ import {
   logAdminAction as fbLogAdminAction,
   getAdminLog as fbGetAdminLog,
   getAvatarsFor
-} from './votes-firebase.js?v=9';
+} from './votes-firebase.js?v=10';
 
 // Admin confirmation: allowed signers + per-action passwords.
 // NOTE: these live in client JS and are readable in source — they are a
@@ -767,7 +767,7 @@ async function buildCommunity() {
         '<div class="comm-col-header">' +
           '<p class="comm-col-title">Top Fans</p>' +
           '<div class="info-btn" tabindex="0">ⓘ' +
-            '<div class="info-tooltip"><p>Los fans que más votan por este artista aparecen aquí. Cada voto cuenta, mientras más apoyes, más visible serás para tu artista y su comunidad.</p></div>' +
+            '<div class="info-tooltip"><p>Los fans que más apoyan a este artista aparecen aquí. Suman puntos tus votos y tus escuchas del Top 7 (cada voto y cada escucha valen 1 punto): mientras más apoyes, más visible serás para tu artista y su comunidad.</p></div>' +
           '</div>' +
         '</div>' +
         (getIsMember()
@@ -794,18 +794,25 @@ async function buildCommunity() {
   startDotMatrix();
 
   if (getIsMember()) {
-    // Real-time ranking
-    _unsubFans = listenTopFans(artistId, function (fans) {
+    // Real-time ranking · puntos = votos + escuchas (1:1). Un voto y una
+    // escucha valen lo mismo; el ranking consolida ambos.
+    _unsubFans = listenTopFansCombined(artistId, function (fans) {
       var rl = document.getElementById('rankingList');
       if (!rl) return;
       if (!fans.length) { rl.innerHTML = '<p class="empty-state">Sé el primero en votar</p>'; return; }
       rl.innerHTML = fans.map(function (f, i) {
         var glowClass = i < 3 ? ' top-glow top-' + (i + 1) : '';
         var uname     = escapeHTML(f.username || '?');
+        var pts       = f.total;
+        var breakdown = (typeof f.votes === 'number' && typeof f.plays === 'number')
+          ? (f.votes + ' voto' + (f.votes !== 1 ? 's' : '') + ' · ' + f.plays + ' escucha' + (f.plays !== 1 ? 's' : ''))
+          : '';
         return '<div class="fan-item">' +
           avatarCanvasHTML('fan-avatar' + glowClass, f) +
           '<span class="fan-uname">' + uname + '</span>' +
-          '<span class="fan-count">' + f.total + ' voto' + (f.total !== 1 ? 's' : '') + '</span>' +
+          '<span class="fan-count"' + (breakdown ? ' title="' + escapeHTML(breakdown) + '"' : '') + '>' +
+            pts + ' punto' + (pts !== 1 ? 's' : '') +
+          '</span>' +
         '</div>';
       }).join('');
       renderAvatarCanvases(rl);

@@ -197,6 +197,147 @@ export function listenTopFans(artistId, cb) {
   });
 }
 
+// ── PLAYS (escuchas) ─────────────────────────────────────────────
+// Misma estructura que los votos pero en `plays/{artistId}/fans/{userId}`.
+// Una escucha cuenta como una view real: cada click suma, pero con un
+// candado de 5 minutos entre escuchas contadas de la misma canción. El
+// servidor (reglas) impone el candado; aquí solo evitamos escrituras de más.
+var PLAY_COOLDOWN_MS = 300000; // 5 min
+
+// Returns { canPlay: bool, total: number, lastPlay: Date|null }
+export async function getMyPlayData(artistId, userId) {
+  try {
+    var snap = await getDoc(doc(db, 'plays', artistId, 'fans', userId));
+    if (!snap.exists()) return { canPlay: true, total: 0, lastPlay: null };
+    var d = snap.data();
+    var last = d.lastPlay ? d.lastPlay.toDate() : null;
+    var canPlay = !last || (Date.now() - last.getTime()) > PLAY_COOLDOWN_MS;
+    return { canPlay: canPlay, total: d.total || 0, lastPlay: last };
+  } catch(e) { return { canPlay: false, total: 0, lastPlay: null }; }
+}
+
+// Suma una escucha. Best-effort: si el candado de 5 min aún no pasó, la regla
+// rechaza la escritura y la ignoramos en silencio (no rompe la reproducción).
+export async function castPlay(artistId, userId, username, fanNum, avatar) {
+  var ref = doc(db, 'plays', artistId, 'fans', userId);
+  var payload = {
+    total: increment(1),
+    lastPlay: serverTimestamp()
+  };
+  if (typeof username === 'string' && username) payload.username = username.slice(0, 40);
+  if (typeof fanNum   === 'string' && fanNum)   payload.fanNum   = fanNum.slice(0, 20);
+  denormAvatar(payload, avatar);
+  try {
+    await setDoc(ref, payload, { merge: true });
+  } catch (e) { return false; } // candado de 5 min o permiso: no cuenta, sin romper
+  // Mantiene fresca la fuente única pública del avatar (no bloquea).
+  upsertMyAvatar(userId, avatar, username || fanNum || 'Fan');
+  // Marca actividad (para notificaciones de engagement). Best-effort.
+  try {
+    await updateDoc(doc(db, 'users', userId), {
+      lastActivityAt: serverTimestamp()
+    });
+  } catch (e) { /* no bloquea */ }
+  return true;
+}
+
+// Mapea un doc de voto/escucha al shape que usan las burbujas y el ranking.
+function fanFromDoc(id, x) {
+  var uname  = x.username;
+  var fanNum = x.fanNum;
+  var display = uname ? ('@' + uname) : (fanNum || 'Fan');
+  return {
+    username: display, total: x.total || 0, uid: id,
+    avSeed: uname || fanNum || 'Fan',
+    avStyle: x.avStyle || 'aura',
+    avVariant: typeof x.avVariant === 'number' ? x.avVariant : 0,
+    avFont: x.avFont || 'helv',
+    avShow: x.avShow !== false,
+    avInit: x.avInit || ''
+  };
+}
+
+// Ranking de escuchas en vivo (para las burbujas del Top 7): array de
+// { username, total (escuchas), uid, av... } ordenado desc.
+export function listenTopPlays(artistId, cb) {
+  var q = query(
+    collection(db, 'plays', artistId, 'fans'),
+    orderBy('total', 'desc'),
+    limit(15)
+  );
+  return onSnapshot(q, function(snap) {
+    cb(snap.docs.map(function(d) { return fanFromDoc(d.id, d.data()); }));
+  }, function() { cb([]); }); // si falla la lectura, lista vacía (no rompe)
+}
+
+// Ranking COMBINADO votos + escuchas (para el ranking de fans en la ficha).
+// Suscribe a ambas colecciones y recalcula la mezcla cada vez que una cambia:
+// puntos = votos + escuchas (1:1). Devuelve top 15 por puntos. Retorna una
+// función para cancelar ambas suscripciones.
+export function listenTopFansCombined(artistId, cb) {
+  var voteDocs = {}, playDocs = {};
+  var haveVotes = false, havePlays = false;
+
+  function emit() {
+    // Mezcla por uid: suma totales y conserva el avatar/username más reciente.
+    var byUid = {};
+    function fold(map, kind) {
+      Object.keys(map).forEach(function(uid) {
+        var x = map[uid];
+        var row = byUid[uid] || (byUid[uid] = {
+          uid: uid, username: '', votes: 0, plays: 0,
+          avSeed: 'Fan', avStyle: 'aura', avVariant: 0, avFont: 'helv', avShow: true, avInit: ''
+        });
+        if (kind === 'v') row.votes = x.total || 0;
+        else              row.plays = x.total || 0;
+        // El username/avatar se denormaliza en ambos docs. Prefiere un
+        // identificador real (@usuario) sobre el genérico "Fan"; si aún no
+        // hay nada, toma lo que venga.
+        var real = x.username && x.username !== 'Fan';
+        if (real || !row.username) {
+          row.username  = x.username;
+          row.avSeed    = x.avSeed;   row.avStyle = x.avStyle; row.avVariant = x.avVariant;
+          row.avFont    = x.avFont;   row.avShow  = x.avShow;  row.avInit    = x.avInit;
+        }
+      });
+    }
+    fold(voteDocs, 'v');
+    fold(playDocs, 'p');
+
+    var rows = Object.keys(byUid).map(function(uid) {
+      var r = byUid[uid];
+      return {
+        uid: uid,
+        username: r.username || 'Fan',
+        total: r.votes + r.plays,   // puntos = votos + escuchas
+        votes: r.votes, plays: r.plays,
+        avSeed: r.avSeed, avStyle: r.avStyle, avVariant: r.avVariant,
+        avFont: r.avFont, avShow: r.avShow, avInit: r.avInit
+      };
+    }).filter(function(r){ return r.total > 0; });
+
+    rows.sort(function(a, b){ return b.total - a.total; });
+    cb(rows.slice(0, 15));
+  }
+
+  var unsubV = onSnapshot(
+    query(collection(db, 'votes', artistId, 'fans'), orderBy('total', 'desc'), limit(50)),
+    function(snap) {
+      voteDocs = {};
+      snap.docs.forEach(function(d){ voteDocs[d.id] = fanFromDoc(d.id, d.data()); });
+      haveVotes = true; emit();
+    }, function(){ haveVotes = true; emit(); });
+  var unsubP = onSnapshot(
+    query(collection(db, 'plays', artistId, 'fans'), orderBy('total', 'desc'), limit(50)),
+    function(snap) {
+      playDocs = {};
+      snap.docs.forEach(function(d){ playDocs[d.id] = fanFromDoc(d.id, d.data()); });
+      havePlays = true; emit();
+    }, function(){ havePlays = true; emit(); });
+
+  return function() { try { unsubV(); } catch(e){} try { unsubP(); } catch(e){} };
+}
+
 // ── COMMENTS ─────────────────────────────────────────────────────
 // Real-time comments listener
 export function listenComments(artistId, cb) {

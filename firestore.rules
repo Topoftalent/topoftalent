@@ -88,6 +88,39 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // ── PLAYS (escuchas) ─────────────────────────────────────────
+    // Lectura pública (burbujas del Top 7 y ranking de fans en la ficha).
+    // Solo un MIEMBRO suma escuchas, solo en su propio doc. La primera
+    // escucha empieza en 1; cada escucha posterior incrementa en exactamente
+    // +1 y solo después de 5 minutos (como una view real de YouTube/Spotify).
+    // lastPlay debe ser la hora del servidor. Así el candado de 5 min y el
+    // incremento único son imposibles de saltar desde el cliente.
+    match /plays/{artistId}/fans/{userId} {
+      allow read:   if true;
+      allow create: if isMemberOrAdmin()
+                    && request.auth.uid == userId
+                    && request.resource.data.total == 1
+                    && request.resource.data.lastPlay == request.time
+                    && (!('username' in request.resource.data)
+                        || (request.resource.data.username is string
+                            && request.resource.data.username.size() <= 40))
+                    && (!('fanNum' in request.resource.data)
+                        || (request.resource.data.fanNum is string
+                            && request.resource.data.fanNum.size() <= 20));
+      allow update: if isMemberOrAdmin()
+                    && request.auth.uid == userId
+                    && request.resource.data.total == resource.data.total + 1
+                    && request.resource.data.lastPlay == request.time
+                    && request.time > resource.data.lastPlay + duration.value(5, 'm')
+                    && (!('username' in request.resource.data)
+                        || (request.resource.data.username is string
+                            && request.resource.data.username.size() <= 40))
+                    && (!('fanNum' in request.resource.data)
+                        || (request.resource.data.fanNum is string
+                            && request.resource.data.fanNum.size() <= 20));
+      allow delete: if isAdmin();
+    }
+
     // ── COMMENTS ─────────────────────────────────────────────────
     // Public read. Only a MEMBER may comment, only as themselves, max 200 chars.
     match /comments/{artistId}/list/{commentId} {

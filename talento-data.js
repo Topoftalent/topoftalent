@@ -8,6 +8,46 @@ import { db } from './firebase-config.js';
 import {
   collection, getDocs, query, orderBy
 } from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+import { castPlay, listenTopPlays } from './votes-firebase.js?v=10';
+
+// ── PUENTE DE ESCUCHAS ───────────────────────────────────────────
+// El Top 7 vive en un <script> normal (no módulo), así que exponemos aquí
+// lo necesario para contar escuchas y pintar las burbujas de oyentes.
+
+// Snapshot del avatar del usuario actual (igual criterio que las fichas).
+function myAvatar() {
+  var u = window._totCurrentUser || {};
+  var initials = window.TotAvatar
+    ? TotAvatar.initialsFrom(u.firstName || u.username || '', u.lastName || '') : '';
+  return {
+    style:        u.avatarStyle || 'aura',
+    variant:      typeof u.avatarVariant === 'number' ? u.avatarVariant : 0,
+    font:         u.avatarFont || 'helv',
+    showInitials: u.avatarShowInitials !== false,
+    initials:     initials
+  };
+}
+
+// Suma una escucha al artista si el usuario es MIEMBRO. Fire-and-forget: nunca
+// bloquea la apertura del enlace. Guard local de 5 min para no intentar
+// escrituras que la regla rechazaría (el candado real está en el servidor).
+window.TOT_creditPlay = function(artistId) {
+  try {
+    var u = window._totCurrentUser;
+    if (!u || !u.uid || !(u.isMember || u.isAdmin)) return; // solo miembros cuentan
+    var key = 'tot_lastplay_' + artistId + '_' + u.uid;
+    var last = 0;
+    try { last = parseInt(localStorage.getItem(key) || '0', 10) || 0; } catch(e) {}
+    if (Date.now() - last < 300000) return; // < 5 min: aún no cuenta
+    try { localStorage.setItem(key, String(Date.now())); } catch(e) {}
+    castPlay(artistId, u.uid, u.username || '', u.fanNum || '', myAvatar());
+  } catch(e) { /* nunca rompe la reproducción */ }
+};
+
+// Pasa la lista de oyentes (top escuchas) de un artista al Top 7.
+window.TOT_listenTopPlays = function(artistId, cb) {
+  try { return listenTopPlays(artistId, cb); } catch(e) { return function(){}; }
+};
 
 var ARTIST_IDS = ['artista1','artista2','artista3','artista4','artista5',
                   'artista6','artista7','artista8','artista9','artista10'];
