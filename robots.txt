@@ -1,7 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /flyers-mail/
-Disallow: /dashboard.html
 Disallow: /autorizacion.html
 Disallow: /encuesta.html
 Disallow: /bienvenida-otros.html

@@ -514,7 +514,7 @@ buildCalendar();
 
 <script type="module">
 import { auth, db } from './firebase-config.js';
-import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
 import { doc, getDoc, getDocs, collection, query, where, getCountFromServer, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 import { getApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js";
@@ -599,6 +599,24 @@ window.verDocInterno=async function(docId){
   }catch(e){ document.getElementById('ddb').innerHTML='<div class="empty">No se pudo abrir: '+esc((e&&e.message)||e)+'</div>'; }
 };
 
+// ── Auto-cierre por inactividad (seguridad del panel admin) ──
+// Tras 20 min sin actividad cerramos la sesión, por si el panel queda
+// abierto en un equipo compartido o desatendido. Se rearma con cualquier
+// interacción. Solo se activa cuando hay una sesión admin válida.
+var IDLE_MS = 20*60*1000, idleTimer=null, idleArmed=false;
+function cerrarPorInactividad(){
+  try{ signOut(auth); }catch(e){}
+  showState('<h2>Sesión cerrada por seguridad</h2><p>Cerramos tu sesión tras 20 minutos de inactividad. Inicia sesión de nuevo para continuar.</p><button onclick="window.TotAuth&&TotAuth.openLogin()">Iniciar sesión</button>');
+}
+function resetIdle(){ if(idleTimer) clearTimeout(idleTimer); idleTimer=setTimeout(cerrarPorInactividad, IDLE_MS); }
+function armIdleLogout(){
+  if(idleArmed) return; idleArmed=true;
+  ['mousemove','mousedown','keydown','scroll','touchstart','click'].forEach(function(ev){
+    document.addEventListener(ev, resetIdle, {passive:true});
+  });
+  resetIdle();
+}
+
 onAuthStateChanged(auth, async function(u){
   if(!u){ showState('<h2>Panel de administración</h2><p>Inicia sesión con tu cuenta de administrador para ver el panel.</p><button onclick="window.TotAuth&&TotAuth.openLogin()">Iniciar sesión</button>'); return; }
   var admin=false, udata={};
@@ -623,6 +641,7 @@ onAuthStateChanged(auth, async function(u){
   ROSTER=TOP.map(function(a){return{id:a.id,name:a.name,tipo:'top'};}).concat(OTROS.map(function(a){return{id:a.id,name:a.name,tipo:'otro'};}));
   cargar();
   cargarAcciones();
+  armIdleLogout();
 });
 
 // ── Acciones de admin (disparan Cloud Functions que envían correo) ──
