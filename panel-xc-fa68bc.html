@@ -269,6 +269,13 @@ button.lnk{cursor:none;font-family:'JetBrains Mono',monospace}
         <div class="cal-panel" id="calPanel"></div>
       </div>
     </section>
+    <!-- Recomendaciones de fans -->
+    <section class="view" data-view="recomendaciones">
+      <div class="dept-eyebrow">Herramienta</div>
+      <h1>Recomendaciones de fans</h1>
+      <p class="dept-intro">Las canciones que los fans sugieren al registrarse o desde su cuenta. Búscalas en Spotify, agrégalas a la playlist, y marca cada una como agregada para llevar el control. Aquí no se pierde ninguna.</p>
+      <div class="grid" id="recoList"><div class="card"><div class="d">Cargando recomendaciones…</div></div></div>
+    </section>
   </main>
  </div>
 </div>
@@ -381,6 +388,7 @@ function buildDepts(){
   var navHtml='<div class="nav-h">Panel</div>'+
     '<button class="nav-i on" data-nav="general">'+ICON.general+'<span>Panel general</span></button>'+
     '<button class="nav-i" data-nav="calendario">'+ICON.calendario+'<span>Calendario</span></button>'+
+    '<button class="nav-i" data-nav="recomendaciones"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg><span>Recomendaciones</span><span class="cnt" id="recoCnt"></span></button>'+
     '<div class="nav-h">Departamentos</div>';
   var viewsHtml='';
   DEPT_ORDER.forEach(function(key){
@@ -641,6 +649,7 @@ onAuthStateChanged(auth, async function(u){
   ROSTER=TOP.map(function(a){return{id:a.id,name:a.name,tipo:'top'};}).concat(OTROS.map(function(a){return{id:a.id,name:a.name,tipo:'otro'};}));
   cargar();
   cargarAcciones();
+  cargarRecomendaciones();
   armIdleLogout();
 });
 
@@ -762,6 +771,51 @@ function gaCard(k,n){ return '<div class="card"><div class="k">'+k+'</div><div c
 function gaList(title,arr,kk,vk){
   var rows=(arr&&arr.length)?arr.map(function(r){return '<div class="row"><span class="k">'+esc(r[kk])+'</span><span class="v">'+r[vk]+'</span></div>';}).join(''):'<div class="d" style="margin-top:8px">Sin datos aún</div>';
   return '<div class="card"><div class="k">'+title+'</div>'+rows+'</div>';
+}
+
+// ── Recomendaciones de fans (canciones para la playlist de Spotify) ──
+// Lee la colección `recomendaciones` (solo admin la puede leer, por reglas),
+// las lista con botón para buscarlas en Spotify y marcar las ya agregadas.
+async function cargarRecomendaciones(){
+  var box=document.getElementById('recoList'); if(!box) return;
+  try{
+    var snap=await getDocs(collection(db,'recomendaciones'));
+    var items=[];
+    snap.forEach(function(d){ var x=d.data()||{}; items.push({
+      id:d.id, cancion:x.cancion||'', artista:x.artista||'', username:x.username||'',
+      estado:x.estado||'pendiente',
+      ts:(x.createdAt&&(x.createdAt._seconds||x.createdAt.seconds))||0
+    }); });
+    // pendientes primero, luego las más nuevas arriba
+    items.sort(function(a,b){ var ap=a.estado==='agregada'?1:0, bp=b.estado==='agregada'?1:0; if(ap!==bp) return ap-bp; return b.ts-a.ts; });
+    var pend=items.filter(function(i){return i.estado!=='agregada';}).length;
+    var cnt=document.getElementById('recoCnt'); if(cnt) cnt.textContent=pend||'';
+    if(!items.length){ box.innerHTML='<div class="card"><div class="d">Aún no hay recomendaciones de fans. Cuando alguien sugiera una canción, aparece aquí.</div></div>'; return; }
+    box.innerHTML=items.map(function(i){
+      var ok=i.estado==='agregada';
+      var q=encodeURIComponent((i.cancion+' '+i.artista).trim());
+      var fecha=i.ts?new Date(i.ts*1000).toLocaleDateString('es-EC',{day:'numeric',month:'short',year:'numeric'}):'';
+      return '<div class="card'+(ok?'':' pend')+'">'
+        +'<div class="k">'+esc(i.cancion||'(sin título)')+'</div>'
+        +'<div class="d">de '+esc(i.artista||'(sin artista)')+'</div>'
+        +'<div class="d" style="margin-top:2px;opacity:.65">por @'+esc(i.username||'anónimo')+(fecha?' · '+esc(fecha):'')+'</div>'
+        +'<div class="row" style="margin-top:12px;display:flex;gap:12px;flex-wrap:wrap;align-items:center">'
+          +'<span class="st st-'+(ok?'ok':'pend')+'">'+(ok?'Agregada':'Pendiente')+'</span>'
+          +'<a class="lnk" href="https://open.spotify.com/search/'+q+'" target="_blank" rel="noopener">Buscar en Spotify &rarr;</a>'
+          +'<button class="lnk" data-rec="'+esc(i.id)+'" data-to="'+(ok?'pendiente':'agregada')+'">'+(ok?'Volver a pendiente':'Marcar como agregada')+'</button>'
+        +'</div>'
+      +'</div>';
+    }).join('');
+    box.querySelectorAll('button[data-rec]').forEach(function(b){
+      b.onclick=async function(){
+        b.disabled=true; var prev=b.textContent; b.textContent='Guardando…';
+        try{
+          await setDoc(doc(db,'recomendaciones',b.getAttribute('data-rec')), {estado:b.getAttribute('data-to')}, {merge:true});
+          cargarRecomendaciones();
+        }catch(e){ b.disabled=false; b.textContent=prev; alert('No se pudo guardar: '+((e&&e.message)||e)); }
+      };
+    });
+  }catch(e){ box.innerHTML='<div class="card"><div class="d">No se pudieron cargar las recomendaciones: '+esc((e&&e.message)||e)+'</div></div>'; }
 }
 
 function cargar(){
