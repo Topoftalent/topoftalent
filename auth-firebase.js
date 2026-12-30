@@ -594,10 +594,8 @@ var HTML=`
           <li>Acceso a la secci&oacute;n de comentarios</li>
           <li>Descuentos en eventos y merch del artista</li>
         </ul>
-        <div class="tot-code-hint">Usa el c&oacute;digo de regalo que te enviamos a tu correo:</div>
-        <input type="text" id="reg-codigo" class="tot-input tot-code-input" placeholder="C&oacute;digo de regalo" autocomplete="off" spellcheck="false">
-        <div class="tot-err" id="reg-codigo-err"></div>
-        <button class="tot-btn member-btn" id="reg-codigo-btn" onclick="TotAuth.activarCodigo('reg-codigo','reg-codigo-err','reg-codigo-btn')">Activar 2 meses gratis &rarr;</button>
+        <div class="tot-code-hint">Tienes tu c&oacute;digo de regalo en el correo. Act&iacute;valo y vive la experiencia completa: tu tarjeta, tu canci&oacute;n en la playlist y m&aacute;s.</div>
+        <button class="tot-btn member-btn" onclick="window.location.href='hazte-miembro'">Activar mis 2 meses gratis &rarr;</button>
       </div>
       <button class="tot-btn ghost" style="margin-top:10px" onclick="TotAuth.closeRegister()">Continuar sin membres&iacute;a</button>
     </div>
